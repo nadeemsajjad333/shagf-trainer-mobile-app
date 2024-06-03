@@ -1,0 +1,139 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Button, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import LoginLogoContainer from '../components/LoginLogoContainer';
+import tailwind from 'twrnc';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Feather } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const LoginScreen = () => {
+    const navigation = useNavigation();
+
+    const [mobileno, setMobileno] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [passwordVisible, setPasswordVisible] = useState(false);
+
+    useEffect(() => {
+        const checkLogin = async () => {
+            const storedToken = await AsyncStorage.getItem('token');
+            if (storedToken) {
+                navigation.navigate('HomeScreen');
+            }
+        };
+
+        checkLogin();
+    }, []);
+
+    const handleLogin = async () => {
+        setLoading(true);
+        try {
+            // Make API call to authenticate user
+            const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ mobileno, password }),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                //console.error(data);
+
+                if (data.status == 'ok') {
+                    const { token, data: userData } = data;
+
+                    // Store token and name in AsyncStorage
+                    await AsyncStorage.setItem('token', token);
+                    await AsyncStorage.setItem('name', userData.service_provider_profile.name);
+                    await AsyncStorage.setItem('code', JSON.stringify(userData.id));
+
+                    // Navigate to home screen
+                    navigation.navigate('HomeScreen');
+                } else {
+                    alert(data.message);
+                }
+
+            } else {
+                // Handle login error
+                console.error('Error Login');
+            }
+        } catch (error) {
+            console.error('Error logging in:', error);
+        } finally {
+            setLoading(false); // Set loading state to false when login completes
+        }
+    };
+
+    return (
+
+        <SafeAreaView>
+
+            <LinearGradient
+                colors={['#114567', '#001A3D']}
+                style={[tailwind`h-full`, styles.gradient]}
+            >
+                <ScrollView>
+                    <LoginLogoContainer />
+                    <Text style={tailwind`text-center m-5 text-3xl font-bold text-white`}>Trainer Login</Text>
+
+                    <View style={tailwind`relative mb-5`}>
+                        <Text style={tailwind`text-white ml-5`}>Phone</Text>
+                        <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md m-5 px-4 py-3`}>
+                            <TextInput
+                                style={tailwind`flex-1 text-white`}
+                                placeholder="Enter your phone number"
+                                placeholderTextColor="#6B7D8E"
+                                value={mobileno}
+                                onChangeText={setMobileno}
+                                keyboardType="numeric"
+                            />
+                            <Feather name="phone" size={24} color="#6B7D8E" />
+                        </View>
+                    </View>
+                    <View style={tailwind`relative`}>
+                        <Text style={tailwind`text-white ml-5`}>Password</Text>
+                        <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md m-5 px-4 py-3`}>
+                            <TextInput
+                                style={tailwind`flex-1 text-white`}
+                                placeholder="Enter Password"
+                                placeholderTextColor="#6B7D8E"
+                                secureTextEntry={!passwordVisible}
+                                value={password}
+                                onChangeText={setPassword}
+                            />
+                            <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
+                                <Feather
+                                    name={passwordVisible ? 'eye' : 'eye-off'}
+                                    size={24}
+                                    color="#6B7D8E"
+                                    style={tailwind`ml-2`}
+                                />
+                            </TouchableOpacity>
+                            <Feather name="lock" size={24} color="#6B7D8E" style={tailwind`ml-2`} />
+                        </View>
+                    </View>
+                    <TouchableOpacity
+                        style={tailwind`px-4 py-4 rounded-md border-2 border-white m-5`}
+                        onPress={loading ? null : handleLogin}
+                    >
+                        {loading ? (
+                            <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
+                        ) : (
+                            <Text style={tailwind`text-white text-center`}>Login</Text>
+                        )}
+
+
+                    </TouchableOpacity>
+                </ScrollView>
+            </LinearGradient>
+
+        </SafeAreaView>
+    )
+}
+
+export default LoginScreen;
+
+const styles = StyleSheet.create({});
