@@ -1,17 +1,19 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import React, { useContext } from 'react'
 import tailwind from 'twrnc'
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { LanguageContext } from '../context/LanguageContext';
 
 const HeaderHome = ({ name }) => {
     const navigation = useNavigation();
+    const { language, translations } = useContext(LanguageContext);
 
     return (
-        <View style={tailwind`mt-15 ml-5 mr-5 flex-row justify-between items-center`}>
+        <View style={tailwind`mt-15 ml-5 mr-5 flex-row justify-between`}>
             <View>
-                <Text style={tailwind`text-white`}>Welcome Back</Text>
-                <Text style={tailwind`text-white text-2xl`}>{name}</Text>
+                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.title1 || 'Welcome Back'}</Text>
+                <Text style={[tailwind`text-white text-2xl`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{name}</Text>
             </View>
             <View>
                 <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>

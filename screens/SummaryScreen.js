@@ -1,5 +1,5 @@
 import { ActivityIndicator, Button, Image, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import tailwind from 'twrnc'
 import { Feather } from '@expo/vector-icons';
@@ -7,9 +7,11 @@ import Nav from '../components/Nav'
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LanguageContext } from '../context/LanguageContext';
 
 const SummaryScreen = () => {
   const navigation = useNavigation();
+  const { language, translations } = useContext(LanguageContext);
 
   const [searchDate, setSearchDate] = useState(new Date());
   const [loading, setLoading] = useState(true);
@@ -101,10 +103,10 @@ const SummaryScreen = () => {
         >
           <View style={tailwind`mt-15 ml-5 mr-5 flex-row justify-between items-center`}>
             <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
-              <Feather name="arrow-left" size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
+              <Feather name={language == 'ar' ? "arrow-right" : "arrow-left"} size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
             </TouchableOpacity>
             <View>
-              <Text style={tailwind`text-white`}>Summary</Text>
+              <Text style={tailwind`text-white`}>{translations[language]?.page33?.translations?.label2 || 'Summary'}</Text>
             </View>
             <View>
 
@@ -112,10 +114,10 @@ const SummaryScreen = () => {
           </View>
 
           <View style={tailwind`mt-10 ml-5 mr-5`}>
-            <Text style={tailwind`text-white mb-2`}>Select Date</Text>
+            <Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label5 || 'Date'}</Text>
             <TouchableOpacity onPress={showDatepicker}>
               <TextInput
-                style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input]}
+                style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, styles.input, { textAlign: language === 'ar' ? 'right' : 'left' }]}
                 placeholder={formatDate(searchDate)}
                 placeholderTextColor="#6B7D8E"
                 editable={false}
@@ -138,19 +140,19 @@ const SummaryScreen = () => {
             ) : (
               <React.Fragment>
                 <View style={[tailwind`p-4 m-1 rounded-md`, styles.card]}>
-                  <Text style={tailwind`text-white text-center`}>Total Booked Sessions</Text>
+                  <Text style={tailwind`text-white text-center`}>{translations[language]?.page34?.translations?.label1 || 'Total Booked Sessions'}</Text>
                   <Text style={tailwind`text-white text-center text-5xl mt-2`}>{summaryData?.scheduled}</Text>
                 </View>
                 <View style={[tailwind`p-4 m-1 rounded-md`, styles.card]}>
-                  <Text style={tailwind`text-white text-center`}>Total Delivered Sessions</Text>
+                  <Text style={tailwind`text-white text-center`}>{translations[language]?.page34?.translations?.label2 || 'Total Delivered Sessions'}</Text>
                   <Text style={tailwind`text-white text-center text-5xl mt-2`}>{summaryData?.completed}</Text>
                 </View>
                 <View style={[tailwind`p-4 m-1 rounded-md`, styles.card]}>
-                  <Text style={tailwind`text-white text-center`}>Total Confirmed Sessions</Text>
+                  <Text style={tailwind`text-white text-center`}>{translations[language]?.page34?.translations?.label3 || 'Total Confirmed Sessions'}</Text>
                   <Text style={tailwind`text-white text-center text-5xl mt-2`}>{summaryData?.confirmed}</Text>
                 </View>
                 <View style={[tailwind`p-4 m-1 rounded-md`, styles.card]}>
-                  <Text style={tailwind`text-white text-center`}>Total Cancelled</Text>
+                  <Text style={tailwind`text-white text-center`}>{translations[language]?.page34?.translations?.label4 || 'Total Cancelled'}</Text>
                   <Text style={tailwind`text-white text-center text-5xl mt-2`}>{summaryData?.cancelled}</Text>
                 </View>
               </React.Fragment>

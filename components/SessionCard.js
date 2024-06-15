@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TouchableOpacity, Linking, Alert } from 'react-native'
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import tailwind from 'twrnc'
 import { Feather } from '@expo/vector-icons';
 import moment from 'moment';
@@ -7,8 +7,11 @@ import UpdateStatusModal from '../modals/UpdateStatusModal';
 import Modal from 'react-native-modal';
 import ParqModal from '../modals/ParqModal';
 import GoalsModal from '../modals/GoalsModal';
+import { LanguageContext } from '../context/LanguageContext';
 
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
+  const { language, translations } = useContext(LanguageContext);
+
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
@@ -51,7 +54,14 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
         console.error("Phone number is missing");
       }
     } else {
-      Alert.alert('Error', 'You can contact customer within 24 hours of session.');
+      Alert.alert(
+        translations[language]?.page31?.translations?.alert3 || 'Error',
+        translations[language]?.page32?.translations?.error5 || 'You can contact customer within 24 hours of session.',
+        [{
+          text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+        },
+        ]
+      );
     }
   };
 
@@ -65,19 +75,19 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   return (
     <View style={[tailwind`m-5 p-5 rounded-md mb-25`, { backgroundColor: '#041F37' }]}>
       {sessionData && sessionData?.order?.orderitems[0]?.product?.title && ( // Check if sessionData is not null and product title is available
-        <Text style={tailwind`text-l text-white`}>{sessionData?.order?.orderitems[0]?.product.title}</Text>
+        <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
       )}
       <View style={tailwind`flex-row justify-between`}>
         <View>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>Customer Name</Text>
+          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label3 || 'Customer Name'}</Text>
           {sessionData && sessionData?.order?.name && ( // Check if sessionData is not null and name is available
-            <Text style={tailwind`text-white mt-1 text-l font-bold`}>{sessionData?.order?.name}</Text>
+            <Text style={[tailwind`text-white mt-1 text-l font-bold`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{sessionData?.order?.name}</Text>
           )}
           <View style={tailwind`flex-row justify-between`}>
             <TouchableOpacity
               onPress={toggleModal2}
             >
-              <Text style={[tailwind`text-white mt-1`, styles.link]}>PARQ</Text>
+              <Text style={[tailwind`text-white m-1`, styles.link]}>{translations[language]?.page32?.translations?.link2 || 'PARQ'}</Text>
             </TouchableOpacity>
             <Modal
               isVisible={isModalVisible2}
@@ -89,7 +99,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
 
 
             <TouchableOpacity onPress={toggleModal3}>
-              <Text style={[tailwind`text-white mt-1`, styles.link]}>Goals</Text>
+              <Text style={[tailwind`text-white m-1`, styles.link]}>{translations[language]?.page32?.translations?.link3 || 'Goals'}</Text>
             </TouchableOpacity>
             <Modal
               isVisible={isModalVisible3}
@@ -101,7 +111,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           </View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>Gender</Text>
+          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label2 || 'Gender'}</Text>
           {sessionData && sessionData?.order?.user?.userprofile?.gender && ( // Check if sessionData is not null and gender is available
             <Text style={tailwind`text-white mt-1 text-l font-bold capitalize`}>{sessionData?.order?.user?.userprofile?.gender}</Text>
           )}
@@ -110,13 +120,13 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
 
       <View style={tailwind`flex-row justify-between`}>
         <View>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>Date</Text>
+          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label5 || 'Date'}</Text>
           {sessionData && sessionData.date && ( // Check if sessionData is not null and date is available
             <Text style={tailwind`text-white mt-1 text-l font-bold`}>{sessionData.date}</Text>
           )}
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>Time</Text>
+          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label4 || 'Time'}</Text>
           {sessionData && sessionData.time && ( // Check if sessionData is not null and time is available
             <Text style={tailwind`text-white mt-1 text-l font-bold`}>{moment(sessionData.time, 'HH:mm:ss').format('hh:mm A')}</Text>
           )}
@@ -142,7 +152,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
             style={tailwind`px-2 py-2 rounded-md border-2 border-white`}
             onPress={toggleModal}
           >
-            <Text style={tailwind`text-white text-center`}>Update Status</Text>
+            <Text style={tailwind`text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           </TouchableOpacity>
         </View>
         <Modal
@@ -157,10 +167,10 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
 
       <View style={tailwind`flex-row justify-between items-center mt-5 p-5 border-t border-black`}>
         <TouchableOpacity style={tailwind`border-black border-1`}>
-          <Text style={tailwind`text-white font-bold`}>Chat</Text>
+          <Text style={tailwind`text-white font-bold`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={handleCall}>
-          <Text style={tailwind`text-white font-bold `}>Call</Text>
+          <Text style={tailwind`text-white font-bold `}>{translations[language]?.page32?.translations?.button2 || 'Call'}</Text>
         </TouchableOpacity>
       </View>
 

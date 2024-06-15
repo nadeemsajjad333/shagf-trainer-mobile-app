@@ -1,5 +1,5 @@
 import { ActivityIndicator, Alert, Button, Image, Linking, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import tailwind from 'twrnc'
 import { Feather } from '@expo/vector-icons';
@@ -8,9 +8,12 @@ import Nav from '../components/Nav'
 import { DateTimePickerAndroid, DateTimePicker } from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LanguageContext } from '../context/LanguageContext';
 
 const ProfileScreen = () => {
     const navigation = useNavigation();
+    const { language, translations } = useContext(LanguageContext);
+
     const [loading, setLoading] = useState(true);
     const [sessionData, setSessionData] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
@@ -35,15 +38,15 @@ const ProfileScreen = () => {
 
     const confirmLogout = () => {
         Alert.alert(
-            "Confirm Logout",
-            "Are you sure you want to log out?",
+            translations[language]?.page31?.translations?.alert5 || 'Confirm',
+            translations[language]?.page33?.translations?.alert1 || 'Are you sure you want to log out?',
             [
                 {
-                    text: "Cancel",
+                    text: translations[language]?.page31?.translations?.alert2 || 'Cancel',
                     onPress: () => console.log("Logout cancelled"),
                     style: "cancel"
                 },
-                { text: "OK", onPress: handleLogout }
+                { text: translations[language]?.page31?.translations?.alert1 || 'Ok', onPress: handleLogout }
             ],
             { cancelable: false }
         );
@@ -109,8 +112,8 @@ const ProfileScreen = () => {
                         />
                     }
                 >
-                    <View style={tailwind`mt-15 ml-5 mr-10 items-center`}>
-                        <Text style={tailwind`text-white`}>My Account</Text>
+                    <View style={tailwind`flex-1 mt-5 items-center`}>
+                        <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.nav3 || 'Account'}</Text>
                     </View>
                     {imageLoading && <ActivityIndicator size="large" color="white" />}
                     <View style={tailwind`items-center mt-5`}>
@@ -145,51 +148,59 @@ const ProfileScreen = () => {
                                 source={require('../assets/icons/booking.png')}
                                 style={[tailwind`mb-2`, { width: 50, height: 50, resizeMode: 'contain' }]}
                             />
-                            <Text style={tailwind`text-white text-center`}>Booking</Text>
+                            <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.label1 || 'Sessions'}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('SummaryScreen')}>
                             <Image
                                 source={require('../assets/icons/summary.png')}
                                 style={[tailwind`mb-2`, { width: 50, height: 50, resizeMode: 'contain' }]}
                             />
-                            <Text style={tailwind`text-white text-center`}>Summary</Text>
+                            <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.label2 || 'Summary'}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('SlotsScreen')}>
                             <Image
                                 source={require('../assets/icons/slots.png')}
                                 style={[tailwind`mb-2`, { width: 50, height: 50, resizeMode: 'contain' }]}
                             />
-                            <Text style={tailwind`text-white text-center`}>Slots</Text>
+                            <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.label3 || 'Slots'}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('LanguageSelection')}>
+                            <Image
+                                source={require('../assets/icons/language.png')}
+                                style={[tailwind`mb-2`, { width: 50, height: 50, resizeMode: 'contain' }]}
+                            />
+                            <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.label4 || 'Language'}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={tailwind`m-5 mb-25`}>
+                        <TouchableOpacity
+                            style={tailwind`px-4 py-4 rounded-md border-2 border-white mb-5`}
+                            onPress={handleCustomerCare}
+                        >
+                            {loading ? (
+                                <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
+                            ) : (
+                                <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.button1 || 'Customer Care'}</Text>
+                            )}
+
+
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={tailwind`px-4 py-4 rounded-md border-2 border-white`}
+                            onPress={confirmLogout}
+                        >
+                            {loading ? (
+                                <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
+                            ) : (
+                                <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.button2 || 'Logout'}</Text>
+                            )}
+
+
                         </TouchableOpacity>
                     </View>
                 </ScrollView>
-                <View style={tailwind`m-5 mb-25`}>
-                    <TouchableOpacity
-                        style={tailwind`px-4 py-4 rounded-md border-2 border-white mb-5`}
-                        onPress={handleCustomerCare}
-                    >
-                        {loading ? (
-                            <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
-                        ) : (
-                            <Text style={tailwind`text-white text-center`}>Customer Care</Text>
-                        )}
 
-
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={tailwind`px-4 py-4 rounded-md border-2 border-white`}
-                        onPress={confirmLogout}
-                    >
-                        {loading ? (
-                            <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
-                        ) : (
-                            <Text style={tailwind`text-white text-center`}>Logout</Text>
-                        )}
-
-
-                    </TouchableOpacity>
-                </View>
 
 
             </LinearGradient>

@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Alert } from 'react-native';
 import Modal from 'react-native-modal';
 import tailwind from 'twrnc';
 import { Feather } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LanguageContext } from '../context/LanguageContext';
 
 const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
+  const { language, translations } = useContext(LanguageContext);
+
   const [selectedValue, setSelectedValue] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +31,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ session_id: sessionId, status: selectedValue })
+        body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language })
       });
 
       if (!response.ok) {
@@ -41,7 +44,13 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
         setSessionStatus(selectedValue);
         toggleModal(); // Close the modal
       } else {
-        Alert.alert('Error', data.message);
+        Alert.alert(
+          translations[language]?.page31?.translations?.alert3 || 'Error',
+          data.message,
+          [{
+            text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+          },
+          ]);
       }
 
     } catch (error) {
@@ -56,26 +65,27 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
       <View style={[tailwind`p-5 rounded-t-xl`, styles.modal]}>
         <View style={tailwind`flex-row justify-between`}>
           <View></View>
-          <Text style={tailwind`text-lg font-bold text-white text-center`}>Update Status</Text>
+          <Text style={tailwind`text-lg font-bold text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
         </View>
 
-        <Text style={tailwind`text-white`}>Select an Option:</Text>
+
         <Picker
           selectedValue={selectedValue}
           onValueChange={(itemValue, itemIndex) => setSelectedValue(itemValue)}
           style={[tailwind`px-4 py-3 text-white rounded-md border-2 mt-1`, styles.input, Platform.OS === 'ios' && styles.iosPicker]}
         >
-          <Picker.Item label="Select an option" value="" />
-          <Picker.Item label="Enroute" value="enroute" />
-          <Picker.Item label="Completed" value="completed" />
+          <Picker.Item label={translations[language]?.page32?.translations?.placeholder1 || 'Select an option'} value="" />
+          <Picker.Item value="enroute" label={translations[language]?.page32?.translations?.option1 || "Enroute"} />
+          <Picker.Item value="arrived" label={translations[language]?.page32?.translations?.option2 || "Arrived"} />
+          <Picker.Item value="completed" label={translations[language]?.page32?.translations?.option3 || "Completed"} />
         </Picker>
 
         <TouchableOpacity onPress={updateSessionStatus} style={[tailwind`px-4 py-4 rounded-md border-2 border-white m-5`, styles.button]}>
           {loading ? (
             <ActivityIndicator size="small" color="white" />
           ) : (
-            <Text style={tailwind`text-white text-center`}>Update Status</Text>
+            <Text style={tailwind`text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           )}
         </TouchableOpacity>
       </View>

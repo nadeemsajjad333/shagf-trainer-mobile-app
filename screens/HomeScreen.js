@@ -1,5 +1,5 @@
 import { ActivityIndicator, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import tailwind from 'twrnc'
 import SessionCard from '../components/SessionCard'
@@ -8,9 +8,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native'
 import CodeCard from '../components/CodeCard';
 import HeaderHome from '../components/HeaderHome';
+import { LanguageContext } from '../context/LanguageContext'
 
 const HomeScreen = () => {
   const navigation = useNavigation();
+  const { language, translations } = useContext(LanguageContext);
+
   const [token, setToken] = useState(null);
   const [name, setName] = useState(null);
   const [code, setCode] = useState(null);
@@ -74,7 +77,7 @@ const HomeScreen = () => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={styles.container}>
       <LinearGradient
         colors={['#114567', '#001A3D']}
         style={[tailwind`h-full`, styles.gradient]}
@@ -100,9 +103,9 @@ const HomeScreen = () => {
               sessionData && (
                 <React.Fragment>
                   <View style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}>
-                    <Text style={tailwind`text-white text-xl`}>Upcoming</Text>
+                    <Text style={tailwind`text-white text-xl`}>{translations[language]?.page32?.translations?.title3 || 'Sessions'}</Text>
                     <TouchableOpacity onPress={() => navigation.navigate('BookingScreen')}>
-                      <Text style={tailwind`text-white`}>View All</Text>
+                      <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.link1 || 'View All'}</Text>
                     </TouchableOpacity>
                   </View>
                   <SessionCard sessionData={sessionData} sessionStatus={sessionStatus} setSessionStatus={setSessionStatus} />
@@ -122,5 +125,9 @@ const HomeScreen = () => {
 export default HomeScreen
 
 const styles = StyleSheet.create({
-
+  container: {
+    flex: 1,
+    paddingTop: 0, // Ensure no unintended padding at the top
+    marginTop: 0, // Ensure no unintended margin at the top
+  },
 })
