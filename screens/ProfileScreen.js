@@ -28,7 +28,7 @@ const ProfileScreen = () => {
 
     const handleLogout = async () => {
         try {
-            await AsyncStorage.multiRemove(['code', 'token', 'name']);
+            await AsyncStorage.multiRemove(['code', 'token', 'name', 'expoPushToken']);
             console.log('Logged out successfully');
             navigation.navigate('LoginScreen');
         } catch (error) {
