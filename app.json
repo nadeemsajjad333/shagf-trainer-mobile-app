@@ -18,11 +18,13 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.shagfapp.trainer",
       "infoPlist": {
-        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
+        "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location."
       },
       "buildNumber": "8"
     },
     "android": {
+      "permissions": ["ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#001A3D"

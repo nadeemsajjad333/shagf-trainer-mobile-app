@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Alert } from 'react-native';
 import Modal from 'react-native-modal';
 import tailwind from 'twrnc';
@@ -6,12 +6,29 @@ import { Feather } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
+import * as Location from 'expo-location';
 
 const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
   const { language, translations } = useContext(LanguageContext);
 
   const [selectedValue, setSelectedValue] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [location, setLocation] = useState(null);
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setErrorMsg('Permission to access location was denied');
+        return;
+      }
+
+      let location = await Location.getCurrentPositionAsync({});
+      setLocation(location);
+    })();
+  }, []);
 
   const toggleModal = () => {
     tModal();
@@ -31,7 +48,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language })
+        body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language, latlong: location })
       });
 
       if (!response.ok) {
