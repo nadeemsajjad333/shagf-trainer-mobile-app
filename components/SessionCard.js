@@ -45,11 +45,39 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const handleCall = () => {
     const differenceInHours = calculateTimeDifference(sessionDateTime);
 
-    if (differenceInHours <= 24) {
+    if (differenceInHours <= sessionData.limit) {
       const phoneNumberWithoutSpaces = sessionData?.order?.mobile?.replace(/\s/g, ''); // Using optional chaining
       if (phoneNumberWithoutSpaces) {
         const phoneUrl = `tel:${phoneNumberWithoutSpaces}`;
         Linking.openURL(phoneUrl);
+      } else {
+        console.error("Phone number is missing");
+      }
+    } else {
+      Alert.alert(
+        translations[language]?.page31?.translations?.alert3 || 'Error',
+        translations[language]?.page32?.translations?.error5 || 'You can contact customer within 24 hours of session.',
+        [{
+          text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+        },
+        ]
+      );
+    }
+  };
+
+  const handleChat = () => {
+    const differenceInHours = calculateTimeDifference(sessionDateTime);
+    const whatsappMessage = 'Session Name :' + sessionData?.order?.orderitems[0]?.product?.title + ' \n'
+      + 'Customer Name: ' + sessionData?.order?.name + ' \n'
+      + 'Date: ' + sessionData.date + ' \n'
+      + 'Time: ' + moment(sessionData.time, 'HH:mm:ss').format('hh:mm A') + ' \n';
+    const whatsappMessageUri = encodeURIComponent(whatsappMessage);
+
+    if (differenceInHours <= sessionData.limit) {
+      const phoneNumberWithoutSpaces = sessionData?.order?.mobile?.replace(/\s/g, ''); // Using optional chaining
+      if (phoneNumberWithoutSpaces) {
+        const phoneUrl = `https://wa.me/${phoneNumberWithoutSpaces}?text=` + whatsappMessageUri;
+        Linking.openURL(phoneUrl).catch(err => console.error("Couldn't load page", err));
       } else {
         console.error("Phone number is missing");
       }
@@ -166,7 +194,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       </View>
 
       <View style={tailwind`flex-row justify-between items-center mt-5 p-5 border-t border-black`}>
-        <TouchableOpacity onPress={handleCall} style={tailwind`border-black border-1`}>
+        <TouchableOpacity onPress={handleChat} style={tailwind`border-black border-1`}>
           <Text style={tailwind`text-white font-bold`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={handleCall}>
