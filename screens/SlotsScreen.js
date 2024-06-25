@@ -102,7 +102,7 @@ const SlotsScreen = () => {
             />
           }
         >
-          <View style={tailwind`mt-15 ml-5 mr-5 flex-row justify-between items-center`}>
+          <View style={tailwind`ml-5 mr-5 flex-row justify-between items-center`}>
             <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
               <Feather name={language == 'ar' ? "arrow-right" : "arrow-left"} size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
             </TouchableOpacity>

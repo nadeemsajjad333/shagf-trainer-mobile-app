@@ -166,7 +166,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       </View>
 
       <View style={tailwind`flex-row justify-between items-center mt-5 p-5 border-t border-black`}>
-        <TouchableOpacity style={tailwind`border-black border-1`}>
+        <TouchableOpacity onPress={handleCall} style={tailwind`border-black border-1`}>
           <Text style={tailwind`text-white font-bold`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={handleCall}>

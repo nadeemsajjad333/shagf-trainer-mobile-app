@@ -10,7 +10,7 @@ const HeaderHome = ({ name }) => {
     const { language, translations } = useContext(LanguageContext);
 
     return (
-        <View style={tailwind`mt-15 ml-5 mr-5 flex-row justify-between`}>
+        <View style={tailwind`ml-5 mr-5 flex-row justify-between`}>
             <View>
                 <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.title1 || 'Welcome Back'}</Text>
                 <Text style={[tailwind`text-white text-2xl`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{name}</Text>
