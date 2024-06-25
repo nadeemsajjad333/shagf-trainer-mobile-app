@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shagf Trainer",
     "slug": "trainer-app",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -20,7 +20,7 @@
       "infoPlist": {
         "UIStatusBarStyle": "UIStatusBarStyleLightContent"
       },
-      "buildNumber": "7"
+      "buildNumber": "8"
     },
     "android": {
       "adaptiveIcon": {
@@ -28,7 +28,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 7,
+      "versionCode": 8,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {
