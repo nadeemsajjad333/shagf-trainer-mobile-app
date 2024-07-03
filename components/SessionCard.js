@@ -189,7 +189,8 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           style={tailwind`m-0 justify-end`}
           animationIn="slideInUp"
           animationOut="slideOutDown"
-        ><UpdateStatusModal sessionId={sessionData?.id} setSessionStatus={setSessionStatus} tModal={toggleModal} /></Modal>
+        ><UpdateStatusModal sessionId={sessionData?.id} setSessionStatus={setSessionStatus} tModal={toggleModal} />
+        </Modal>
 
       </View>
 

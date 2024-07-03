@@ -9,16 +9,22 @@ import { DateTimePickerAndroid, DateTimePicker } from '@react-native-community/d
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
+import Modal from 'react-native-modal';
+import CustomerCareModal from '../modals/CustomerCareModal';
 
 const ProfileScreen = () => {
     const navigation = useNavigation();
     const { language, translations } = useContext(LanguageContext);
-
     const [loading, setLoading] = useState(true);
     const [sessionData, setSessionData] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
     const [token, setToken] = useState(null);
     const [imageLoading, setImageLoading] = useState(true);
+
+    const [isModalVisible, setModalVisible] = useState(false);
+    const toggleModal = () => {
+        setModalVisible(!isModalVisible);
+    };
 
     const handleCustomerCare = () => {
         const url = `https://wa.me/message/IIONO2A52IABE1`;
@@ -164,7 +170,7 @@ const ProfileScreen = () => {
                             />
                             <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.label3 || 'Slots'}</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('LanguageSelection')}>
+                        <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('MyLanguageScreen')}>
                             <Image
                                 source={require('../assets/icons/language.png')}
                                 style={[tailwind`mb-2`, { width: 50, height: 50, resizeMode: 'contain' }]}
@@ -175,7 +181,7 @@ const ProfileScreen = () => {
                     <View style={tailwind`m-5 mb-25`}>
                         <TouchableOpacity
                             style={tailwind`px-4 py-4 rounded-md border-2 border-white mb-5`}
-                            onPress={handleCustomerCare}
+                            onPress={toggleModal}
                         >
                             {loading ? (
                                 <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
@@ -185,6 +191,14 @@ const ProfileScreen = () => {
 
 
                         </TouchableOpacity>
+                        <Modal
+                            isVisible={isModalVisible}
+                            onBackdropPress={toggleModal}
+                            style={tailwind`m-0 justify-end`}
+                            animationIn="slideInUp"
+                            animationOut="slideOutDown"
+                        ><CustomerCareModal tModal={toggleModal} />
+                        </Modal>
 
                         <TouchableOpacity
                             style={tailwind`px-4 py-4 rounded-md border-2 border-white`}

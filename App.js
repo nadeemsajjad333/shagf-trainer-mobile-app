@@ -21,6 +21,7 @@ import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import MyLanguageScreen from './screens/MyLanguageScreen';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -178,6 +179,7 @@ export default function App() {
                 <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SummaryScreen" component={SummaryScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SlotsScreen" component={SlotsScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="MyLanguageScreen" options={{ headerShown: false }} component={MyLanguageScreen} />
               </Stack.Navigator>
             </KeyboardAvoidingView>
           </View>
