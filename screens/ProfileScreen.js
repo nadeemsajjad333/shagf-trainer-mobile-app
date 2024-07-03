@@ -97,7 +97,7 @@ const ProfileScreen = () => {
     };
 
     return (
-        <SafeAreaView>
+        <View>
             <LinearGradient
                 colors={['#114567', '#001A3D']}
                 style={[tailwind`h-full`, styles.gradient]}
@@ -205,7 +205,7 @@ const ProfileScreen = () => {
 
             </LinearGradient>
             <Nav />
-        </SafeAreaView>
+        </View>
     )
 }
 

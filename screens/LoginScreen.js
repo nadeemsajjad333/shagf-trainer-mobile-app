@@ -51,6 +51,7 @@ const LoginScreen = () => {
                     // Store token and name in AsyncStorage
                     await AsyncStorage.setItem('token', token);
                     await AsyncStorage.setItem('name', userData.service_provider_profile.name);
+                    await AsyncStorage.setItem('photo', userData.service_provider_profile.photo);
                     await AsyncStorage.setItem('code', JSON.stringify(userData.id));
 
                     // Navigate to home screen
@@ -78,7 +79,7 @@ const LoginScreen = () => {
 
     return (
 
-        <SafeAreaView>
+        <View>
 
             <LinearGradient
                 colors={['#114567', '#001A3D']}
@@ -147,7 +148,7 @@ const LoginScreen = () => {
                 </ScrollView>
             </LinearGradient>
 
-        </SafeAreaView>
+        </View>
     )
 }
 

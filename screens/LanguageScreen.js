@@ -16,7 +16,7 @@ const LanguageSelection = () => {
             const storedLanguage = await AsyncStorage.getItem('language');
             if (storedToken && storedLanguage) {
                 navigation.navigate('HomeScreen');
-            } else {
+            } else if (storedToken == null && storedLanguage) {
                 navigation.navigate('LoginScreen');
             }
         };
@@ -37,14 +37,14 @@ const LanguageSelection = () => {
                             source={require('../assets/icons/en.png')}
                             style={[tailwind`mb-2 w-10 h-10`]}
                         />
-                        <Text style={tailwind`text-center mt-2 text-white`}>EN</Text>
+                        <Text style={tailwind`text-center mt-2 text-white`}>{translations[language]?.page30?.translations?.label1 || 'EN'}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => toggleLanguage(true)} style={tailwind`mx-4 border rounded-md border-[#356996] p-5`}>
                         <Image
                             source={require('../assets/icons/ar.png')}
                             style={[tailwind`mb-2 w-10 h-10`]}
                         />
-                        <Text style={tailwind`text-center mt-2 text-white`}>عر</Text>
+                        <Text style={tailwind`text-center mt-2 text-white`}>{translations[language]?.page30?.translations?.label2 || 'AR'}</Text>
                     </TouchableOpacity>
 
                 </View>

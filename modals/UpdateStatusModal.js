@@ -91,6 +91,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
           selectedValue={selectedValue}
           onValueChange={(itemValue, itemIndex) => setSelectedValue(itemValue)}
           style={[tailwind`px-4 py-3 text-white rounded-md border-2 mt-1`, styles.input, Platform.OS === 'ios' && styles.iosPicker]}
+          itemStyle={styles.pickerItem}
         >
           <Picker.Item label={translations[language]?.page32?.translations?.placeholder1 || 'Select an option'} value="" />
           <Picker.Item value="enroute" label={translations[language]?.page32?.translations?.option1 || "Enroute"} />
@@ -122,5 +123,8 @@ const styles = StyleSheet.create({
   },
   iosPicker: {
     color: 'white',
+  },
+  pickerItem: {
+    color: 'white', // Picker item text color
   }
 });

@@ -77,10 +77,10 @@ const HomeScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <LinearGradient
         colors={['#114567', '#001A3D']}
-        style={[tailwind`h-full`, styles.gradient]}
+        style={[tailwind`h-full pt-15`, styles.gradient]}
       >
         <ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
@@ -97,19 +97,28 @@ const HomeScreen = () => {
           <CodeCard code={code} />
 
           <View>
+            <View style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}>
+              <Text style={tailwind`text-white text-xl`}>{translations[language]?.page32?.translations?.title3 || 'Sessions'}</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('BookingScreen')}>
+                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.link1 || 'View All'}</Text>
+              </TouchableOpacity>
+            </View>
             {loading ? (
               <ActivityIndicator size="large" color="white" />
             ) : (
-              sessionData && (
-                <React.Fragment>
-                  <View style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}>
-                    <Text style={tailwind`text-white text-xl`}>{translations[language]?.page32?.translations?.title3 || 'Sessions'}</Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('BookingScreen')}>
-                      <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.link1 || 'View All'}</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <SessionCard sessionData={sessionData} sessionStatus={sessionStatus} setSessionStatus={setSessionStatus} />
-                </React.Fragment>)
+              sessionData ? (
+                <View>
+                  <SessionCard
+                    sessionData={sessionData}
+                    sessionStatus={sessionStatus}
+                    setSessionStatus={setSessionStatus}
+                  />
+                </View>
+              ) : (
+                <View style={[tailwind`m-5 p-5 rounded-md mb-25`, { backgroundColor: '#041F37' }]}>
+                  <Text style={tailwind`text-l text-white`}>No Upcoming Sessions</Text>
+                </View>
+              )
             )}
           </View>
 
@@ -118,7 +127,7 @@ const HomeScreen = () => {
 
       </LinearGradient>
       <Nav />
-    </SafeAreaView>
+    </View>
   )
 }
 

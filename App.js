@@ -119,29 +119,6 @@ export default function App() {
   const Stack = createStackNavigator();
   const [initialRoute, setInitialRoute] = useState('LanguageSelection'); // Default initial route
 
-  useEffect(() => {
-    // Check AsyncStorage for token
-    const checkToken = async () => {
-      try {
-        const token = await AsyncStorage.getItem('token');
-        const storedLanguage = await AsyncStorage.getItem('language');
-        if (token && storedLanguage) {
-          // Token exists, navigate to HomeScreen
-          setInitialRoute('HomeScreen');
-        } else {
-          // Token does not exist, navigate to LoginScreen
-          setInitialRoute('LoginScreen');
-        }
-      } catch (error) {
-        alert('Error checking token:', error);
-        // Navigate to LanguageSelection or handle error as per your app's requirements
-        setInitialRoute('LanguageSelection');
-      }
-    };
-
-    checkToken();
-  }, []);
-
   const [expoPushToken, setExpoPushToken] = useState('');
   const [notification, setNotification] = useState(undefined);
   const notificationListener = useRef();
@@ -185,7 +162,7 @@ export default function App() {
     <Provider store={store}>
       <LanguageProvider>
         <NavigationContainer>
-          <View style={{ flex: 1, backgroundColor: '#041F37' }}>
+          <View style={[tailwind``, { flex: 1, backgroundColor: '#041F37' }]}>
             <StatusBar style="light" backgroundColor="#041F37" />
             <KeyboardAvoidingView
               style={tailwind`flex-1`}
@@ -196,7 +173,7 @@ export default function App() {
                 <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false }} />
                 <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SummaryScreen" component={SummaryScreen} options={{ headerShown: false }} />
