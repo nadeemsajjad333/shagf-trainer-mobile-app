@@ -27,24 +27,42 @@ const MyLanguageScreen = () => {
                     </View>
                     <View></View>
                 </View>
-                <View style={tailwind`flex-row justify-center mt-20`}>
+                <View style={tailwind`flex-row mt-10 ml-5 mr-5`}>
 
-                    <TouchableOpacity onPress={() => toggleLanguage(false)} style={tailwind`mx-4 border rounded-md border-[#356996] p-5`}>
+                    <TouchableOpacity
+                        onPress={() => toggleLanguage(false)}
+                        style={[
+                            tailwind`flex-row justify-center items-center mx-2 border rounded-md p-4 flex-1`,
+                            language === 'en' ? { borderColor: '#356996', backgroundColor: '#356996' } : { borderColor: '#356996' }
+                        ]}
+                    >
                         <Image
                             source={require('../assets/icons/en.png')}
-                            style={[tailwind`mb-2 w-10 h-10`]}
+                            style={tailwind`w-5 h-5`}
                         />
-                        <Text style={tailwind`text-center mt-2 text-white`}>{translations[language]?.page30?.translations?.label1 || 'EN'}</Text>
+                        <Text style={tailwind`text-center text-white ml-2`}>
+                            {translations[language]?.page30?.translations?.label1 || 'EN'}
+                        </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => toggleLanguage(true)} style={tailwind`mx-4 border rounded-md border-[#356996] p-5`}>
+
+                    <TouchableOpacity
+                        onPress={() => toggleLanguage(true)}
+                        style={[
+                            tailwind`flex-row mx-2 justify-center items-center border rounded-md p-4 flex-1`,
+                            language === 'ar' ? { borderColor: '#356996', backgroundColor: '#356996' } : { borderColor: '#356996' }
+                        ]}
+                    >
                         <Image
                             source={require('../assets/icons/ar.png')}
-                            style={[tailwind`mb-2 w-10 h-10`]}
+                            style={tailwind`w-5 h-5`}
                         />
-                        <Text style={tailwind`text-center mt-2 text-white`}>{translations[language]?.page30?.translations?.label2 || 'AR'}</Text>
+                        <Text style={tailwind`text-center text-white text-lg ml-2`}>
+                            {translations[language]?.page30?.translations?.label2 || 'AR'}
+                        </Text>
                     </TouchableOpacity>
 
                 </View>
+
 
 
             </LinearGradient >

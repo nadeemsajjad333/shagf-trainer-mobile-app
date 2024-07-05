@@ -54,22 +54,12 @@ const CustomerCareModal = ({ tModal, goals, custom_goal }) => {
     }, []);
 
     const callCustomerCare = () => {
-        universalPhoneCall(settings.customerCare);
+        const phoneNumber = `tel:${settings.customerCare}`;
+        Linking.openURL(phoneNumber);
     };
 
     const whatsappCustomerCare = () => {
         Linking.openURL(settings.customerCareWhatsapp);
-    };
-
-    const universalPhoneCall = (phone) => {
-        let phoneNumber = phone;
-        if (Platform.OS === 'ios') {
-            phoneNumber = `tel:${phone}`;
-        } else {
-            // For web and android
-            phoneNumber = `tel:${phone}`;
-        }
-        Linking.openURL(phoneNumber);
     };
 
     return (

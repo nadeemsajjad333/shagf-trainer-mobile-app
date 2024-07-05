@@ -168,13 +168,13 @@ export default function App() {
             <KeyboardAvoidingView
               style={tailwind`flex-1`}
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? -100 : 0}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 50 : 0}
             >
               <Stack.Navigator initialRouteName={initialRoute}>
                 <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false }} />
+                <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
                 <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SummaryScreen" component={SummaryScreen} options={{ headerShown: false }} />

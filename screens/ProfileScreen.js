@@ -137,16 +137,18 @@ const ProfileScreen = () => {
                     </View>
                     <Text style={tailwind`text-white mt-2 text-2xl text-center`}>{sessionData?.service_provider_profile?.name}</Text>
 
-                    <View style={tailwind`flex-row justify-center  mt-5`}>
-                        <View style={tailwind`flex-row justify-center items-center`}>
-                            <Feather name="mail" size={15} color="white" style={[tailwind`p-2 rounded-md`]} />
-                            <Text style={[tailwind`text-white`, styles.label]}>{sessionData?.email}</Text>
+                    <View style={tailwind`flex-row m-5`}>
+                        <View style={tailwind`flex-row items-center`}>
+                            <Feather name="mail" size={15} color="white" style={[tailwind`p-2 rounded-md`, styles.icon]} />
+                            <Text style={[tailwind`text-white`, styles.label, tailwind`ml-2`]}>{sessionData?.email}</Text>
                         </View>
-                        <View style={tailwind`flex-row justify-center items-center ml-10`}>
-                            <Feather name="phone" size={15} color="white" style={[tailwind`p-2 rounded-md`]} />
-                            <Text style={[tailwind`text-white`, styles.label]}>{sessionData?.mobileno}</Text>
+                        <View style={tailwind`flex-row items-center`}>
+                            <Feather name="phone" size={15} color="white" style={[tailwind`p-2 rounded-md`, styles.icon]} />
+                            <Text style={[tailwind`text-white`, styles.label, tailwind`ml-2`]}>{sessionData?.mobileno}</Text>
                         </View>
                     </View>
+
+
 
                     <View style={tailwind`flex-row flex-wrap m-5`}>
                         <TouchableOpacity style={[tailwind`p-4 m-1 items-center rounded-md`, styles.card]} onPress={() => navigation.navigate('BookingScreen')}>

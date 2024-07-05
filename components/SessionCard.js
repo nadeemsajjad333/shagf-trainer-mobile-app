@@ -101,7 +101,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   };
 
   return (
-    <View style={[tailwind`m-5 p-5 rounded-md mb-25`, { backgroundColor: '#041F37' }]}>
+    <View style={[tailwind`m-5 p-5 rounded-md`, { backgroundColor: '#041F37' }]}>
       {sessionData && sessionData?.order?.orderitems[0]?.product?.title && ( // Check if sessionData is not null and product title is available
         <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
       )}
