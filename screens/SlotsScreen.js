@@ -114,8 +114,50 @@ const SlotsScreen = () => {
           </View>
 
           <View style={tailwind`mt-10 ml-5 mr-5`}>
-            <Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label5 || 'Date Range'}</Text>
-
+            <View style={tailwind`flex-row justify-between w-full`}>
+              <TouchableOpacity onPress={showStartDatepicker} style={tailwind`w-1/2`}>
+                <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label10 || 'Date From'}</Text></View>
+                <TextInput
+                  style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginRight: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
+                  placeholder={formatDate(startDate)}
+                  placeholderTextColor="#6B7D8E"
+                  editable={false}
+                  pointerEvents="none"
+                />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={showEndDatepicker} style={tailwind`w-1/2`}>
+                <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
+                <TextInput
+                  style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginLeft: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
+                  placeholder={formatDate(endDate)}
+                  placeholderTextColor="#6B7D8E"
+                  editable={false}
+                  pointerEvents="none"
+                />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+              </TouchableOpacity>
+            </View>
+            {showStartDatePicker && (
+              <DateTimePicker
+                testID="dateTimePicker"
+                value={startDate}
+                mode={mode}
+                is24Hour={true}
+                display="default"
+                onChange={onStartDateChange}
+              />
+            )}
+            {showEndDatePicker && (
+              <DateTimePicker
+                testID="dateTimePicker"
+                value={endDate}
+                mode={mode}
+                is24Hour={true}
+                display="default"
+                onChange={onEndDateChange}
+              />
+            )}
           </View>
 
           <View style={tailwind`m-5 mb-25`}>

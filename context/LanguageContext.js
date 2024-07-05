@@ -41,14 +41,43 @@ export const LanguageProvider = ({ children }) => {
         fetchLanguageData();
     }, []);
 
+    const updateLanguage = async (selectedLanguage) => {
+        console.log('update language init ')
+        const storedToken = await AsyncStorage.getItem('token');
+        console.log('update language token '.storedToken)
+        try {
+            if (storedToken) {
+                const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-language', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${storedToken}`
+                    },
+                    body: JSON.stringify({ language: selectedLanguage }),
+                });
+
+                if (response.ok) {
+                    console.log('update language updated ')
+                }
+            }
+
+        } catch (error) {
+            console.error('Failed to update the language on the server', error);
+        }
+    };
+
     const toggleLanguage = async (isArabic) => {
         try {
+
             I18nManager.forceRTL(isArabic);
             setIsRTL(isArabic);
             const selectedLanguage = isArabic ? 'ar' : 'en';
             setLanguage(selectedLanguage); // Update language state
             await AsyncStorage.setItem('language', selectedLanguage); // Save language preference to AsyncStorage
+            await updateLanguage(selectedLanguage);
             await Updates.reloadAsync();
+
+
         } catch (error) {
             Alert.alert('Error', 'An error occurred while changing the language direction.');
         }

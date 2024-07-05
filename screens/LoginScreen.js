@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Button, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import LoginLogoContainer from '../components/LoginLogoContainer';
 import tailwind, { style } from 'twrnc';
@@ -15,6 +15,7 @@ const LoginScreen = () => {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [passwordVisible, setPasswordVisible] = useState(false);
+    const scrollViewRef = useRef(null);
 
     const { language, translations } = useContext(LanguageContext);
 
@@ -63,7 +64,8 @@ const LoginScreen = () => {
                         [{
                             text: translations[language]?.page31?.translations?.alert1 || 'Ok',
                         },
-                        ]);
+                        ]
+                    );
                 }
 
             } else {
@@ -77,6 +79,12 @@ const LoginScreen = () => {
         }
     };
 
+    const handleScrollToBottom = () => {
+        if (scrollViewRef.current) {
+            scrollViewRef.current.scrollToEnd({ animated: true });
+        }
+    };
+
     return (
 
         <View>
@@ -85,29 +93,36 @@ const LoginScreen = () => {
                 colors={['#114567', '#001A3D']}
                 style={[tailwind`h-full`, styles.gradient]}
             >
-                <ScrollView>
-                    <TouchableOpacity onPress={() => navigation.navigate('LanguageSelection')} style={tailwind`absolute top-10 left-5 z-10`}>
+                <ScrollView ref={scrollViewRef}>
+                    <TouchableOpacity onPress={() => navigation.navigate('LanguageSelection')} style={tailwind`absolute top-10 left-5 z-10 pt-15`}>
                         <Ionicons name={language == 'ar' ? 'arrow-forward' : 'arrow-back'} size={24} color="white" />
                     </TouchableOpacity>
                     <LoginLogoContainer />
                     <Text style={tailwind`text-center m-5 text-3xl font-bold text-white`}>{translations[language]?.page31?.translations?.title1 || 'Trainer Login'}</Text>
 
                     <View style={tailwind`relative mb-1`}>
-                        <Text style={tailwind`text-white ml-5`}>{translations[language]?.page31?.translations?.label1 || 'Phone'}</Text>
-                        <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md m-5 px-4 py-3`}>
-                            <TextInput
-                                style={[tailwind`flex-1 text-white`, { textAlign: language === 'ar' ? 'right' : 'left' }]}
-                                placeholder={translations[language]?.page31?.translations?.placeholder1 || "Enter your phone number"}
-                                placeholderTextColor="#6B7D8E"
-                                value={mobileno}
-                                onChangeText={setMobileno}
-                                keyboardType="numeric"
-                            />
-                            <Feather name="phone" size={24} color="#6B7D8E" />
+                        <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page31?.translations?.label1 || 'Phone'}</Text></View>
+                        <View style={tailwind`flex-row items-center m-5`}>
+                            <View style={tailwind`w-20`}>
+                                <Text style={tailwind`flex-1 flex-row text-white p-3  mr-2 text-center border bg-[#041F37] border-[#0E6AAD] rounded-md`}>+966</Text>
+                            </View>
+                            <View style={tailwind`flex-1 flex-row items-center border  p-2 pb-3 text-white bg-[#041F37] border-[#0E6AAD] rounded-md`}>
+                                <TextInput
+                                    style={[tailwind`flex-1 text-white`, { textAlign: language === 'ar' ? 'right' : 'left' }]}
+                                    placeholder={translations[language]?.page31?.translations?.placeholder1 || "Enter your phone number"}
+                                    placeholderTextColor="#6B7D8E"
+                                    value={mobileno}
+                                    onChangeText={setMobileno}
+                                    keyboardType="numeric"
+                                    onFocus={handleScrollToBottom}
+                                />
+                                <Feather name="phone" size={24} color="#6B7D8E" />
+                            </View>
+
                         </View>
                     </View>
                     <View style={tailwind`relative`}>
-                        <Text style={tailwind`text-white ml-5`}>{translations[language]?.page31?.translations?.label2 || 'Password'}</Text>
+                        <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page31?.translations?.label2 || 'Password'}</Text></View>
                         <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md m-5 px-4 py-3`}>
                             <TextInput
                                 style={[tailwind`flex-1 text-white`, { textAlign: language === 'ar' ? 'right' : 'left' }]}
@@ -116,6 +131,7 @@ const LoginScreen = () => {
                                 secureTextEntry={!passwordVisible}
                                 value={password}
                                 onChangeText={setPassword}
+                                onFocus={handleScrollToBottom}
                             />
                             <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
                                 <Feather
@@ -145,6 +161,7 @@ const LoginScreen = () => {
 
 
                     </TouchableOpacity>
+                    <View style={tailwind`mb-50`}></View>
                 </ScrollView>
             </LinearGradient>
 

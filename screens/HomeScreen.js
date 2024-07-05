@@ -122,7 +122,7 @@ const HomeScreen = () => {
             )}
           </View>
 
-
+          <View style={tailwind`mb-25`}></View>
         </ScrollView>
 
       </LinearGradient>
