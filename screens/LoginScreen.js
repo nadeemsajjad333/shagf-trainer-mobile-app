@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Button, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import LoginLogoContainer from '../components/LoginLogoContainer';
 import tailwind, { style } from 'twrnc';
@@ -15,6 +15,7 @@ const LoginScreen = () => {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [passwordVisible, setPasswordVisible] = useState(false);
+    const scrollViewRef = useRef(null);
 
     const { language, translations } = useContext(LanguageContext);
 
@@ -78,6 +79,12 @@ const LoginScreen = () => {
         }
     };
 
+    const handleScrollToBottom = () => {
+        if (scrollViewRef.current) {
+            scrollViewRef.current.scrollToEnd({ animated: true });
+        }
+    };
+
     return (
 
         <View>
@@ -86,7 +93,7 @@ const LoginScreen = () => {
                 colors={['#114567', '#001A3D']}
                 style={[tailwind`h-full`, styles.gradient]}
             >
-                <ScrollView>
+                <ScrollView ref={scrollViewRef}>
                     <TouchableOpacity onPress={() => navigation.navigate('LanguageSelection')} style={tailwind`absolute top-10 left-5 z-10 pt-15`}>
                         <Ionicons name={language == 'ar' ? 'arrow-forward' : 'arrow-back'} size={24} color="white" />
                     </TouchableOpacity>
@@ -107,6 +114,7 @@ const LoginScreen = () => {
                                     value={mobileno}
                                     onChangeText={setMobileno}
                                     keyboardType="numeric"
+                                    onFocus={handleScrollToBottom}
                                 />
                                 <Feather name="phone" size={24} color="#6B7D8E" />
                             </View>
@@ -123,6 +131,7 @@ const LoginScreen = () => {
                                 secureTextEntry={!passwordVisible}
                                 value={password}
                                 onChangeText={setPassword}
+                                onFocus={handleScrollToBottom}
                             />
                             <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
                                 <Feather
@@ -152,6 +161,7 @@ const LoginScreen = () => {
 
 
                     </TouchableOpacity>
+                    <View style={tailwind`mb-50`}></View>
                 </ScrollView>
             </LinearGradient>
 

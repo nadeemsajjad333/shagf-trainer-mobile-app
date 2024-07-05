@@ -168,7 +168,7 @@ export default function App() {
             <KeyboardAvoidingView
               style={tailwind`flex-1`}
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 50 : 0}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? -100 : 0}
             >
               <Stack.Navigator initialRouteName={initialRoute}>
                 <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
