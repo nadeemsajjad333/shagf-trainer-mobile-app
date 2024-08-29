@@ -1,0 +1,91 @@
+// context/LanguageContext.js
+import React, { createContext, useEffect, useState } from 'react';
+import { I18nManager, Alert } from 'react-native';
+import * as Updates from 'expo-updates';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const LanguageContext = createContext();
+
+export const LanguageProvider = ({ children }) => {
+    const [isRTL, setIsRTL] = useState(I18nManager.isRTL);
+    const [language, setLanguage] = useState('EN');
+    const [translations, setTranslations] = useState({});
+
+    useEffect(() => {
+        const loadLanguagePreference = async () => {
+            try {
+                const savedLanguage = await AsyncStorage.getItem('language');
+                if (savedLanguage) {
+                    setLanguage(savedLanguage);
+                }
+            } catch (error) {
+                console.error('Error loading language preference:', error);
+            }
+        };
+
+        loadLanguagePreference();
+    }, []);
+
+
+    useEffect(() => {
+        const fetchLanguageData = async () => {
+            try {
+                const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/languages');
+                const data = await response.json();
+                setTranslations(data.data);
+            } catch (error) {
+                console.error('Error fetching language data:', error);
+            }
+        };
+
+        fetchLanguageData();
+    }, []);
+
+    const updateLanguage = async (selectedLanguage) => {
+        console.log('update language init ')
+        const storedToken = await AsyncStorage.getItem('token');
+        console.log('update language token '.storedToken)
+        try {
+            if (storedToken) {
+                const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-language', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${storedToken}`
+                    },
+                    body: JSON.stringify({ language: selectedLanguage }),
+                });
+
+                if (response.ok) {
+                    console.log('update language updated ')
+                }
+            }
+
+        } catch (error) {
+            console.error('Failed to update the language on the server', error);
+        }
+    };
+
+    const toggleLanguage = async (isArabic) => {
+        try {
+
+            I18nManager.forceRTL(isArabic);
+            setIsRTL(isArabic);
+            const selectedLanguage = isArabic ? 'ar' : 'en';
+            setLanguage(selectedLanguage); // Update language state
+            await AsyncStorage.setItem('language', selectedLanguage); // Save language preference to AsyncStorage
+            await updateLanguage(selectedLanguage);
+            await Updates.reloadAsync();
+
+
+        } catch (error) {
+            Alert.alert('Error', 'An error occurred while changing the language direction.');
+        }
+    };
+
+    return (
+        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations }}>
+            {children}
+        </LanguageContext.Provider>
+    );
+};

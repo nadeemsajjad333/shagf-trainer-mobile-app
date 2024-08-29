@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "784461730011",
+    "project_id": "nawat-trainer",
+    "storage_bucket": "nawat-trainer.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784461730011:android:c02e38b05d31885207fcfe",
+        "android_client_info": {
+          "package_name": "com.shagfapp.trainer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6xx-KR5BQlDT_wHRTEukmCcFp2yg3PHQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
