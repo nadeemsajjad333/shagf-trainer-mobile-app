@@ -34,7 +34,7 @@ const LoginScreen = () => {
         setLoading(true);
         try {
             // Make API call to authenticate user
-            const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/login', {
+            const response = await fetch('https://api.shagfapp.com/api/service-provider/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -100,7 +100,7 @@ async function updateTokenOnServer(newToken) {
   const storedToken = await AsyncStorage.getItem('token');
   try {
     if (storedToken) {
-      await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-expo-token', {
+      await fetch('https://api.shagfapp.com/api/service-provider/update-expo-token', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

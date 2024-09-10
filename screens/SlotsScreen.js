@@ -53,7 +53,7 @@ const SlotsScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       if (storedToken) {
-        const response = await fetch(`https://dev74.codegreen.technology/nawat/api/public/api/service-provider/slots?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
+        const response = await fetch(`https://api.shagfapp.com/api/service-provider/slots?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }

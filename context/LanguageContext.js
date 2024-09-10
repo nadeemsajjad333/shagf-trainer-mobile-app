@@ -30,7 +30,7 @@ export const LanguageProvider = ({ children }) => {
     useEffect(() => {
         const fetchLanguageData = async () => {
             try {
-                const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/languages');
+                const response = await fetch('https://api.shagfapp.com/api/service-provider/languages');
                 const data = await response.json();
                 setTranslations(data.data);
             } catch (error) {
@@ -47,7 +47,7 @@ export const LanguageProvider = ({ children }) => {
         console.log('update language token '.storedToken)
         try {
             if (storedToken) {
-                const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-language', {
+                const response = await fetch('https://api.shagfapp.com/api/service-provider/update-language', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
