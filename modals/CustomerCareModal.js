@@ -23,7 +23,7 @@ const CustomerCareModal = ({ tModal, goals, custom_goal }) => {
                 setToken(storedToken);
             }
 
-            const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/customer/settings', {
+            const response = await fetch('https://api.shagfapp.com/api/customer/settings', {
                 headers: {
                     Authorization: `Bearer ${storedToken}`
                 }

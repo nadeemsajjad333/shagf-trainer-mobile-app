@@ -37,7 +37,7 @@ const HeaderHome = ({ name }) => {
                 <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
                     {photoUri ? (
                         <Image
-                            source={{ uri: 'https://dev74.codegreen.technology/nawat/api/public/' + photoUri }}
+                            source={{ uri: 'https://api.shagfapp.com/' + photoUri }}
                             style={[tailwind`p-2 rounded-md`, { width: 45, height: 45, borderColor: '#252A3E', backgroundColor: '#252A3E' }]}
                         />
                     ) : (

@@ -40,7 +40,7 @@ const HomeScreen = () => {
         setCode(storedCode);
       }
 
-      const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/next-session', {
+      const response = await fetch('https://api.shagfapp.com/api/service-provider/next-session', {
         headers: {
           Authorization: `Bearer ${storedToken}`
         }

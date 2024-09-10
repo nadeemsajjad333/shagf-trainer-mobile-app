@@ -42,7 +42,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
         throw new Error('Token not found');
       }
 
-      const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-session-status', {
+      const response = await fetch('https://api.shagfapp.com/api/service-provider/update-session-status', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

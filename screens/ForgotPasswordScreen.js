@@ -39,7 +39,7 @@ const ForgotPasswordScreen = () => {
   const handleForgotPassword = async () => {
     setLoading(true);
     try {
-      const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/forgot-password', {
+      const response = await fetch('https://api.shagfapp.com/api/service-provider/forgot-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -75,7 +75,7 @@ const ForgotPasswordScreen = () => {
   const resetPassword = async () => {
     setLoading(true);
     try {
-      const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/update-password', {
+      const response = await fetch('https://api.shagfapp.com/api/service-provider/update-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

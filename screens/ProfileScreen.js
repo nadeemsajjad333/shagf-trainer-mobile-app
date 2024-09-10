@@ -68,7 +68,7 @@ const ProfileScreen = () => {
                 setToken(storedToken);
             }
 
-            const response = await fetch('https://dev74.codegreen.technology/nawat/api/public/api/service-provider/profile', {
+            const response = await fetch('https://api.shagfapp.com/api/service-provider/profile', {
                 headers: {
                     Authorization: `Bearer ${storedToken}`
                 }
@@ -125,7 +125,7 @@ const ProfileScreen = () => {
                     <View style={tailwind`items-center mt-5`}>
                         <Image
                             source={{
-                                uri: 'https://dev74.codegreen.technology/nawat/api/public/' + sessionData?.service_provider_profile?.photo,
+                                uri: 'https://api.shagfapp.com/' + sessionData?.service_provider_profile?.photo,
                             }}
                             style={[tailwind`rounded-full`, { width: 100, height: 100 }]}
                             onLoadStart={() => setImageLoading(true)}
