@@ -2,8 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Provider } from 'react-redux';
 import { store } from './store';
 import LoginScreen from './screens/LoginScreen';
-import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
-import tailwind from 'twrnc';
+import { Alert, KeyboardAvoidingView, Platform, View, ActivityIndicator,
+  Text, } from 'react-native';
 import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -17,7 +17,9 @@ import { LanguageProvider } from './context/LanguageContext';
 import { useEffect, useState, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
-
+// import tw from 'twrnc'; // Import twrnc
+import tw from './utils/Tw';
+import { API_BASE_URL } from './env.json';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -58,7 +60,7 @@ async function registerForPushNotificationsAsync() {
       return;
     }
     const projectId =
-      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+    Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
     if (!projectId) {
       handleRegistrationError('Project ID not found');
     }
@@ -68,7 +70,7 @@ async function registerForPushNotificationsAsync() {
           projectId,
         })
       ).data;
-      console.log(pushTokenString);
+      console.log('Push Token String: ', pushTokenString);
       return pushTokenString;
     } catch (e) {
       handleRegistrationError(`${e}`);
@@ -100,7 +102,7 @@ async function updateTokenOnServer(newToken) {
   const storedToken = await AsyncStorage.getItem('token');
   try {
     if (storedToken) {
-      await fetch('https://api.shagfapp.com/api/service-provider/update-expo-token', {
+      await fetch(`${API_BASE_URL}service-provider/update-expo-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -118,14 +120,20 @@ async function updateTokenOnServer(newToken) {
 
 export default function App() {
   const Stack = createStackNavigator();
-  const [initialRoute, setInitialRoute] = useState('LanguageSelection'); // Default initial route
+  const [initialRoute, setInitialRoute] = useState(''); // Default initial route
 
   const [expoPushToken, setExpoPushToken] = useState('');
   const [notification, setNotification] = useState(undefined);
   const notificationListener = useRef();
   const responseListener = useRef();
+  const [storedToken, setStoredToken] = useState(null);
+  const [storedLanguage, setStoredLanguage] = useState(null);
+  const [isLoading, setIsLoading] = useState(true); // Loading state to wait until data is fetched
 
   useEffect(() => {
+    // Below function gets Token and Language from async storage
+    getTokenAndLanguage();
+
     const managePushToken = async () => {
       const storedToken = await getTokenFromAsyncStorage();
       const currentToken = await registerForPushNotificationsAsync();
@@ -159,19 +167,55 @@ export default function App() {
     };
   }, []);
 
+  const getTokenAndLanguage = async () => {
+    try {
+      const storedToken = await AsyncStorage.getItem('token');
+      const storedLanguage = await AsyncStorage.getItem('language');
+      setStoredToken(storedToken);
+      setStoredLanguage(storedLanguage);
+
+      if (storedToken && storedLanguage) {
+        setInitialRoute('HomeScreen');
+      } else if (storedToken == null && storedLanguage) {
+        setInitialRoute('LoginScreen');
+      } else {
+        setInitialRoute('LanguageSelection');
+      }
+    } catch (error) {
+      console.error('Error reading data from AsyncStorage:', error);
+    } finally {
+      setIsLoading(false); // Set loading to false after data is fetched
+    }
+  };
+
+  if (isLoading) {
+    // Show an ActivityIndicator while loading AsyncStorage data
+    return (
+      <View
+        style={tw`flex-1 justify-center items-center bg-white`}
+        backgroundColor='#001F3F'
+      >
+        <Text style={tw`text-15px text-white font-medium font-oswald_medium ml-15px mb-12px`}>
+          {'Language is updating. Please wait...'}
+        </Text>
+        <ActivityIndicator size='large' color='#00BFFF' />
+      </View>
+    );
+  }
+
   return (
     <Provider store={store}>
       <LanguageProvider>
         <NavigationContainer>
-          <View style={[tailwind``, { flex: 1, backgroundColor: '#041F37' }]}>
+          <View style={[tw``, { flex: 1, backgroundColor: '#041F37' }]}>
             <StatusBar style="light" backgroundColor="#041F37" />
             <KeyboardAvoidingView
-              style={tailwind`flex-1`}
+              style={tw`flex-1`}
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               keyboardVerticalOffset={Platform.OS === 'ios' ? -100 : 0}
             >
               <Stack.Navigator initialRouteName={initialRoute}>
-                <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
+              <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
@@ -187,6 +231,6 @@ export default function App() {
       </LanguageProvider>
 
     </Provider>
-
+    
   );
 }

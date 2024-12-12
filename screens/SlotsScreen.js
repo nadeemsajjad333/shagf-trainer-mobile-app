@@ -8,6 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
+import {API_BASE_URL} from '../env.json'
 
 const SlotsScreen = () => {
   const navigation = useNavigation();
@@ -53,7 +54,7 @@ const SlotsScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       if (storedToken) {
-        const response = await fetch(`https://api.shagfapp.com/api/service-provider/slots?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
+        const response = await fetch(`${API_BASE_URL}service-provider/slots?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }

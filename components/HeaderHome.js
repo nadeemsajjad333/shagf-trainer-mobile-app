@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {IMAGE_BASE_URL} from '../env.json'
 
 const HeaderHome = ({ name }) => {
     const navigation = useNavigation();
@@ -37,7 +38,7 @@ const HeaderHome = ({ name }) => {
                 <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
                     {photoUri ? (
                         <Image
-                            source={{ uri: 'https://api.shagfapp.com/' + photoUri }}
+                            source={{ uri: IMAGE_BASE_URL + photoUri }}
                             style={[tailwind`p-2 rounded-md`, { width: 45, height: 45, borderColor: '#252A3E', backgroundColor: '#252A3E' }]}
                         />
                     ) : (

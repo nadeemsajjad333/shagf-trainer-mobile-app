@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
 import Modal from 'react-native-modal';
 import CustomerCareModal from '../modals/CustomerCareModal';
+import {API_BASE_URL, IMAGE_BASE_URL} from '../env.json'
 
 const ProfileScreen = () => {
     const navigation = useNavigation();
@@ -68,7 +69,7 @@ const ProfileScreen = () => {
                 setToken(storedToken);
             }
 
-            const response = await fetch('https://api.shagfapp.com/api/service-provider/profile', {
+            const response = await fetch(`${API_BASE_URL}service-provider/profile`, {
                 headers: {
                     Authorization: `Bearer ${storedToken}`
                 }
@@ -113,19 +114,20 @@ const ProfileScreen = () => {
                         <RefreshControl
                             refreshing={refreshing}
                             onRefresh={onRefresh}
-                            colors={['#0A3356']} // Customize loading indicator color
-                            tintColor={'#0A3356'} // Customize loading indicator color
+                            colors={['#00BFFF']} // Customize loading indicator color
+                            tintColor={'#00BFFF'} // Customize loading indicator color
+                            progressBackgroundColor="#001F3F" // Deep navy blue background
                         />
                     }
                 >
-                    <View style={tailwind`flex-1 mt-5 items-center`}>
+                    <View style={tailwind`flex-1 mt-11 items-center`}>
                         <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.nav3 || 'Account'}</Text>
                     </View>
                     {imageLoading && <ActivityIndicator size="large" color="white" />}
                     <View style={tailwind`items-center mt-5`}>
                         <Image
                             source={{
-                                uri: 'https://api.shagfapp.com/' + sessionData?.service_provider_profile?.photo,
+                                uri: IMAGE_BASE_URL + sessionData?.service_provider_profile?.photo,
                             }}
                             style={[tailwind`rounded-full`, { width: 100, height: 100 }]}
                             onLoadStart={() => setImageLoading(true)}

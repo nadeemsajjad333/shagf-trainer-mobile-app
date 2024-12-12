@@ -8,6 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
+import {API_BASE_URL} from '../env.json'
 
 const SummaryScreen = () => {
   const navigation = useNavigation();
@@ -53,7 +54,7 @@ const SummaryScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       if (storedToken) {
-        const response = await fetch(`https://api.shagfapp.com/api/service-provider/summary?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
+        const response = await fetch(`${API_BASE_URL}service-provider/summary?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }
@@ -98,8 +99,9 @@ const SummaryScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#0A3356']}
-              tintColor={'#0A3356'}
+              colors={['#00BFFF']} // Customize loading indicator color
+              tintColor={'#00BFFF'} // Customize loading indicator color
+              progressBackgroundColor="#001F3F" // Deep navy blue background
             />
           }
         >
