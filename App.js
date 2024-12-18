@@ -228,7 +228,7 @@ export default function App() {
               </Stack.Navigator>
             </KeyboardAvoidingView>
              {/* Toast Component */}
-             <Toast ref={(ref) => Toast.setRef(ref)} containerStyle={{ zIndex: 9999, }} topOffset={60} />
+             <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} />
           </View>
         </NavigationContainer>
       </LanguageProvider>
