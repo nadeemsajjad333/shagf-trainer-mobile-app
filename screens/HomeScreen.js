@@ -220,7 +220,6 @@ const HomeScreen = () => {
           </Modal>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>
-        <Toast containerStyle={{ zIndex: 9999, }} topOffset={60}/>
       </LinearGradient>
       <Nav />
     </View>
