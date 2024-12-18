@@ -84,7 +84,7 @@ const SlotsScreen = () => {
   }, [endDate]);
 
   const onRefresh = async () => {
-    setRefreshing(true);
+    // setRefreshing(true);
     await fetchSlotData();
   };
 
@@ -94,16 +94,7 @@ const SlotsScreen = () => {
         colors={['#114567', '#001A3D']}
         style={[tailwind`h-full pt-15`, styles.gradient]}
       >
-        <ScrollView
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              colors={['#0A3356']}
-              tintColor={'#0A3356'}
-            />
-          }
-        >
+  
           <View style={tailwind`ml-5 mr-5 flex-row justify-between items-center`}>
             <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
               <Feather name={language === 'ar' ? 'arrow-right' : 'arrow-left'} size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
@@ -114,10 +105,11 @@ const SlotsScreen = () => {
             <View></View>
           </View>
 
-          <View style={tailwind`mt-10 ml-5 mr-5`}>
+          <View style={tailwind`mt-10 ml-5 mr-5 mb-7`}>
             <View style={tailwind`flex-row justify-between w-full`}>
-              <TouchableOpacity onPress={showStartDatepicker} style={tailwind`w-1/2`}>
-                <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label10 || 'Date From'}</Text></View>
+              <View style={tailwind`w-1/2`}>
+              <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label10 || 'Date From'}</Text></View>
+              <TouchableOpacity onPress={showStartDatepicker} style={tailwind`h-14`}>
                 <TextInput
                   style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginRight: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
                   placeholder={formatDate(startDate)}
@@ -125,10 +117,13 @@ const SlotsScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={showEndDatepicker} style={tailwind`w-1/2`}>
-                <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
+              </View>
+
+              <View style={tailwind`w-1/2`}>
+              <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
+              <TouchableOpacity onPress={showEndDatepicker} style={tailwind`h-14`}>
                 <TextInput
                   style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginLeft: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
                   placeholder={formatDate(endDate)}
@@ -136,8 +131,9 @@ const SlotsScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
               </TouchableOpacity>
+              </View>
             </View>
             {showStartDatePicker && (
               <DateTimePicker
@@ -161,7 +157,18 @@ const SlotsScreen = () => {
             )}
           </View>
 
-          <View style={tailwind`m-5 mb-25`}>
+          <ScrollView
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#00BFFF']} // Customize loading indicator color
+              tintColor={'#00BFFF'} // Customize loading indicator color
+              progressBackgroundColor='#001F3F' // Deep navy blue background
+            />
+          }
+        >
+          <View style={tailwind`mr-5 ml-5 mb-25`}>
             <View style={[tailwind`flex-row justify-between bg-[#557890] p-2 rounded-md`]}>
               <Text style={[tailwind`text-white text-center w-1/3`]}>{translations[language]?.page32?.translations?.label5 || 'Date'}</Text>
               <Text style={[tailwind`text-white text-center w-1/3`]}>{translations[language]?.page32?.translations?.label4 || 'Time'}</Text>

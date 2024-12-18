@@ -8,13 +8,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
 import * as Location from 'expo-location';
 import { useDispatch } from 'react-redux';
-import { setIsModalVisible } from '../slices/navSlice';
+import { setApiCall, setIsModalVisible } from '../slices/navSlice';
 import { API_BASE_URL } from '../env.json';
 import Theme from '../utils/Theme';
 
-const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, setSessionState,
-}) => {
-  const { language, translations } = useContext(LanguageContext);
+const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, sessionStatus}) => {
+  const { language, translations, updateSessionState } = useContext(LanguageContext);
 
   const [selectedValue, setSelectedValue] = useState('');
   const dispatch = useDispatch();
@@ -22,6 +21,19 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
 
   const [location, setLocation] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+
+  useEffect(() => {
+    // Define the list of valid picker values
+    const validValues = ["enroute", "arrived", "completed"];
+
+    // Check if sessionStatus matches any of the picker items
+    if (validValues.includes(sessionStatus)) {
+      setSelectedValue(sessionStatus);
+    } else {
+      // Default to "enroute" if no match
+      setSelectedValue("");
+    }
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -41,13 +53,25 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
   };
 
   const updateSessionStatus = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       const token = await AsyncStorage.getItem('token');
       if (!token) {
         throw new Error('Token not found');
       }
-
+      if (selectedValue === '' || null) {
+        // throw new Error('Please select session Status!');
+        setLoading(false);
+        Alert.alert(
+           translations[language]?.page31?.translations?.alert3 || 'Error',
+           translations[language]?.page31?.translations?.button12 || 'Please select the session status!',
+          [{
+              text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+              onPress: () => {  }
+            },
+          ]);
+          return;
+      }
       const response = await fetch(
         `${API_BASE_URL}service-provider/update-session-status`,
         {
@@ -65,13 +89,14 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
 
       const data = await response.json();
       if (data.status === 'ok') {
+        dispatch(setApiCall(selectedValue))
         setSessionStatus(selectedValue);
         setLoading(false);
         toggleModal(); // Close the modal
         // The below function saves the sessionID in async storage and if session status = completed then shows the Add Notes Modal
         if (selectedValue == "completed") {
           // Setting Up Session Data
-          setSessionState({
+          updateSessionState({
             completedSessionId: sessionData?.id || null,
             productNameAr:
               sessionData?.order?.orderitems[0]?.product.title_ar || null,
@@ -85,6 +110,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
           HandleAddNotesModalVisibility();
         }
       } else {
+        setLoading(false)
         Alert.alert(
           translations[language]?.page31?.translations?.alert3 || 'Error',
           data.message,
@@ -128,7 +154,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
       <View style={[tailwind`p-5 rounded-t-xl`, styles.modal]}>
         <View style={tailwind`flex-row justify-between`}>
           <View></View>
-          <Text style={tailwind`text-lg font-bold text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
+          <Text style={tailwind`text-lg font-bold text-white text-center mb-4`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
         </View>
 

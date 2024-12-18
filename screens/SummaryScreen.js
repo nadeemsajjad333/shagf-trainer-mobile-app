@@ -126,7 +126,7 @@ const SummaryScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-10.5`} />
               </TouchableOpacity>
               <TouchableOpacity onPress={showEndDatepicker} style={tailwind`w-1/2`}>
                 <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
@@ -137,7 +137,7 @@ const SummaryScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-10.5`} />
               </TouchableOpacity>
             </View>
             {showStartDatePicker && (

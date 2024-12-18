@@ -51,16 +51,13 @@ const LoginScreen = () => {
           const { token, data: userData } = data;
 
           // Store token and name in AsyncStorage
-          await AsyncStorage.setItem('token', token);
-          await AsyncStorage.setItem(
-            'name',
-            userData.service_provider_profile.name
-          );
-          await AsyncStorage.setItem(
-            'photo',
-            userData.service_provider_profile.photo
-          );
-          await AsyncStorage.setItem('code', JSON.stringify(userData.id));
+          await AsyncStorage.multiSet([
+            ['token', token],
+            ['name', userData.service_provider_profile.name],
+            ['photo', userData.service_provider_profile.photo],
+            ['code', JSON.stringify(userData.id)],
+            ['nameAr', userData.service_provider_profile.name_ar],
+          ]);          
           setMobileno(null);
           setPassword(null);
           // Navigate to home screen

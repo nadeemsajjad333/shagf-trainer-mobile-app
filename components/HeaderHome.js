@@ -7,10 +7,11 @@ import { LanguageContext } from '../context/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {IMAGE_BASE_URL} from '../env.json'
 
-const HeaderHome = ({ name }) => {
+const HeaderHome = ({ name, nameAr }) => {
     const navigation = useNavigation();
     const { language, translations } = useContext(LanguageContext);
     const [photoUri, setPhotoUri] = useState(null);
+    const [profilePicStatus, setProfilePicStatus] = useState();
 
     useEffect(() => {
         const fetchPhoto = async () => {
@@ -20,6 +21,15 @@ const HeaderHome = ({ name }) => {
                     setPhotoUri(uri);
 
                 }
+
+                const response = await fetch(`${IMAGE_BASE_URL}${uri}`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  setProfilePicStatus(JSON.stringify(response.status))
+
             } catch (error) {
                 console.error('Failed to load photo from AsyncStorage:', error);
             }
@@ -32,11 +42,11 @@ const HeaderHome = ({ name }) => {
         <View style={tailwind`ml-5 mr-5 flex-row justify-between`}>
             <View>
                 <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.title1 || 'Welcome Back'}</Text>
-                <Text style={[tailwind`text-white text-2xl`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{name}</Text>
+                <Text style={[tailwind`text-white text-2xl`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{ language === 'ar' ? nameAr : name}</Text>
             </View>
             <View>
                 <TouchableOpacity onPress={() => navigation.navigate('ProfileScreen')}>
-                    {photoUri ? (
+                    {photoUri && profilePicStatus !== "404" ? (
                         <Image
                             source={{ uri: IMAGE_BASE_URL + photoUri }}
                             style={[tailwind`p-2 rounded-md`, { width: 45, height: 45, borderColor: '#252A3E', backgroundColor: '#252A3E' }]}
@@ -45,8 +55,8 @@ const HeaderHome = ({ name }) => {
                         <Feather
                             name="user"
                             size={24}
-                            color="#6B7D8E"
-                            style={[tailwind`p-2 rounded-md`, { borderColor: '#252A3E', backgroundColor: '#252A3E' }]}
+                            color="#fff"
+                            style={[tailwind`p-2 rounded-md`, { borderColor: '#252A3E', backgroundColor: '#041F37', }]}
                         />
                     )}
                 </TouchableOpacity>

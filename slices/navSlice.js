@@ -5,6 +5,7 @@ const initialState = {
   mobileno: null,
   password: null,
   isModalVisible: false,  
+  apiCall: '',  
 };
 
 export const navSlice = createSlice({
@@ -23,6 +24,9 @@ export const navSlice = createSlice({
     setIsModalVisible: (state, action) => {
       state.isModalVisible = action.payload; // Action to set the modal visibility
     },
+    setApiCall: (state, action) => {
+      state.apiCall = action.payload; // Action to call api for getting updated details
+    },
     toggleModalVisibility: (state) => {
       state.isModalVisible = !state.isModalVisible; // Action to toggle the modal visibility
     },
@@ -34,6 +38,7 @@ export const {
   setMobileno,
   setPassword,
   setIsModalVisible,
+  setApiCall,
   toggleModalVisibility,
 } = navSlice.actions;
 

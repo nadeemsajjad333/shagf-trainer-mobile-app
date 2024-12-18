@@ -1,21 +1,22 @@
 import React from "react";
-import { Pressable, Text, ActivityIndicator } from "react-native";
+import { Text, ActivityIndicator, TouchableOpacity } from "react-native";
 import Theme from "../utils/Theme";
 import tw from "../utils/Tw";
 
-const CustomButton = ({ title, buttonStyle, handleSubmit, loader }) => {
+const CustomButton = ({ title, buttonStyle, handleSubmit, loader, isDisabled }) => {
 
   return (
-    <Pressable
+    <TouchableOpacity
       style={[tailwindStyles.button, buttonStyle]}
       onPress={handleSubmit}
+      disabled={isDisabled}
     >
       {loader ? (
         <ActivityIndicator size="large" color={Theme.COLORS.WHITE} />
       ) : (
         <Text style={[tailwindStyles.title]}>{title}</Text>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 

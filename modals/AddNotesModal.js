@@ -20,14 +20,15 @@ import * as Location from "expo-location";
 import { API_BASE_URL } from "../env.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const AddNotesModal = ({ sessionState }) => {
-  const { language, translations } = useContext(LanguageContext);
+const AddNotesModal = ({showSuccessAlert}) => {
+  const { language, translations, sessionState } = useContext(LanguageContext);
   const [loading, setLoading] = useState(false);
   const [notes, setNotes] = useState("");
   const { width } = useWindowDimensions();
   const [loader, setLoader] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [location, setLocation] = useState(null);
+  const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -50,7 +51,12 @@ const AddNotesModal = ({ sessionState }) => {
       // we can replace the below line with redux variable for faster performance
       const storedSessionId = await AsyncStorage.getItem("completedSessionId");
       if (!token) {
+        toggleModal()
         throw new Error("Token not found");
+      }
+      if (!storedSessionId) {
+        toggleModal()
+        throw new Error("Completed SessionId not found");
       }
       console.log("trianer notes: ", notes);
       const response = await fetch(
@@ -71,15 +77,18 @@ const AddNotesModal = ({ sessionState }) => {
       );
 
       if (!response.ok) {
+        setIsDisabled(false);
         throw new Error("Server response not ok");
       }
 
       const data = await response.json();
       if (data.status === "ok") {
+        toggleModal(); // Close the modal
         console.log("Notes Added successfully: ", data.data?.note);
         setNotes("");
-        toggleModal(); // Close the modal
+        showSuccessAlert()
         removeData();
+        setLoader(false);
       } else {
         Alert.alert(
           translations[language]?.page31?.translations?.alert3 || "Error",
@@ -88,6 +97,10 @@ const AddNotesModal = ({ sessionState }) => {
             {
               text:
                 translations[language]?.page31?.translations?.alert1 || "Ok",
+              onPress: () => {
+                setLoader(false)
+                setIsDisabled(false)
+              }
             },
           ]
         );
@@ -107,23 +120,24 @@ const AddNotesModal = ({ sessionState }) => {
 
   // On button press
   const onButtonPress = () => {
+    setIsDisabled(true); // Disable the button
     setLoader(true);
     if (notes === "") {
       Alert.alert(
         translations[language]?.page32?.translations?.button7 || "Add Notes",
         translations[language]?.page32?.translations?.button12 ||
-          "Please write notes about the provided session",
+        "Please write notes about the provided session",
         [
           {
             text:
               translations[language]?.page32?.translations?.button13 || "OK",
+            onPress: () => { setIsDisabled(false) }
           },
         ]
       );
       setLoader(false);
     } else {
       addTrainerNotes();
-      setLoader(false);
     }
   };
 
@@ -136,6 +150,7 @@ const AddNotesModal = ({ sessionState }) => {
       "date",
       "time",
     ]);
+
     console.log("Data removed successfully!");
   };
 
@@ -182,9 +197,9 @@ const AddNotesModal = ({ sessionState }) => {
               {sessionState.customerName}
             </Text>
             <Text style={styles.date}>
-              {translations[language]?.page32?.translations?.button10 || "on"}{" "}
+              {translations[language]?.page32?.translations?.button0 || "on"}{" "}
               {moment(sessionState.date).format("DD-MM-YYYY")}{" "}
-              {translations[language]?.page32?.translations?.button11 || "at"}{" "}
+              {translations[language]?.page32?.translations?.button || "at"}{" "}
               {moment(sessionState.time, "HH:mm:ss").format("hh:mm A")}
             </Text>
           </View>
@@ -220,6 +235,7 @@ const AddNotesModal = ({ sessionState }) => {
           buttonStyle={tw`mt-20px`}
           handleSubmit={onButtonPress}
           loader={loader}
+          isDisabled={isDisabled}
         />
       </GradientWrapper>
     </View>
@@ -230,7 +246,7 @@ export default AddNotesModal;
 
 const styles = StyleSheet.create({
   modalOverlay: tw`bg-overlay bg-opacity-0 flex-1`,
-  contentWrap: tw`w-full mt-auto rounded-t-28px p-20px relative min-h-300px`,
+  contentWrap: tw`w-full mt-auto rounded-t-10px p-20px relative min-h-300px`,
   title: tw`font-bold font-oswald_bold text-white text-20px text-center mt-30px`,
   closeButton: tw`absolute right-20px top-20px`,
   sessionDetailsWrapper: tw`flex-row my-20px border border-blue_scale_1 rounded-12px p-10px mx-auto`,

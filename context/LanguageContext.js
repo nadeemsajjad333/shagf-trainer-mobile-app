@@ -11,6 +11,15 @@ export const LanguageProvider = ({ children }) => {
     const [language, setLanguage] = useState('EN');
     const [translations, setTranslations] = useState({});
 
+    const [sessionState, setSessionState] = useState({
+        completedSessionId: null,
+        productNameAr: null,
+        productNameEn: null,
+        customerName: null,
+        date: null,
+        time: null,
+      });
+
     useEffect(() => {
         const loadLanguagePreference = async () => {
             try {
@@ -42,6 +51,20 @@ export const LanguageProvider = ({ children }) => {
 
         fetchLanguageData();
     }, []);
+
+    // Function to update sessionState
+    const updateSessionState = (result) => {
+        console.log('resultinuseContext: ', result);
+        
+        setSessionState({
+        completedSessionId: result.completedSessionId || null,
+        productNameAr: result.productNameAr || null,
+        productNameEn: result.productNameEn || null,
+        customerName: result.customerName || null,
+        date: result.date || null,
+        time: result.time || null,
+        });
+    };
 
     const updateLanguage = async (selectedLanguage) => {
         console.log('update language init ')
@@ -86,7 +109,7 @@ export const LanguageProvider = ({ children }) => {
     };
 
     return (
-        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations }}>
+        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations, sessionState, updateSessionState, }}>
             {children}
         </LanguageContext.Provider>
     );

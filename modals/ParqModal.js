@@ -16,7 +16,7 @@ const ParqModal = ({ tModal, parq }) => {
             <View style={[tailwind`p-5 rounded-t-xl`, styles.modal]}>
                 <View style={tailwind`flex-row justify-between`}>
                     <View></View>
-                    <Text style={tailwind`text-lg font-bold text-white text-center`}>{translations[language]?.page32?.translations?.link2 || 'PARQ'}</Text>
+                    <Text style={tailwind`text-lg font-bold text-white text-center pb-4`}>{translations[language]?.page32?.translations?.link2 || 'PARQ'}</Text>
                     <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
                 </View>
 

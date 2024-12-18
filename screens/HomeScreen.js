@@ -1,4 +1,4 @@
-import { ActivityIndicator, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Clipboard, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useContext, useEffect, useState } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import tailwind from 'twrnc'
@@ -18,30 +18,23 @@ import {
   setIsModalVisible,
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
+import Toast from 'react-native-toast-message'
 
 const HomeScreen = () => {
   const navigation = useNavigation();
-  const { language, translations } = useContext(LanguageContext);
+  const { language, translations, updateSessionState } = useContext(LanguageContext);
 
   const [token, setToken] = useState(null);
   const [name, setName] = useState(null);
   const [code, setCode] = useState(null);
+  const [nameAr, setNameAr] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionData, setSessionData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(sessionData?.status || '');
   const isModalVisible = useSelector(selectIsModalVisible);
+  const apiCall = useSelector((state) => state.login.apiCall)
   const dispatch = useDispatch();
-
-  // Completed Session Data
-  const [sessionState, setSessionState] = useState({
-    completedSessionId: null,
-    productNameAr: null,
-    productNameEn: null,
-    customerName: null,
-    date: null,
-    time: null,
-  });
 
   const toggleModal = () => {
     dispatch(toggleModalVisibility());
@@ -49,9 +42,12 @@ const HomeScreen = () => {
 
   const fetchData = async () => {
     try {
-      const storedToken = await AsyncStorage.getItem('token');
-      const storedName = await AsyncStorage.getItem('name');
-      const storedCode = await AsyncStorage.getItem('code');
+      const [[, storedToken], [, storedName], [, storedCode], [, storedNameAr]] = await AsyncStorage.multiGet([
+        'token',
+        'name',
+        'code',
+        'nameAr',
+      ]);      
 
       if (storedToken) {
         setToken(storedToken);
@@ -63,6 +59,9 @@ const HomeScreen = () => {
 
       if (storedCode) {
         setCode(storedCode);
+      }
+      if (storedNameAr) {
+        setNameAr(storedNameAr);        
       }
 
       const response = await fetch(
@@ -110,7 +109,7 @@ const HomeScreen = () => {
 
       const result = Object.fromEntries(data);
       // Setting Up Completed Session Data
-      setSessionState({
+      updateSessionState({
         completedSessionId: result.completedSessionId || null,
         productNameAr: result.productNameAr || null,
         productNameEn: result.productNameEn || null,
@@ -125,19 +124,39 @@ const HomeScreen = () => {
         console.log("No session Data found.");
       }
     } catch (error) {
-      console.error("Error retrieving session ID:", error);
+      console.error("Error retrieving session Data:", error);
     }
   };
 
   useEffect(() => {
     fetchData();
     showAddNotesModal();
-  }, [sessionStatus]);
+  }, [sessionStatus, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true); // Set refreshing to true when fetching data
     await fetchData(); // Call fetchData function when refreshing
+    await showAddNotesModal();
+      setRefreshing(false);
   };
+
+  const copyToClipboard = (text) => {
+    Clipboard.setString(text);
+        Toast.show({
+            type: 'success',
+            text1: translations[language]?.page32?.translations?.alert1 || `Copied to your clipboard`,
+            visibilityTime: 4000,
+          });
+    };
+
+     const showSuccessAlert = () => {
+      Toast.show({
+        type: 'success',
+        text1: translations[language]?.page31?.translations?.alert4 || 'Success',
+        text2: translations[language]?.page31?.translations?.button11 || "Thank you! Your notes have been added.",
+        visibilityTime: 5000,
+      });
+      }
 
   return (
     <View style={styles.container}>
@@ -157,9 +176,9 @@ const HomeScreen = () => {
             />
           }
         >
-          <HeaderHome name={name} />
+          <HeaderHome name={name} nameAr={nameAr} />
 
-          <CodeCard code={code} />
+          <CodeCard code={code} copyToClipboard={copyToClipboard} />
 
           <View>
           <View style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}>
@@ -177,12 +196,11 @@ const HomeScreen = () => {
                   sessionData={sessionData}
                   sessionStatus={sessionStatus}
                   setSessionStatus={setSessionStatus}
-                  setSessionState={setSessionState}
                 />
               </View>
             ) : (
               <View style={[tailwind`m-5 p-5 rounded-md mb-25`, { backgroundColor: '#041F37' }]}>
-                  <Text style={tailwind`text-l text-white`}>No Upcoming Sessions</Text>
+                  <Text style={tailwind`text-l text-white`}>{translations[language]?.page31?.translations?.button10 || 'No Upcoming Sessions'}</Text>
               </View>
             )
             )}
@@ -198,11 +216,11 @@ const HomeScreen = () => {
             animationIn="slideInUp"
             animationOut="slideOutDown"
           >
-            <AddNotesModal tModal={toggleModal} sessionState={sessionState} />
+            <AddNotesModal showSuccessAlert={showSuccessAlert}/>
           </Modal>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>
-
+        <Toast containerStyle={{ zIndex: 9999, }} topOffset={60}/>
       </LinearGradient>
       <Nav />
     </View>

@@ -9,9 +9,9 @@ import ParqModal from '../modals/ParqModal';
 import GoalsModal from '../modals/GoalsModal';
 import { LanguageContext } from '../context/LanguageContext';
 
-const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, setSessionState }) => {
+const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
   const { language, translations } = useContext(LanguageContext);
-
+  
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
@@ -194,18 +194,18 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, setSessionS
             setSessionStatus={setSessionStatus}
             tModal={toggleModal}
             sessionData={sessionData}
-            setSessionState={setSessionState}
+            sessionStatus={sessionStatus}
           />
         </Modal>
 
       </View>
 
        <View style={tailwind`flex-row justify-between items-center mt-5 p-5 border-t border-black`}>
-        <TouchableOpacity onPress={handleChat} style={tailwind`border-black border-1`}>
-          <Text style={tailwind`text-white font-bold`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
+        <TouchableOpacity onPress={handleChat} style={[tailwind`border-black border-1 rounded-md w-16 p-2 pl-2`, styles.card]}>
+          <Text style={tailwind`text-white font-bold text-center`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleCall}>
-          <Text style={tailwind`text-white font-bold `}>{translations[language]?.page32?.translations?.button2 || 'Call'}</Text>
+        <TouchableOpacity onPress={handleCall} style={[tailwind`border-black border-1 rounded-md w-16 p-2 pl-2`, styles.card]}>
+          <Text style={tailwind`text-white font-bold text-center`}>{translations[language]?.page32?.translations?.button2 || 'Call'}</Text>
         </TouchableOpacity>
       </View>
 
