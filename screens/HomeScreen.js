@@ -16,6 +16,7 @@ import {
   selectIsModalVisible,
   toggleModalVisibility,
   setIsModalVisible,
+  setmodalTextOnAppStartup,
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Toast from 'react-native-toast-message'
@@ -95,6 +96,7 @@ const HomeScreen = () => {
   };
 
   const showAddNotesModal = async () => {
+      dispatch(setmodalTextOnAppStartup(true))
     try {
       const keys = [
         "completedSessionId",
@@ -104,9 +106,9 @@ const HomeScreen = () => {
         "date",
         "time",
       ];
-
+      
       const data = await AsyncStorage.multiGet(keys);
-
+      
       const result = Object.fromEntries(data);
       // Setting Up Completed Session Data
       updateSessionState({
@@ -130,14 +132,15 @@ const HomeScreen = () => {
 
   useEffect(() => {
     fetchData();
-    showAddNotesModal();
+    if (apiCall === '') {
+      showAddNotesModal();
+    }
   }, [sessionStatus, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true); // Set refreshing to true when fetching data
     await fetchData(); // Call fetchData function when refreshing
     await showAddNotesModal();
-      setRefreshing(false);
   };
 
   const copyToClipboard = (text) => {
@@ -188,7 +191,7 @@ const HomeScreen = () => {
               </TouchableOpacity>
             </View>
             {loading ? (
-              <ActivityIndicator size="large" color="white" />
+              <ActivityIndicator size="large" color="#00BFFF" />
             ) : (
               sessionData ? (
               <View>

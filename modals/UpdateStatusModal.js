@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
 import * as Location from 'expo-location';
 import { useDispatch } from 'react-redux';
-import { setApiCall, setIsModalVisible } from '../slices/navSlice';
+import { setApiCall, setIsModalVisible, setmodalTextOnAppStartup } from '../slices/navSlice';
 import { API_BASE_URL } from '../env.json';
 import Theme from '../utils/Theme';
 
@@ -106,6 +106,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
             date: sessionData?.date || null,
             time: sessionData?.time || null,
           });
+          dispatch(setmodalTextOnAppStartup(false))
           console.log("Session data setup on update status to complete.");
           HandleAddNotesModalVisibility();
         }

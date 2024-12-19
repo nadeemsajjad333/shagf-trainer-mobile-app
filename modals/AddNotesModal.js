@@ -14,8 +14,8 @@ import GradientWrapper from "../components/GradientWrapper";
 import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
 import moment from "moment";
-import { useDispatch } from "react-redux";
-import { toggleModalVisibility } from "../slices/navSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { setmodalTextOnAppStartup, toggleModalVisibility } from "../slices/navSlice";
 import * as Location from "expo-location";
 import { API_BASE_URL } from "../env.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -29,6 +29,7 @@ const AddNotesModal = ({showSuccessAlert}) => {
   const [errorMsg, setErrorMsg] = useState(null);
   const [location, setLocation] = useState(null);
   const [isDisabled, setIsDisabled] = useState(false);
+  const modalTextOnAppStartup = useSelector((state) => state.login.modalTextOnAppStartup)
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -87,6 +88,7 @@ const AddNotesModal = ({showSuccessAlert}) => {
         console.log("Notes Added successfully: ", data.data?.note);
         setNotes("");
         showSuccessAlert()
+        dispatch(setmodalTextOnAppStartup(false))
         removeData();
         setLoader(false);
       } else {
@@ -166,7 +168,7 @@ const AddNotesModal = ({showSuccessAlert}) => {
       <GradientWrapper replaceStyle={[styles.contentWrap]}>
         {/* Header */}
         <Text style={styles.title}>
-          {translations[language]?.page32?.translations?.button5 ||
+          {modalTextOnAppStartup ? translations[language]?.page31?.translations?.button13 || "Notes on Previous Session" : translations[language]?.page32?.translations?.button5 ||
             "Notes On Session Completion"}
         </Text>
 
@@ -211,7 +213,7 @@ const AddNotesModal = ({showSuccessAlert}) => {
         </Text>
         {/* Add Notes */}
         <CustomInput
-          placeholder={
+          placeholder={ modalTextOnAppStartup ?  translations[language]?.page31?.translations?.button14 || "Write your previous session notes here..." :
             translations[language]?.page32?.translations?.button9 ||
             "Write your session notes here..."
           }

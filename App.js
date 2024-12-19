@@ -24,7 +24,19 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import MyLanguageScreen from './screens/MyLanguageScreen';
-import Toast from "react-native-toast-message";
+import Toast, { BaseToast }  from "react-native-toast-message";
+
+const toastConfig = {
+  success: (props) => (
+    <BaseToast
+      {...props}
+      style={{ borderLeftColor: '#69C779' }}
+      text2Style={{
+        color: "black"
+      }}
+    />
+  ),
+}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -228,7 +240,7 @@ export default function App() {
               </Stack.Navigator>
             </KeyboardAvoidingView>
              {/* Toast Component */}
-             <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} />
+             <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} config={toastConfig} />
           </View>
         </NavigationContainer>
       </LanguageProvider>

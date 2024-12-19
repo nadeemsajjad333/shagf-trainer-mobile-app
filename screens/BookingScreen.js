@@ -195,14 +195,14 @@ const BookingScreen = () => {
             <View
               style={[
                 tailwind`m-5 ml-4 p-5 pt-0 rounded-md mb-25`,
-                { width: 330, height: 350, backgroundColor: '#041F37', alignItems: 'center', justifyContent: 'center' },
+                { width: 330, height: 350, alignItems: 'center', justifyContent: 'center' },
               ]}
             >
               <Image
                 source={require('../assets/images/out-of-stock.png')}
-                style={[tailwind`mb-10`, { width: 100, height: 100, resizeMode: 'contain' }]}
+                style={[tailwind`mb-6`, { width: 100, height: 100, resizeMode: 'contain' }]}
               />
-             <Text style={tailwind`text-xl font-bold text-white text-center mt-4`}>
+             <Text style={tailwind`text-l text-white text-center mt-4`}>
               {'No sessions available'}</Text>
             </View>
           )}

@@ -6,6 +6,7 @@ const initialState = {
   password: null,
   isModalVisible: false,  
   apiCall: '',  
+  modalTextOnAppStartup: false,
 };
 
 export const navSlice = createSlice({
@@ -24,8 +25,11 @@ export const navSlice = createSlice({
     setIsModalVisible: (state, action) => {
       state.isModalVisible = action.payload; // Action to set the modal visibility
     },
+    setmodalTextOnAppStartup: (state, action) => {
+      state.modalTextOnAppStartup = action.payload; // Action to update text of Add notes modal on AppStartUp
+    },
     setApiCall: (state, action) => {
-      state.apiCall = action.payload; // Action to call api for getting updated details
+      state.apiCall = action.payload; // Action to call api for getting updated details 
     },
     toggleModalVisibility: (state) => {
       state.isModalVisible = !state.isModalVisible; // Action to toggle the modal visibility
@@ -40,6 +44,7 @@ export const {
   setIsModalVisible,
   setApiCall,
   toggleModalVisibility,
+  setmodalTextOnAppStartup,
 } = navSlice.actions;
 
 // Selectors
