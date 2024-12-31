@@ -8,6 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
+import {API_BASE_URL} from '../env.json'
 
 const SummaryScreen = () => {
   const navigation = useNavigation();
@@ -53,7 +54,7 @@ const SummaryScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       if (storedToken) {
-        const response = await fetch(`https://api.shagfapp.com/api/service-provider/summary?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
+        const response = await fetch(`${API_BASE_URL}service-provider/summary?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }
@@ -98,8 +99,9 @@ const SummaryScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#0A3356']}
-              tintColor={'#0A3356'}
+              colors={['#00BFFF']} // Customize loading indicator color
+              tintColor={'#00BFFF'} // Customize loading indicator color
+              progressBackgroundColor="#001F3F" // Deep navy blue background
             />
           }
         >
@@ -124,7 +126,7 @@ const SummaryScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-10.5`} />
               </TouchableOpacity>
               <TouchableOpacity onPress={showEndDatepicker} style={tailwind`w-1/2`}>
                 <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
@@ -135,7 +137,7 @@ const SummaryScreen = () => {
                   editable={false}
                   pointerEvents="none"
                 />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
+                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-10.5`} />
               </TouchableOpacity>
             </View>
             {showStartDatePicker && (

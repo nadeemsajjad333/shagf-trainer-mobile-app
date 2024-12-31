@@ -4,6 +4,7 @@ import tailwind from 'twrnc';
 import { Feather } from '@expo/vector-icons';
 import { LanguageContext } from '../context/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {API_BASE_URL} from '../env.json'
 
 const CustomerCareModal = ({ tModal, goals, custom_goal }) => {
     const { language, translations } = useContext(LanguageContext);
@@ -23,7 +24,7 @@ const CustomerCareModal = ({ tModal, goals, custom_goal }) => {
                 setToken(storedToken);
             }
 
-            const response = await fetch('https://api.shagfapp.com/api/customer/settings', {
+            const response = await fetch(`${API_BASE_URL}customer/settings`, {
                 headers: {
                     Authorization: `Bearer ${storedToken}`
                 }

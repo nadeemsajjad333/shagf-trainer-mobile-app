@@ -1,0 +1,76 @@
+module.exports = {
+    theme: {
+      colors: {
+        white: '#ffffff',
+        transparent: 'transparent',
+        primary_color: '#114567',
+        secondary_color: '#041F37',
+        tertiary_color: '#001A3D',
+        white_scale_1: '#E3E3E3',
+        white_scale_2: '#D7D7D7',
+        white_scale_3: '#FFF5F5',
+        blue_scale_1: '#356996',
+        blue_scale_2: '#0E6AAD',
+        blue_scale_3: '#033368',
+        blue_scale_4: '#359EFF',
+        blue_scale_5: '#2C4DFB',
+        blue_scale_6: '#234569',
+        blue_scale_7: '#272B40',
+        blue_scale_8: '#2F73A0',
+        blue_scale_9: '#1C3E5D',
+        blue_scale_10: '#359EFF2A',
+        green_scale_3: '#179A02',
+        orange_scale_1: '#FF9356',
+        orange_scale_3: '#FFA700',
+        gray_scale_1: '#6B7D8E',
+        gray_scale_2: '#B3B3B3',
+        gray_scale_3: '#557991',
+        gray_scale_4: '#272828',
+        gray_scale_5: '#ADADAD',
+        gray_scale_6: '#CECECE',
+        gray_scale_7: '#9B9B9B',
+        gray_scale_8: '#848489',
+        red: '#ff0000',
+        black_scale_1: '#00000080',
+        overlay: 'rgba(0,0,0,0.70)',
+        light_red: '#F61D1D30',
+        light_blue: '#ccccff',
+        light_green: '#33B97840',
+        grass_green: '#33B978',
+        dark_blue: '#4E568C',
+        green: '#00A965',
+        medium_gray: '#666666',
+        light_gray: '#EDE9E9',
+        near_black: '#232323',
+        light_yellow: '#FFB80050',
+        yellow: '#FFCF70',
+        medium_thin_light_gray: '#F8F8FD',
+        dark_medium_gray: '#979797',
+        mid_light_gray: '#AAAAAA',
+        black: '#000000',
+        light_overlay: 'rgba(0, 0, 0, 0.3)',
+        gray_white: '#F2F2F2',
+        grass_green_1: '#00A965',
+        transparent_dark: '#02010050',
+        smoke_white: '#F8F8F8',
+        very_light_green: '#D2EADC'
+      },
+      fontFamily: {
+        oswald_light: 'Oswald-Light',
+        oswald_regular: 'Oswald-Regular',
+        oswald_medium: 'Oswald-Medium',
+        oswald_semibold: 'Oswald-SemiBold',
+        oswald_bold: 'Oswald-Bold'
+      },
+      extend: {
+        zIndex: {
+          '-10': '-10',
+          100: '100',
+          150: '150',
+          900: '900',
+          999: '999'
+        }
+      }
+    }
+  };
+  
