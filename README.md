@@ -40,3 +40,9 @@ To generate release builds for this app follow these steps
 
 
 ## Changelog
+
+For Android: 
+eas build -p android --profile preview
+eas build -p ios --auto-submit
+For ios 
+eas build -p ios --profile preview
