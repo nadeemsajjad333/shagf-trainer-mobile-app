@@ -3,6 +3,18 @@
 # dependencies
 node_modules/
 
+# Ignore android folder
+/android/
+
+# Ignore build folders
+/build/
+
+# Ignore logs
+*.log
+
+# Ignore npm package lock file
+package-lock.json
+
 # Expo
 .expo/
 dist/

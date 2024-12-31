@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Alert, ScrollView } from 'react-native';
 import tailwind from 'twrnc';
 import { Feather } from '@expo/vector-icons';
 import { LanguageContext } from '../context/LanguageContext';
@@ -20,18 +20,23 @@ const GoalsModal = ({ tModal, goals, custom_goal }) => {
                     <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
                 </View>
 
-                <View style={tailwind`flex-row p-5`}>
+                <ScrollView horizontal contentContainerStyle={tailwind`flex-row pt-5 pb-5 pl-1 pr-2`} showsHorizontalScrollIndicator={false} style={tailwind`mr-5 ml-5`}>
                     {goals.length > 0 ? (
                         goals.map((goal, index) => (
-                            <Text key={index} style={tailwind`text-white mr-10 p-2 rounded bg-[#041F37]`}>
+                            <Text
+                                key={index}
+                                style={tailwind`text-white mr-4 p-2 rounded bg-[#041F37]`}
+                            >
                                 {language == 'ar' ? goal?.goal?.title_ar : goal?.goal?.title}
                             </Text>
                         ))
                     ) : (
                         <Text style={tailwind`text-white`}></Text>
                     )}
-                    <Text style={tailwind`text-white  p-2 rounded bg-[#041F37]`}>{custom_goal}</Text>
-                </View>
+                    {custom_goal > 0 && <Text style={tailwind`text-white p-2 rounded bg-[#041F37]`}>
+                        {custom_goal}
+                    </Text>}
+                </ScrollView>
 
 
                 <TouchableOpacity onPress={toggleModal} style={[tailwind`px-4 py-4 rounded-md border-2 border-white m-5`, styles.button]}>

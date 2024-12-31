@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shagf Trainer",
     "slug": "trainer-app",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -21,16 +21,18 @@
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location."
       },
-      "buildNumber": "14"
+      "buildNumber": "15"
     },
     "android": {
-      "permissions": ["ACCESS_FINE_LOCATION"],
+      "permissions": [
+        "ACCESS_FINE_LOCATION"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 14,
+      "versionCode": 15,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {
@@ -40,6 +42,7 @@
       "eas": {
         "projectId": "b7a6f4c1-d7f3-456f-b55c-6f415cdc01ac"
       }
-    }
+    },
+    "owner": "raqibislam"
   }
 }

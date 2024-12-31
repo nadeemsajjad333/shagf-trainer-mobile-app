@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import tailwind from 'twrnc';
 import { Feather } from '@expo/vector-icons';
@@ -9,6 +9,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
+import {API_BASE_URL} from '../env.json'
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from 'react-native-gesture-handler';
+import { setApiCall } from '../slices/navSlice';
 
 const BookingScreen = () => {
   const navigation = useNavigation();
@@ -23,6 +27,8 @@ const BookingScreen = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(sessionData?.status || '');
+  const apiCall = useSelector((state) => state.login.apiCall)
+  const dispatch = useDispatch()
 
   const onStartDateChange = (event, selectedDate) => {
     const currentDate = selectedDate || startDate;
@@ -55,7 +61,7 @@ const BookingScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       if (storedToken) {
-        const response = await fetch(`https://api.shagfapp.com/api/service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
+        const response = await fetch(`${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`, {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }
@@ -82,10 +88,11 @@ const BookingScreen = () => {
 
   useEffect(() => {
     fetchSessionData();
-  }, [endDate, sessionStatus]);
+  }, [endDate, sessionStatus, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setRefreshing(false);
     await fetchSessionData();
   };
 
@@ -100,8 +107,9 @@ const BookingScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#0A3356']}
-              tintColor={'#0A3356'}
+              colors={['#00BFFF']} // Customize loading indicator color
+              tintColor={'#00BFFF'} // Customize loading indicator color
+              progressBackgroundColor="#001F3F" // Deep navy blue background
             />
           }
         >
@@ -119,28 +127,32 @@ const BookingScreen = () => {
 
             <View style={tailwind`flex-row justify-between w-full`}>
 
-              <TouchableOpacity onPress={showStartDatepicker} style={tailwind`w-1/2`}>
+              <View style={tailwind`w-1/2`}>
                 <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label10 || 'Date From'}</Text></View>
-                <TextInput
-                  style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginRight: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
-                  placeholder={formatDate(startDate)}
-                  placeholderTextColor="#6B7D8E"
-                  editable={false}
-                  pointerEvents="none"
-                />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={showEndDatepicker} style={tailwind`w-1/2`}>
+                <TouchableOpacity onPress={showStartDatepicker} >
+                  <TextInput
+                    style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginRight: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
+                    placeholder={formatDate(startDate)}
+                    placeholderTextColor="#6B7D8E"
+                    editable={false}
+                    pointerEvents="none"
+                  />
+                  <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
+                </TouchableOpacity>
+              </View>
+              <View style={tailwind`w-1/2`}>
                 <View style={tailwind`flex-row`}><Text style={tailwind`text-white mb-2`}>{translations[language]?.page32?.translations?.label11 || 'Date To'}</Text></View>
-                <TextInput
-                  style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginLeft: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
-                  placeholder={formatDate(endDate)}
-                  placeholderTextColor="#6B7D8E"
-                  editable={false}
-                  pointerEvents="none"
-                />
-                <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-8`} />
-              </TouchableOpacity>
+                <TouchableOpacity onPress={showEndDatepicker}>
+                  <TextInput
+                    style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { flex: 1, marginLeft: 5, textAlign: language === 'ar' ? 'right' : 'left' }]}
+                    placeholder={formatDate(endDate)}
+                    placeholderTextColor="#6B7D8E"
+                    editable={false}
+                    pointerEvents="none"
+                  />
+                  <Feather name="calendar" size={24} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
+                </TouchableOpacity>
+              </View>
             </View>
             {showStartDatePicker && (
               <DateTimePicker
@@ -165,13 +177,35 @@ const BookingScreen = () => {
           </View>
 
           <View>
-            {loading ? (
-              <ActivityIndicator size="large" color="white" style={tailwind`m-10`} />
-            ) : (
-              sessionData.map((session, index) => (
-                <SessionCard key={index} sessionData={session} sessionStatus={session.status} setSessionStatus={setSessionStatus} />
-              ))
-            )}
+            <View style={tailwind`mt-7 ml-5 mr-5 flex-row justify-between items-center`}>
+            <Text style={tailwind`text-white text-xl`}>{translations[language]?.page32?.translations?.title3 || 'Sessions'}</Text>
+            </View>
+          {loading ? (
+            <ActivityIndicator size="large" color="white" style={tailwind`m-10`} />
+          ) : sessionData && sessionData.length > 0 ? (
+            sessionData.map((session, index) => (
+              <SessionCard
+                key={index}
+                sessionData={session}
+                sessionStatus={session.status}
+                setSessionStatus={setSessionStatus}
+              />
+            ))
+          ) : (
+            <View
+              style={[
+                tailwind`m-5 ml-4 p-5 pt-0 rounded-md mb-25`,
+                { width: 330, height: 350, alignItems: 'center', justifyContent: 'center' },
+              ]}
+            >
+              <Image
+                source={require('../assets/images/out-of-stock.png')}
+                style={[tailwind`mb-6`, { width: 100, height: 100, resizeMode: 'contain' }]}
+              />
+             <Text style={tailwind`text-l text-white text-center mt-4`}>
+              {'No sessions available'}</Text>
+            </View>
+          )}
           </View>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>

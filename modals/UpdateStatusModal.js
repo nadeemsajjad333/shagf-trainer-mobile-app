@@ -7,15 +7,33 @@ import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
 import * as Location from 'expo-location';
+import { useDispatch } from 'react-redux';
+import { setApiCall, setIsModalVisible, setmodalTextOnAppStartup } from '../slices/navSlice';
+import { API_BASE_URL } from '../env.json';
+import Theme from '../utils/Theme';
 
-const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
-  const { language, translations } = useContext(LanguageContext);
+const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, sessionStatus}) => {
+  const { language, translations, updateSessionState } = useContext(LanguageContext);
 
   const [selectedValue, setSelectedValue] = useState('');
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
 
   const [location, setLocation] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+
+  useEffect(() => {
+    // Define the list of valid picker values
+    const validValues = ["enroute", "arrived", "completed"];
+
+    // Check if sessionStatus matches any of the picker items
+    if (validValues.includes(sessionStatus)) {
+      setSelectedValue(sessionStatus);
+    } else {
+      // Default to "enroute" if no match
+      setSelectedValue("");
+    }
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -35,54 +53,109 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
   };
 
   const updateSessionStatus = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       const token = await AsyncStorage.getItem('token');
       if (!token) {
         throw new Error('Token not found');
       }
-
-      const response = await fetch('https://api.shagfapp.com/api/service-provider/update-session-status', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language, latlong: location })
-      });
+      if (selectedValue === '' || null) {
+        // throw new Error('Please select session Status!');
+        setLoading(false);
+        Alert.alert(
+           translations[language]?.page31?.translations?.alert3 || 'Error',
+           translations[language]?.page31?.translations?.button12 || 'Please select the session status!',
+          [{
+              text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+              onPress: () => {  }
+            },
+          ]);
+          return;
+      }
+      const response = await fetch(
+        `${API_BASE_URL}service-provider/update-session-status`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language, latlong: location })
+        });
 
       if (!response.ok) {
         throw new Error('Server response not ok');
       }
 
       const data = await response.json();
-      setLoading(false);
       if (data.status === 'ok') {
+        dispatch(setApiCall(selectedValue))
         setSessionStatus(selectedValue);
+        setLoading(false);
         toggleModal(); // Close the modal
+        // The below function saves the sessionID in async storage and if session status = completed then shows the Add Notes Modal
+        if (selectedValue == "completed") {
+          // Setting Up Session Data
+          updateSessionState({
+            completedSessionId: sessionData?.id || null,
+            productNameAr:
+              sessionData?.order?.orderitems[0]?.product.title_ar || null,
+            productNameEn:
+              sessionData?.order?.orderitems[0]?.product.title || null,
+            customerName: sessionData?.order?.name || null,
+            date: sessionData?.date || null,
+            time: sessionData?.time || null,
+          });
+          dispatch(setmodalTextOnAppStartup(false))
+          console.log("Session data setup on update status to complete.");
+          HandleAddNotesModalVisibility();
+        }
       } else {
+        setLoading(false)
         Alert.alert(
           translations[language]?.page31?.translations?.alert3 || 'Error',
           data.message,
           [{
-            text: translations[language]?.page31?.translations?.alert1 || 'Ok',
-          },
+              text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+            },
           ]);
       }
-
     } catch (error) {
       console.error(error);
       setLoading(false);
-      Alert.alert('Error', error.message || 'Something went wrong');
+      Alert.alert("Error", error.message || "Something went wrong");
     }
   };
 
+  // The below function saves the sessionID in async storage and if session status = completed then shows the Add Notes Modal
+  let HandleAddNotesModalVisibility = async () => {
+    try {
+      dispatch(setIsModalVisible(true)); //show Add Notes Modal
+      await AsyncStorage.multiSet([
+        ["completedSessionId", `${sessionId}`],
+        [
+          "productNameAr",
+          `${sessionData?.order?.orderitems[0]?.product.title_ar}`,
+        ],
+        [
+          "productNameEn",
+          `${sessionData?.order?.orderitems[0]?.product.title}`,
+        ],
+        ["customerName", `${sessionData?.order?.name}`],
+        ["date", `${sessionData?.date}`],
+        ["time", `${sessionData?.time}`],
+      ]);
+      console.log("Data saved successfully!");
+    } catch (e) {
+      console.error("Failed to save the selected value:", e);
+    }
+  };
   return (
     <View>
       <View style={[tailwind`p-5 rounded-t-xl`, styles.modal]}>
         <View style={tailwind`flex-row justify-between`}>
           <View></View>
-          <Text style={tailwind`text-lg font-bold text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
+          <Text style={tailwind`text-lg font-bold text-white text-center mb-4`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
         </View>
 
@@ -92,6 +165,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
           onValueChange={(itemValue, itemIndex) => setSelectedValue(itemValue)}
           style={[tailwind`px-4 py-3 text-white rounded-md border-2 mt-1`, styles.input, Platform.OS === 'ios' && styles.iosPicker]}
           itemStyle={styles.pickerItem}
+          dropdownIconColor="#fff" // Sets the color of the dropdown icon
         >
           <Picker.Item label={translations[language]?.page32?.translations?.placeholder1 || 'Select an option'} value="" />
           <Picker.Item value="enroute" label={translations[language]?.page32?.translations?.option1 || "Enroute"} />
@@ -101,7 +175,7 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal }) => {
 
         <TouchableOpacity onPress={updateSessionStatus} style={[tailwind`px-4 py-4 rounded-md border-2 border-white m-5`, styles.button]}>
           {loading ? (
-            <ActivityIndicator size="small" color="white" />
+            <ActivityIndicator size="small" color={Theme.COLORS.WHITE} />
           ) : (
             <Text style={tailwind`text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
           )}

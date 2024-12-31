@@ -1,8 +1,8 @@
-// context/LanguageContext.js
 import React, { createContext, useEffect, useState } from 'react';
 import { I18nManager, Alert } from 'react-native';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {API_BASE_URL} from '../env.json'
 
 export const LanguageContext = createContext();
 
@@ -10,6 +10,15 @@ export const LanguageProvider = ({ children }) => {
     const [isRTL, setIsRTL] = useState(I18nManager.isRTL);
     const [language, setLanguage] = useState('EN');
     const [translations, setTranslations] = useState({});
+
+    const [sessionState, setSessionState] = useState({
+        completedSessionId: null,
+        productNameAr: null,
+        productNameEn: null,
+        customerName: null,
+        date: null,
+        time: null,
+      });
 
     useEffect(() => {
         const loadLanguagePreference = async () => {
@@ -30,8 +39,10 @@ export const LanguageProvider = ({ children }) => {
     useEffect(() => {
         const fetchLanguageData = async () => {
             try {
-                const response = await fetch('https://api.shagfapp.com/api/service-provider/languages');
+                const response = await fetch(`${API_BASE_URL}service-provider/languages`);
                 const data = await response.json();
+                // console.log('language rootLeveL data: ',JSON.stringify(data, null, 2));
+                // console.log('language data.data: ',JSON.stringify(data.data, null, 2));
                 setTranslations(data.data);
             } catch (error) {
                 console.error('Error fetching language data:', error);
@@ -41,13 +52,27 @@ export const LanguageProvider = ({ children }) => {
         fetchLanguageData();
     }, []);
 
+    // Function to update sessionState
+    const updateSessionState = (result) => {
+        console.log('resultinuseContext: ', result);
+        
+        setSessionState({
+        completedSessionId: result.completedSessionId || null,
+        productNameAr: result.productNameAr || null,
+        productNameEn: result.productNameEn || null,
+        customerName: result.customerName || null,
+        date: result.date || null,
+        time: result.time || null,
+        });
+    };
+
     const updateLanguage = async (selectedLanguage) => {
         console.log('update language init ')
         const storedToken = await AsyncStorage.getItem('token');
         console.log('update language token '.storedToken)
         try {
             if (storedToken) {
-                const response = await fetch('https://api.shagfapp.com/api/service-provider/update-language', {
+                const response = await fetch(`${API_BASE_URL}service-provider/update-language`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -84,7 +109,7 @@ export const LanguageProvider = ({ children }) => {
     };
 
     return (
-        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations }}>
+        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations, sessionState, updateSessionState, }}>
             {children}
         </LanguageContext.Provider>
     );

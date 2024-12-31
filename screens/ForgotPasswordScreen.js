@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { LanguageContext } from '../context/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {API_BASE_URL} from '../env.json'
 
 const ForgotPasswordScreen = () => {
   const navigation = useNavigation();
@@ -39,7 +40,7 @@ const ForgotPasswordScreen = () => {
   const handleForgotPassword = async () => {
     setLoading(true);
     try {
-      const response = await fetch('https://api.shagfapp.com/api/service-provider/forgot-password', {
+      const response = await fetch(`${API_BASE_URL}service-provider/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -75,7 +76,7 @@ const ForgotPasswordScreen = () => {
   const resetPassword = async () => {
     setLoading(true);
     try {
-      const response = await fetch('https://api.shagfapp.com/api/service-provider/update-password', {
+      const response = await fetch(`${API_BASE_URL}service-provider/update-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
