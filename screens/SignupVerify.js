@@ -129,8 +129,11 @@ const resendOtp = async() => {
       );
 
       const data = await response.json();
-      console.log(response.ok, "sigup verify ******* : \n ", data.data?.registration_step,data?.token);
-      if(response.ok){
+      console.log(response.ok, "sigup verify ******* : \n ", data);
+      if(data.status=="notok"){
+        return Alert.alert('Invalid',data.message);
+      }
+      if(data.status=="ok"){
         console.log('verify work');
         setLoading(false);
         

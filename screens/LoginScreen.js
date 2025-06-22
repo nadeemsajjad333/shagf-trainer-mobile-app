@@ -41,7 +41,7 @@ const LoginScreen = () => {
     if (!mobileno || !password) {
       Alert.alert(
         translations[language]?.page31?.translations?.alert3 || 'Error',
-        translations[language]?.page31?.translations?.alert4 || 'Please enter both phone number and password',
+        translations[language]?.page31?.translations?.alert44 || 'Please enter both phone number and password',
         [{ text: translations[language]?.page31?.translations?.alert1 || 'Ok' }]
       );
       return;
