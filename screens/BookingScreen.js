@@ -198,10 +198,6 @@ const BookingScreen = () => {
                 { width: 330, height: 350, alignItems: 'center', justifyContent: 'center' },
               ]}
             >
-              <Image
-                source={require('../assets/images/out-of-stock.png')}
-                style={[tailwind`mb-6`, { width: 100, height: 100, resizeMode: 'contain' }]}
-              />
              <Text style={tailwind`text-l text-white text-center mt-4`}>
               {'No sessions available'}</Text>
             </View>

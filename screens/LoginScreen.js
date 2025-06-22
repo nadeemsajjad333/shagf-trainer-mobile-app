@@ -8,12 +8,14 @@ import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../context/LanguageContext';
 import { API_BASE_URL } from "../env.json";
+import { MainButton } from '../components/Button';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
 
   const [mobileno, setMobileno] = useState('');
   const [password, setPassword] = useState('');
+  const [expoPushToken, setExpoPushToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const scrollViewRef = useRef(null);
@@ -23,6 +25,10 @@ const LoginScreen = () => {
   useEffect(() => {
     const checkLogin = async () => {
       const storedToken = await AsyncStorage.getItem('token');
+      const expoPushToken = await AsyncStorage.getItem('expoPushToken');
+      console.log('ExpoPushToken........ddddddd   ',expoPushToken );
+      
+      setExpoPushToken(expoPushToken);
       if (storedToken) {
         navigation.navigate('HomeScreen');
       }
@@ -32,9 +38,17 @@ const LoginScreen = () => {
   }, []);
 
   const handleLogin = async () => {
+    if (!mobileno || !password) {
+      Alert.alert(
+        translations[language]?.page31?.translations?.alert3 || 'Error',
+        translations[language]?.page31?.translations?.alert4 || 'Please enter both phone number and password',
+        [{ text: translations[language]?.page31?.translations?.alert1 || 'Ok' }]
+      );
+      return;
+    }
+
     setLoading(true);
     try {
-      // Make API call to authenticate user
       const response = await fetch(`${API_BASE_URL}service-provider/login`, {
         method: 'POST',
         headers: {
@@ -43,44 +57,109 @@ const LoginScreen = () => {
         body: JSON.stringify({ mobileno, password, language }),
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        //console.error(data);
+      
 
-        if (data.status == 'ok') {
-          const { token, data: userData } = data;
+      const data = await response.json();
+      // console.log(data.data?.registration_step,'logged In : ',data.data.status);
 
-          // Store token and name in AsyncStorage
-          await AsyncStorage.multiSet([
-            ['token', token],
-            ['name', userData.service_provider_profile.name],
-            ['photo', userData.service_provider_profile.photo],
-            ['code', JSON.stringify(userData.id)],
-            ['nameAr', userData.service_provider_profile.name_ar],
-          ]);          
-          setMobileno(null);
-          setPassword(null);
-          // Navigate to home screen
-          navigation.navigate('HomeScreen');
-        } else {
-          Alert.alert(
-            translations[language]?.page31?.translations?.alert3 || 'Error',
-            data.message,
-            [{
-                text: translations[language]?.page31?.translations?.alert1 || 'Ok',
-              },
-            ]
-          );
+      if(data.data?.registration_step==4){
+        Alert.alert(
+          translations[language]?.page31?.translations?.alert333 || 'In Review',
+          translations[language]?.page31?.translations?.alert444 || 'Please wait, your account is currently under review',
+          [{ text: translations[language]?.page31?.translations?.alert1 || 'Ok' }]
+        );
+        return ;
+      }
+      
+
+      if (response.ok && data.status === 'ok') {
+        const { token, data: userData } = data;
+        await updateTokenOnServer(token);
+
+        
+
+        if(data.data?.registration_step != null ){
+          
+          if(data.data?.registration_step !=1){
+            console.log(data.data.registration_step!== null, "logged in : ", );
+            await AsyncStorage.setItem('register_step', data.data?.registration_step)
+            await AsyncStorage.setItem('token', token)  
+        
+          }
+         
+      
+        
+        if(data.data?.registration_step==1){
+          navigation.replace('SignupVerify',{details:{code:'3',mobile:mobileno}})
         }
-
+        else if (data.data?.registration_step==2){
+          navigation.replace('SignupDocuments')
+        }
+        else if(data.data?.registration_step==3){
+          navigation.replace('SignupGoals')
+        } 
+      } else if(data.data.status=='active'){
+        console.log("step 4 running *** ");
+          
+        
+        // Store token and user data in AsyncStorage
+        await AsyncStorage.multiSet([
+          ['token', token],
+          ['name', userData.service_provider_profile.name],
+          ['photo', userData?.service_provider_profile.photo ?? ''],
+          ['code', JSON.stringify(userData.id)],
+          ['nameAr', userData.service_provider_profile.name_ar],
+        ]);
+          // Reset form
+          setMobileno('');
+          setPassword('');
+      
+        // Navigate to home screen
+        navigation.replace('HomeScreen');
+      }
+        
+  
       } else {
-        // Handle login error
-        console.error('Error Login');
+        Alert.alert(
+          translations[language]?.page31?.translations?.alert3 || 'Error',
+          data.message || translations[language]?.page31?.translations?.alert5 || 'Login failed. Please try again.',
+          [{ text: translations[language]?.page31?.translations?.alert1 || 'Ok' }]
+        );
       }
     } catch (error) {
       console.error('Error logging in:', error);
+      Alert.alert(
+        translations[language]?.page31?.translations?.alert3 || 'Error',
+        translations[language]?.page31?.translations?.alert6 || 'Network error. Please check your connection and try again.',
+        [{ text: translations[language]?.page31?.translations?.alert1 || 'Ok' }]
+      );
     } finally {
-      setLoading(false); // Set loading state to false when login completes
+      setLoading(false);
+    }
+  };
+
+  // console.log("expoPushToken : ",expoPushToken);
+  
+
+  // Expo Token Update function
+  const updateTokenOnServer = async (AuthToken) => {
+    if (!expoPushToken) return;
+    
+    try {
+      const response = await fetch(`${API_BASE_URL}service-provider/update-expo-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${AuthToken}`
+        },
+        body: JSON.stringify({ token: expoPushToken, device: Platform.OS }),
+      });
+
+      if (!response.ok) {
+        console.error('Failed to update token on server:', response.status);
+      }
+    } catch (error) {
+      console.error('Failed to update the token on the server:', error);
     }
   };
 
@@ -108,7 +187,6 @@ const LoginScreen = () => {
   return (
 
     <View>
-
       <LinearGradient
         colors={['#114567', '#001A3D']}
         style={[tailwind`h-full`, styles.gradient]}
@@ -122,7 +200,7 @@ const LoginScreen = () => {
             <Ionicons name={language == 'ar' ? 'arrow-forward' : 'arrow-back'} size={24} color="white" />
           </TouchableOpacity>
           <LoginLogoContainer />
-          <Text style={tailwind`text-center m-5 text-3xl font-bold text-white`}>{translations[language]?.page31?.translations?.title1 || 'Trainer Login'}</Text>
+          <Text style={tailwind`text-center m-3 text-3xl font-bold text-white`}>{translations[language]?.page31?.translations?.title1 || 'Trainer Login'}</Text>
 
           <View style={tailwind`relative mb-1`}>
             <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page31?.translations?.label1 || 'Phone'}</Text></View>
@@ -159,6 +237,7 @@ const LoginScreen = () => {
                 onFocus={() => handleFocus(100)}
                 onBlur={() => resetScroll()}
               />
+
               <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
                                 <Feather
                                     name={passwordVisible ? 'eye' : 'eye-off'}
@@ -171,23 +250,19 @@ const LoginScreen = () => {
             </View>
           </View>
           <View style={tailwind`relative`}>
-          <TouchableOpacity onPress={() => navigation.navigate('ForgotPasswordScreen')} style={tailwind`mr-5 mb-5 mt-1`}>
+            
+          <TouchableOpacity onPress={() => navigation.navigate('ForgotPasswordScreen')} style={tailwind`mr-5 mb-5 `}>
           <Text style={tailwind`text-white text-right`}>{translations[language]?.page31?.translations?.link1 || "Forgot Password?"}</Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            style={tailwind`px-4 py-4 rounded-md border-2 border-white m-5`}
-            onPress={loading ? null : handleLogin}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color="white" /> // Show loader while login is in progress
-            ) : (
-              <Text style={tailwind`text-white text-center`}>{translations[language]?.page31?.translations?.button1 || "Login"}</Text>
-            )}
-
-
           </TouchableOpacity>
-          <View style={tailwind`mb-50`}></View>
+          </View>
+
+          
+
+          <MainButton txt={translations[language]?.page31?.translations?.button ?? 'Login'} onPress={loading ? null : handleLogin} loading={loading}/>
+          <MainButton txt={translations[language]?.page31?.translations?.button ?? 'Signup'}  onPress={()=> navigation.navigate('SignupScreen')} />
+
+
+          <View style={tailwind`mb-5`}></View>
         </ScrollView>
       </LinearGradient>
 

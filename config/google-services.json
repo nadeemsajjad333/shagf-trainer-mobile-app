@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "784461730011",
     "project_id": "nawat-trainer",
-    "storage_bucket": "nawat-trainer.appspot.com"
+    "storage_bucket": "nawat-trainer.firebasestorage.app"
   },
   "client": [
     {

@@ -46,3 +46,4 @@ eas build -p android --profile preview
 eas build -p ios --auto-submit
 For ios 
 eas build -p ios --profile preview
+<!-- 1f9dcad1-cc1a-4e02-a5fc-e4faadcba91f -->
