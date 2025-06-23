@@ -19,7 +19,8 @@
       "bundleIdentifier": "com.shagfapp.trainer",
       "infoPlist": {
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
-        "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location."
+        "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location.",
+        "ITSAppUsesNonExemptEncryption": false
       },
       "buildNumber": "16"
     },
@@ -33,9 +34,8 @@
       },
       "package": "com.shagfapp.trainer",
       "versionCode": 16,
-      "googleServicesFile": "./config/google-services.json",
-      "useNextNotificationsApi":true
-    },
+      "googleServicesFile": "./config/google-services.json"
+        },
     "web": {
       "favicon": "./assets/favicon.png"
     },
