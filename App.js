@@ -25,6 +25,10 @@ import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import MyLanguageScreen from './screens/MyLanguageScreen';
 import Toast, { BaseToast }  from "react-native-toast-message";
+import SignupScreen from './screens/SignupScreen';
+import SignupVerify from './screens/SignupVerify';
+import SignupDocuments from './screens/SignupDocuments';
+import SignupGoals from './screens/SignupGoals';
 
 const toastConfig = {
   success: (props) => (
@@ -83,7 +87,7 @@ async function registerForPushNotificationsAsync() {
           projectId,
         })
       ).data;
-      console.log('Push Token String: ', pushTokenString);
+      console.log(projectId,'Push Token String: ', pushTokenString);
       return pushTokenString;
     } catch (e) {
       handleRegistrationError(`${e}`);
@@ -183,13 +187,22 @@ export default function App() {
   const getTokenAndLanguage = async () => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
+      const register_step = await AsyncStorage.getItem('register_step');
+      console.log('register_step11 : ',register_step);
+      
       const storedLanguage = await AsyncStorage.getItem('language');
       setStoredToken(storedToken);
       setStoredLanguage(storedLanguage);
+      if (register_step == 2){
+        setInitialRoute('SignupDocuments')
+      }
+      else if(register_step == 3){
+        setInitialRoute('SignupGoals')
+      } 
 
-      if (storedToken && storedLanguage) {
+    else if (storedToken && storedLanguage && register_step == 5) {
         setInitialRoute('HomeScreen');
-      } else if (storedToken == null && storedLanguage) {
+      } else if (storedToken == null && register_step ==1) {
         setInitialRoute('LoginScreen');
       } else {
         setInitialRoute('LanguageSelection');
@@ -230,6 +243,13 @@ export default function App() {
               <Stack.Navigator initialRouteName={initialRoute}>
               <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="SignupScreen" component={SignupScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="SignupVerify" component={SignupVerify} options={{ headerShown: false }} />
+                <Stack.Screen name="SignupDocuments" component={SignupDocuments} options={{ headerShown: false }} />
+                <Stack.Screen name="SignupGoals" component={SignupGoals} options={{ headerShown: false }} />
+
+                
+
                 <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
                 <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />

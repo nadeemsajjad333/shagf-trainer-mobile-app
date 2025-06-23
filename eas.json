@@ -23,7 +23,8 @@
         "buildType": "app-bundle"
       },
       "ios": {
-        "distribution": "store"
+        "distribution": "store",
+        "image": "macos-sequoia-15.3-xcode-16.2"
       }
     },
     "development-simulator": {
