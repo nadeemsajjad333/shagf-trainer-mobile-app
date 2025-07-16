@@ -146,6 +146,8 @@ const resendOtp = async() => {
 
     } catch (error) {
       console.log("error otp ; ", error);
+      setLoading(false);
+
     }
 }
 };
