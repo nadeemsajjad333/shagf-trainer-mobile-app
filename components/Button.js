@@ -8,14 +8,14 @@ import { useNavigation } from '@react-navigation/native';
 export const MainButton = (props) => {
       const { language, translations } = useContext(LanguageContext);
 
-     const {onPress,txt,loading} = props;
+     const {onPress,txt,loading,full} = props;
 
      
   return (
     
     <TouchableOpacity
     activeOpacity={0.5}
-    style={tailwind`py-4 rounded-md border-2 border-white m-5 mt-1`}
+    style={tailwind`py-4 rounded-md border-2 border-white ${full ? 'm-0' : 'm-5' }  mt-1`}
     onPress={onPress}
   >
     {loading ? (

@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import tailwind from "twrnc";
 import { View, StyleSheet, Text, Alert, Pressable, Image, ScrollView } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -8,6 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../env.json";
 import { useNavigation } from "@react-navigation/native";
 import { MainButton, MyHeader } from "../components/Button";
+import * as Location from 'expo-location';
 
 const SignupDocuments = () => {
   const [CNIC, setCNICUri] = useState(null);
@@ -15,6 +16,7 @@ const SignupDocuments = () => {
   const [ADDRESS, setADDRESSUri] = useState(null);
   const [CERTIFICATE, setCERTIFICATEUri] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [location, setLocation] = useState(null);
 
 
   const nav = useNavigation();
@@ -117,8 +119,39 @@ const SignupDocuments = () => {
     }
   };
 
-  
+  const getAddressFromCoords = async (lat, lng) => {
+    const apiKey = 'AIzaSyB_TEVr7wHtBaNxxtcnDCtepFK45hO-I-s';
+    const response = await fetch(
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`
+    );
+    const data = await response.json();
 
+    console.log('loc100 : ',data);
+    
+    if (data.status === 'OK') {
+      return data.results[0].formatted_address;
+    } else {j
+      throw new Error('Reverse geocoding failed');
+    }
+  };
+
+  useEffect(() => {
+      (async () => {
+        let { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          setErrorMsg('Permission to access location was denied');
+          return;
+        }
+  
+        let location = await Location.getCurrentPositionAsync({});
+        setLocation(location);
+        
+        getAddressFromCoords(location.coords.latitude,location.coords.longitude);
+      })();
+    }, []);
+
+    console.log('currentLocation ******** ',location);
+    
 
   return (
     <LinearGradient

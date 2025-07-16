@@ -19,6 +19,7 @@
     "@react-navigation/native": "^5.9.8",
     "@react-navigation/stack": "^5.14.9",
     "@reduxjs/toolkit": "^2.2.3",
+    "@types/react": "~18.2.79",
     "expo": "51",
     "expo-constants": "~16.0.2",
     "expo-dev-client": "~4.0.14",

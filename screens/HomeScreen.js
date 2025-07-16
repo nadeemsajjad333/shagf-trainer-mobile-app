@@ -1,14 +1,26 @@
-import { ActivityIndicator, Clipboard, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
-import { LinearGradient } from 'expo-linear-gradient'
-import tailwind from 'twrnc'
-import SessionCard from '../components/SessionCard'
-import Nav from '../components/Nav'
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native'
-import CodeCard from '../components/CodeCard';
-import HeaderHome from '../components/HeaderHome';
-import { LanguageContext } from '../context/LanguageContext'
+import {
+  ActivityIndicator,
+  Clipboard,
+  Image,
+  Pressable,
+  RefreshControl,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import React, { useContext, useEffect, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import tailwind from "twrnc";
+import SessionCard from "../components/SessionCard";
+import Nav from "../components/Nav";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
+import CodeCard from "../components/CodeCard";
+import HeaderHome from "../components/HeaderHome";
+import { LanguageContext } from "../context/LanguageContext";
 import AddNotesModal from "../modals/AddNotesModal";
 import { useDispatch, useSelector } from "react-redux";
 import Modal from "react-native-modal";
@@ -19,11 +31,12 @@ import {
   setmodalTextOnAppStartup,
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
-import Toast from 'react-native-toast-message'
+import Toast from "react-native-toast-message";
 
 const HomeScreen = () => {
   const navigation = useNavigation();
-  const { language, translations, updateSessionState } = useContext(LanguageContext);
+  const { language, translations, updateSessionState } =
+    useContext(LanguageContext);
 
   const [token, setToken] = useState(null);
   const [name, setName] = useState(null);
@@ -32,9 +45,9 @@ const HomeScreen = () => {
   const [loading, setLoading] = useState(true);
   const [sessionData, setSessionData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [sessionStatus, setSessionStatus] = useState(sessionData?.status || '');
+  const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
   const isModalVisible = useSelector(selectIsModalVisible);
-  const apiCall = useSelector((state) => state.login.apiCall)
+  const apiCall = useSelector((state) => state.login.apiCall);
   const dispatch = useDispatch();
 
   const toggleModal = () => {
@@ -43,12 +56,12 @@ const HomeScreen = () => {
 
   const fetchData = async () => {
     try {
-      const [[, storedToken], [, storedName], [, storedCode], [, storedNameAr]] = await AsyncStorage.multiGet([
-        'token',
-        'name',
-        'code',
-        'nameAr',
-      ]);      
+      const [
+        [, storedToken],
+        [, storedName],
+        [, storedCode],
+        [, storedNameAr],
+      ] = await AsyncStorage.multiGet(["token", "name", "code", "nameAr"]);
 
       if (storedToken) {
         setToken(storedToken);
@@ -62,7 +75,7 @@ const HomeScreen = () => {
         setCode(storedCode);
       }
       if (storedNameAr) {
-        setNameAr(storedNameAr);        
+        setNameAr(storedNameAr);
       }
 
       const response = await fetch(
@@ -76,7 +89,7 @@ const HomeScreen = () => {
 
       if (response.ok) {
         const data = await response.json();
-        if (data.status === 'ok') {
+        if (data.status === "ok") {
           // console.log("Next session Data: ", JSON.stringify(data.data));
           setSessionData(data.data);
           setSessionStatus(data.data.status);
@@ -85,10 +98,10 @@ const HomeScreen = () => {
           //console.error(data.message);
         }
       } else {
-        console.error('Failed to fetch session data:', response.status);
+        console.error("Failed to fetch session data:", response.status);
       }
     } catch (error) {
-      console.error('Error fetching session data:', error);
+      console.error("Error fetching session data:", error);
     } finally {
       setLoading(false); // Update loading state once data is fetched
       setRefreshing(false); // Set refreshing to false after fetching data
@@ -96,7 +109,7 @@ const HomeScreen = () => {
   };
 
   const showAddNotesModal = async () => {
-      dispatch(setmodalTextOnAppStartup(true))
+    dispatch(setmodalTextOnAppStartup(true));
     try {
       const keys = [
         "completedSessionId",
@@ -106,9 +119,9 @@ const HomeScreen = () => {
         "date",
         "time",
       ];
-      
+
       const data = await AsyncStorage.multiGet(keys);
-      
+
       const result = Object.fromEntries(data);
       // Setting Up Completed Session Data
       updateSessionState({
@@ -132,7 +145,7 @@ const HomeScreen = () => {
 
   useEffect(() => {
     fetchData();
-    if (apiCall === '') {
+    if (apiCall === "") {
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
@@ -145,26 +158,65 @@ const HomeScreen = () => {
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
-        Toast.show({
-            type: 'success',
-            text1: translations[language]?.page32?.translations?.alert1 || `Copied to your clipboard`,
-            visibilityTime: 4000,
-          });
-    };
+    Toast.show({
+      type: "success",
+      text1:
+        translations[language]?.page32?.translations?.alert1 ||
+        `Copied to your clipboard`,
+      visibilityTime: 4000,
+    });
+  };
 
-     const showSuccessAlert = () => {
-      Toast.show({
-        type: 'success',
-        text1: translations[language]?.page31?.translations?.alert4 || 'Success',
-        text2: translations[language]?.page31?.translations?.button11 || "Thank you! Your notes have been added.",
-        visibilityTime: 5000,
-      });
-      }
+  const showSuccessAlert = () => {
+    Toast.show({
+      type: "success",
+      text1: translations[language]?.page31?.translations?.alert4 || "Success",
+      text2:
+        translations[language]?.page31?.translations?.button11 ||
+        "Thank you! Your notes have been added.",
+      visibilityTime: 5000,
+    });
+  };
+
+  
+  const demoSession = async () => {
+    console.log('***** Demo-SESSION ****** ');
+    if(token){
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}service-provider/demo-session-details`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+      console.log('Demo Session : ',data);
+      
+
+      setLoading(false);
+    } catch (error) {
+      console.log("error demo session : ", error);
+      await AsyncStorage.removeItem('register_step');
+    }
+  }
+  };
+
+
+  useEffect(()=>{
+    demoSession();
+  },[])
+
+  
 
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#114567', '#001A3D']}
+        colors={["#114567", "#001A3D"]}
         style={[tailwind`h-full pt-15`, styles.gradient]}
       >
         <ScrollView
@@ -173,27 +225,59 @@ const HomeScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#00BFFF']} // Customize loading indicator color
-              tintColor={'#00BFFF'} // Customize loading indicator color
-              progressBackgroundColor='#001F3F' // Deep navy blue background
+              colors={["#00BFFF"]} // Customize loading indicator color
+              tintColor={"#00BFFF"} // Customize loading indicator color
+              progressBackgroundColor="#001F3F" // Deep navy blue background
             />
           }
         >
           <HeaderHome name={name} nameAr={nameAr} />
 
           <CodeCard code={code} copyToClipboard={copyToClipboard} />
+          
+                
+          <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
+            <Pressable style={tailwind`w-[100%] h-65 relative items-center justify-center`}
+            onPress={()=>navigation.navigate('DemoSession')}
+            >
+              <Image
+                source={require('../assets/images/demo.jpg')}
+                style={tailwind`w-[98%] h-65 rounded-xl`}
+                resizeMode="cover"
+              />
+              <Text style={tailwind`absolute bottom-22 text-white text-2xl font-bold`}>
+                SCHEDULE 
+              </Text>
+              <Text style={tailwind`absolute bottom-14 text-white text-2xl font-bold`}>
+              DEMO SESSION 
+              </Text>
+
+
+              
+            </Pressable>
+          </View>
+
 
           <View>
-          <View style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}>
-          <Text style={tailwind`text-white text-xl`}>{translations[language]?.page32?.translations?.title3 || 'Sessions'}</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('BookingScreen')}>
-                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.link1 || 'View All'}</Text>
+            <View
+              style={tailwind`mt-10 ml-5 mr-5 flex-row justify-between items-center`}
+            >
+              <Text style={tailwind`text-white text-xl`}>
+                {translations[language]?.page32?.translations?.title3 ||
+                  "Sessions"}
+              </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate("BookingScreen")}
+              >
+                <Text style={tailwind`text-white`}>
+                  {translations[language]?.page32?.translations?.link1 ||
+                    "View All"}
+                </Text>
               </TouchableOpacity>
             </View>
             {loading ? (
               <ActivityIndicator size="large" color="#00BFFF" />
-            ) : (
-              sessionData ? (
+            ) : sessionData ? (
               <View>
                 <SessionCard
                   sessionData={sessionData}
@@ -202,10 +286,17 @@ const HomeScreen = () => {
                 />
               </View>
             ) : (
-              <View style={[tailwind`m-5 p-5 rounded-md mb-25`, { backgroundColor: '#041F37' }]}>
-                  <Text style={tailwind`text-l text-white`}>{translations[language]?.page31?.translations?.button10 || 'No Upcoming Sessions'}</Text>
-              </View>
-            )
+              <Pressable
+                style={[
+                  tailwind`m-5 p-5 rounded-md mb-25`,
+                  { backgroundColor: "#041F37" },
+                ]}
+              >
+                <Text style={tailwind`text-l text-white`}>
+                  {translations[language]?.page31?.translations?.button10 ||
+                    "No Upcoming Sessions"}
+                </Text>
+              </Pressable>
             )}
           </View>
 
@@ -219,17 +310,17 @@ const HomeScreen = () => {
             animationIn="slideInUp"
             animationOut="slideOutDown"
           >
-            <AddNotesModal showSuccessAlert={showSuccessAlert}/>
+            <AddNotesModal showSuccessAlert={showSuccessAlert} />
           </Modal>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>
       </LinearGradient>
       <Nav />
     </View>
-  )
-}
+  );
+};
 
-export default HomeScreen
+export default HomeScreen;
 
 const styles = StyleSheet.create({
   container: {
@@ -237,4 +328,4 @@ const styles = StyleSheet.create({
     paddingTop: 0, // Ensure no unintended padding at the top
     marginTop: 0, // Ensure no unintended margin at the top
   },
-})
+});

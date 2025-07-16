@@ -18,18 +18,11 @@ const SignupScreen = () => {
 
   const [mobileno, setMobileno] = useState('');
   const [fullName, setFullName] = useState('');
-  const [password, setPassword] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  
+ 
   const [nationalID, setNationalID] = useState('');
   const [workingType, setWorkingType] = useState('Freelance');
   const [selectedDays, setSelectedDays] = useState([]);
   const [address, setAddress] = useState('');
-  const [salary, setSalary] = useState('');
-
-
-  
-
 
 
   const types = ['Freelance', 'Full-time']; 
@@ -95,14 +88,13 @@ const SignupScreen = () => {
     
     const fields = {
       mobileno,
-      password,
       country_code_id:'3',
       // email:"asc@gmail.com",
       name:fullName,
+      govt_id:nationalID,
       // gender:"male",
       // dob:"20-05-2025",
       address,
-      expected_salary:salary,
       work_type:workingType,
       type:'freelancer',
 
@@ -133,11 +125,12 @@ const SignupScreen = () => {
         // await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
         // await AsyncStorage.setItem('token', data.data.token)
         
-        nav.navigate('SignupVerify', {details: {code:'3',mobile:mobileno}})
+        // nav.navigate('SignupVerify')
+        return navigation.navigate('SignupVerify',{details: {code:'3',mobile:mobileno,type:'signup'}});
+
 
         // Reset form
         setMobileno('');
-        setPassword('');
         
         // Navigate to home screen
       } else {
@@ -217,7 +210,6 @@ useEffect(()=> {
   return (
 
     <View>
-
       <LinearGradient
         colors={['#114567', '#001A3D']}
         style={[tailwind`h-full`, styles.gradient]}
@@ -266,26 +258,6 @@ useEffect(()=> {
             </View>
           </View>
 
-          {/* password */}
-          <View style={tailwind`relative`}>
-            <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page31?.translations?.label2 || 'Password'}</Text></View>
-              <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md mx-5 my-3 mt-3 px-4 py-2`}>
-              <TextInput
-                style={[tailwind`flex-1 text-white`, { textAlign: language === 'ar' ? 'right' : 'left' }]}
-                placeholder={translations[language]?.page31?.translations?.placeholder2 || "Enter Password"}
-                placeholderTextColor="#6B7D8E"
-                secureTextEntry={!passwordVisible}
-                value={password}
-                onChangeText={setPassword}
-                onFocus={() => handleFocus(100)}
-                onBlur={() => resetScroll()}
-              />
-              <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
-                <Feather name={passwordVisible ? 'eye' : 'eye-off'} size={24} color="#6B7D8E"style={tailwind`ml-2`} />
-              </TouchableOpacity>
-              <Feather name="lock" size={24} color="#6B7D8E" style={tailwind`ml-2`} />
-            </View>
-          </View>
 
           {/* ID number */}
           <View style={tailwind`relative`}>
@@ -321,22 +293,7 @@ useEffect(()=> {
             </View>
           </View>
 
-          <View style={tailwind`relative`}>
-            <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page311?.translations?.label2 || 'Expected Salary (per month)'}</Text></View>
-              <View style={tailwind`flex-row items-center bg-[#041F37] border-2 border-[#0E6AAD] rounded-md mx-5 my-3 mt-3 px-4 py-2`}>
-              <TextInput
-                style={[tailwind`flex-1 text-white`, { textAlign: language === 'ar' ? 'right' : 'left' }]}
-                placeholder={translations[language]?.page31?.translations?.placeholder22 || "Enter your exptected salary in ryal "}
-                placeholderTextColor="#6B7D8E"
-                value={salary}
-                keyboardType='numeric'
-                onChangeText={setSalary}
-                onFocus={() => handleFocus(100)}
-                onBlur={() => resetScroll()}
-              />
-            </View>
-          </View>
-
+         
            {/* working days */}
            <View style={tailwind`relative`}>
             <View style={tailwind`flex-row pl-5 pr-5`}><Text style={tailwind`text-white`}>{translations[language]?.page311?.translations?.label2 || 'Working days'}</Text></View>

@@ -7,11 +7,10 @@ import {
   StyleSheet,
   Text,
   Alert,
-  TouchableOpacity,
   Image,
   SafeAreaView,
-  KeyboardAvoidingView,
   Pressable,
+  Keyboard,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { API_BASE_URL } from "../env.json";
@@ -23,6 +22,7 @@ const SignupVerify = ({route}) => {
     
   const [focusedInput, setfocusedInput] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
 
   const OTP_DURATION = 59; // seconds
@@ -51,7 +51,12 @@ let intervalRef = useRef(null);
     }
   };
 
-
+useEffect(()=>{
+  
+if(otp.every((val)=> val.length ==1 )) {
+  Keyboard.dismiss();
+}
+},[otp])
 
 useEffect(() => {
   if (showTimer) {
@@ -117,8 +122,9 @@ const resendOtp = async() => {
           
     try {
     setLoading(true);
+    const endpoint = details.type=='login'? 'verify-otp':'register-trainer-1'
       const response = await fetch(
-        `${API_BASE_URL}service-provider/register-trainer-1`,
+        `${API_BASE_URL}service-provider/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -129,19 +135,34 @@ const resendOtp = async() => {
       );
 
       const data = await response.json();
-      console.log(response.ok, "sigup verify ******* : \n ", data);
-      if(data.status=="notok"){
+      setLoading(false);
+      const { token, data: userData } = data;
+
+      if(data.status == "notok"){
         return Alert.alert('Invalid',data.message);
       }
       if(data.status=="ok"){
-        console.log('verify work');
-        setLoading(false);
-        
-        await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
-        await AsyncStorage.setItem('token', data?.token)
+        if(details.type=='login'){
+          
+          await AsyncStorage.multiSet([
+            ["token", token],
+            ["name", userData.service_provider_profile.name],
+            ["photo", userData?.service_provider_profile.photo ?? ""],
+            ["code", JSON.stringify(userData.id)],
+            ["nameAr", userData.service_provider_profile.name_ar],
+          ]);
+          
+          nav.replace("HomeScreen");
 
-        // await AsyncStorage.setItem('token', token)
+        } else if(details.type=='signup'){
+          
+          await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
+          await AsyncStorage.setItem('token', data?.token);
         nav.replace('SignupDocuments')
+
+        }
+       
+        // await AsyncStorage.setItem('token', token)
       }
 
     } catch (error) {
@@ -150,7 +171,21 @@ const resendOtp = async() => {
 }
 };
 
+  useEffect(() => {
+    const showkeyboard = Keyboard.addListener('keyboardDidShow',()=>{
+      setKeyboardVisible(true);
+    })
 
+    const hidekeyboard = Keyboard.addListener('keyboardDidHide',()=>{
+      setKeyboardVisible(false);
+    })
+
+  return ()=>{
+    showkeyboard.remove();
+    hidekeyboard.remove();
+  }
+
+},[])
  
 
   return (
@@ -159,7 +194,6 @@ const resendOtp = async() => {
       style={[tailwind`flex-1`, styles.gradient]}
     >
       <SafeAreaView style={tailwind`flex-1 mt-3`}  edges={['left', 'right', 'bottom', 'top']}>
-        <KeyboardAvoidingView style={tailwind`flex-1`} behavior='padding' >
 
        
       <View style={styles.container}>
@@ -175,7 +209,7 @@ const resendOtp = async() => {
           {otp.map((value, index) => (
             <TextInput
               key={index}
-              style={[styles.input,{borderColor:focusedInput==index?'#0E6AAD' : '#999'}]}
+              style={[styles.input, {borderColor: focusedInput == index? '#0E6AAD' : '#999'}]}
               keyboardType="number-pad"
               maxLength={1}
               value={value}
@@ -195,14 +229,16 @@ const resendOtp = async() => {
 
       </View>
       
-      </KeyboardAvoidingView>
       
       </SafeAreaView>
-      
-      <MainButton loading={loading} txt={'Verify'} 
+      {
+        !isKeyboardVisible && 
+        <MainButton loading={loading} txt={'Verify'} 
         onPress={VerifyOtp}     
         //  onPress={()=>nav.navigate('SignupDocuments')}
          />
+      }
+     
     </LinearGradient>
   );
 };
