@@ -42,8 +42,8 @@ const ProfileScreen = () => {
             navigation.reset({
                 index:0,
                 routes:[{name:'LoginScreen'}]
-            })
-        } catch (error) {
+              })        
+            } catch (error) {
             console.error('Failed to log out:', error);
         }
     };
