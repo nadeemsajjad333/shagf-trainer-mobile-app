@@ -54,3 +54,7 @@ npx expo install
 eas build:configure
 eas build -p ios --profile production --auto-submit
 eas submit --platform ios
+
+# for uploading
+eas build -p ios --profile production --auto-submit
+eas build -p android --profile production
