@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import tailwind from "twrnc";
 import {
   View,
@@ -7,34 +7,53 @@ import {
   StyleSheet,
   Text,
   Alert,
-  TouchableOpacity,
   Image,
   SafeAreaView,
-  KeyboardAvoidingView,
   Pressable,
+  Keyboard,
+  Platform,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { CommonActions, useNavigation } from "@react-navigation/native";
 import { API_BASE_URL } from "../env.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MainButton, MyHeader } from "../components/Button";
+import { LanguageContext } from "../context/LanguageContext";
 
-const SignupVerify = ({route}) => {
-    const {details}= route.params
-    
+const SignupVerify = ({ route }) => {
+  const { details } = route.params;
+    const { language, translations } = useContext(LanguageContext);
+    const [expoPushToken, setExpoPushToken] = useState("");
+  
+
   const [focusedInput, setfocusedInput] = useState([]);
   const [loading, setLoading] = useState(false);
-
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   const OTP_DURATION = 59; // seconds
   const [otp, setOtp] = useState(["", "", "", ""]);
-const [showTimer, setShowTimer] = useState(true);
-const [remainingTime, setRemainingTime] = useState(OTP_DURATION);
+  const [showTimer, setShowTimer] = useState(true);
+  const [remainingTime, setRemainingTime] = useState(OTP_DURATION);
 
-const inputs = useRef([]);
-const nav = useNavigation();
-let intervalRef = useRef(null);
+  const inputs = useRef([]);
+  const nav = useNavigation();
+  let intervalRef = useRef(null);
 
- 
+   
+  useEffect(() => {
+    const checkLogin = async () => {
+      const storedToken = await AsyncStorage.getItem("token");
+      const expoPushToken = await AsyncStorage.getItem("expoPushToken");
+      // console.log('ExpoPushToken........ddddddd', expoPushToken);
+
+      setExpoPushToken(expoPushToken);
+      if (storedToken) {
+        nav.replace("HomeScreen");
+      }
+    };
+
+    checkLogin();
+  }, []);
+
 
   const handleChange = (text, index) => {
     if (text.length > 1) {
@@ -53,158 +72,249 @@ let intervalRef = useRef(null);
 
 
 
-useEffect(() => {
-  if (showTimer) {
-    intervalRef.current = setInterval(() => {
-      setRemainingTime((prev) => {
-        if (prev <= 1) {
-          clearInterval(intervalRef.current);
-          setShowTimer(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }
-
-  return () => clearInterval(intervalRef.current);
-}, [showTimer]);
-
-
-const resendOtp = async() => {
-  
-   try {
-        const response = await fetch(`${API_BASE_URL}service-provider/register-trainer-resend `, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ mobileno: details.mobile, country_code_id:details.code}),
-        });
-        const data = await response.json();
-        console.log("resent : ", data);
-        
-        if (!response.ok) {
-          console.error('Failed to update token on server:', response.status);
-        }
-      } catch (error) {
-        console.error('Failed to update the token on the server:', error);
-      }
-}
-
-  const pressTime = ()=>{
-    
-    if(remainingTime <2 ){
-       setRemainingTime(OTP_DURATION);
-      setShowTimer(true);
-      resendOtp();
-
-    } else{
-    console.log('lgged222 ');
+  useEffect(() => {
+    if (otp.every((val) => val.length === 1)) {
+      Keyboard.dismiss();
+      VerifyOtp(); // 👈 CALL VERIFY FUNCTION
     }
-  }
+  }, [otp]);
 
+  useEffect(() => {
+    if (showTimer) {
+      intervalRef.current = setInterval(() => {
+        setRemainingTime((prev) => {
+          if (prev <= 1) {
+            clearInterval(intervalRef.current);
+            setShowTimer(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
 
-  const VerifyOtp = async () => {
-   
-    const code = otp.join("");
-    if (code.length === 4) {
-        const fields = {
-            otp_sms: code,
-            country_code_id: details.code,
-            mobileno: details.mobile,
-          };
-          
+    return () => clearInterval(intervalRef.current);
+  }, [showTimer]);
+
+  const resendOtp = async () => {
     try {
-    setLoading(true);
       const response = await fetch(
-        `${API_BASE_URL}service-provider/register-trainer-1`,
+        `${API_BASE_URL}service-provider/register-trainer-resend`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(fields),
+          body: JSON.stringify({
+            mobileno: details.mobile,
+            country_code_id: details.code,
+          }),
+        }
+      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Failed to update token on server:", response.status);
+      }
+    } catch (error) {
+      console.error("Failed to update the token on the server:", error);
+    }
+  };
+
+  const pressTime = () => {
+    if (remainingTime < 2) {
+      setRemainingTime(OTP_DURATION);
+      setShowTimer(true);
+      resendOtp();
+    } else {
+      console.log("lgged222 ");
+    }
+  };
+
+  // Expo Token Update function
+  const updateTokenOnServer = async (AuthToken) => {
+    if (!expoPushToken) return;
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}service-provider/update-expo-token`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${AuthToken}`,
+          },
+          body: JSON.stringify({ token: expoPushToken, device: Platform.OS }),
         }
       );
 
-      const data = await response.json();
-      console.log(response.ok, "sigup verify ******* : \n ", data);
-      if(data.status=="notok"){
-        return Alert.alert('Invalid',data.message);
+      if (!response.ok) {
+        console.error("Failed to update token on server:", response.status);
       }
-      if(data.status=="ok"){
-        console.log('verify work');
+    } catch (error) {
+      console.error("Failed to update the token on the server:", error);
+    }
+  };
+
+  const VerifyOtp = async () => {
+    const code = otp.join("");
+    if (code.length === 4) {
+      const fields = {
+        otp_sms: code,
+        country_code_id: details.code,
+        mobileno: details.mobile,
+      };
+
+      try {
+        setLoading(true);
+        const endpoint =
+          details.type == "login" ? "verify-otp" : "register-trainer-1";
+        const response = await fetch(
+          `${API_BASE_URL}service-provider/${endpoint}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(fields),
+          }
+        );
+
+        const data = await response.json();
         setLoading(false);
         
-        await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
-        await AsyncStorage.setItem('token', data?.token)
+        const { token, data: userData } = data;
+        
+        if (data.status == "notok") {
+          return Alert.alert("Alert", data.message);
+        }
+        if (data.status == "ok") {
+          if (details.type == "login") {
+            if (
+              data.data.status == "active" ||
+              data.data.status == "accepted-for-demo"
+            ) {
+              await AsyncStorage.multiSet([
+                ["token", token],
+                ["name", userData.service_provider_profile.name],
+                ["photo", userData?.service_provider_profile.photo ?? ""],
+                ["code", JSON.stringify(userData.id)],
+                ["nameAr", userData.service_provider_profile.name_ar],
+                ["type", userData.service_provider_profile.type],
+                ["status",userData.status ?? userData.service_provider_profile.status],
+              ]);
+              await updateTokenOnServer(token);
 
-        // await AsyncStorage.setItem('token', token)
-        nav.replace('SignupDocuments')
+              nav.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [{ name: "HomeScreen" }],
+                })
+              );
+            } else {
+              // unverified
+              // if (data.data?.registration_step == 1) {
+              //   nav.replace("SignupVerify", {
+              //     details: { code: "3", mobile: mobileno },
+              //   });
+              // } else 
+              
+              await AsyncStorage.setItem(
+                "register_step",
+                data.data?.registration_step
+              );
+              await AsyncStorage.setItem("token", token);
+              if (data.data?.registration_step == 2) {
+                
+                nav.replace("SignupDocuments");
+              } else if (data.data?.registration_step == 3) {
+                nav.replace("SignupGoals");
+              }
+            }
+          } else if (details.type == "signup") {
+            await AsyncStorage.setItem(
+              "register_step",
+              data.data?.registration_step?.toString()
+            );
+            await AsyncStorage.setItem("token", data?.token);
+            nav.replace("SignupDocuments");
+          }
+
+          // await AsyncStorage.setItem('token', token)
+        }
+      } catch (error) {
+        console.log("error otp ; ", error);
       }
-
-    } catch (error) {
-      console.log("error otp ; ", error);
-      setLoading(false);
-
     }
-}
-};
+  };
 
+  useEffect(() => {
+    const showkeyboard = Keyboard.addListener("keyboardDidShow", () => {
+      setKeyboardVisible(true);
+    });
 
- 
+    const hidekeyboard = Keyboard.addListener("keyboardDidHide", () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showkeyboard.remove();
+      hidekeyboard.remove();
+    };
+  }, []);
 
   return (
     <LinearGradient
       colors={["#114567", "#001A3D"]}
       style={[tailwind`flex-1`, styles.gradient]}
     >
-      <SafeAreaView style={tailwind`flex-1 mt-3`}  edges={['left', 'right', 'bottom', 'top']}>
-        <KeyboardAvoidingView style={tailwind`flex-1`} behavior='padding' >
-
-       
-      <View style={styles.container}>
-        <MyHeader back txt = 'Verify Otp'/>
-        <View style={styles.imgContainer}>
-
-        <Image source={require('../assets/icons/need_help_banner.png')} 
-        style={styles.imagePreview} />
-        </View>
-        
-        <Text style={styles.title}>Verification Code</Text>
-        <View style={styles.inputContainer}>
-          {otp.map((value, index) => (
-            <TextInput
-              key={index}
-              style={[styles.input,{borderColor:focusedInput==index?'#0E6AAD' : '#999'}]}
-              keyboardType="number-pad"
-              maxLength={1}
-              value={value}
-              onFocus={() => setfocusedInput(index)}
-              onChangeText={(text) => handleChange(text, index)}
-              ref={(ref) => (inputs.current[index] = ref)}
-              returnKeyType="next"
+      <SafeAreaView
+        style={tailwind`flex-1 mt-3`}
+        edges={["left", "right", "bottom", "top"]}
+      >
+        <View style={styles.container}>
+          <MyHeader back txt={translations[language]?.page62.translations.titl2 ?? 'Verify OTP'} />
+          <View style={styles.imgContainer}>
+            <Image
+              source={require("../assets/icons/need_help_banner.png")}
+              style={styles.imagePreview}
             />
-          ))}
+          </View>
+
+          <Text style={styles.title}>{translations[language]?.page62.translations.button1 ?? "Verification"}</Text>
+          <View style={styles.inputContainer}>
+            {otp.map((value, index) => (
+              <TextInput
+                key={index}
+                style={[
+                  styles.input,
+                  { borderColor: focusedInput == index ? "#0E6AAD" : "#999" },
+                ]}
+                keyboardType="number-pad"
+                maxLength={1}
+                value={value}
+                onFocus={() => setfocusedInput(index)}
+                onChangeText={(text) => handleChange(text, index)}
+                ref={(ref) => (inputs.current[index] = ref)}
+                returnKeyType="next"
+              />
+            ))}
+          </View>
+          <Pressable onPress={pressTime}>
+            <Text style={tailwind`text-white text-left mb-5 mt--4 '}`}>
+              {translations[language]?.page62.translations.otp ?? "Didn't Receive OTP? request again"}{remainingTime}
+            </Text>
+          </Pressable>
         </View>
-        <Pressable onPress={pressTime}>
-
-        <Text style={tailwind`text-white text-left mb-5 mt--4 '}`}>
-                   Didn't Receive OTP? request again {remainingTime}
-                  </Text>
-        </Pressable>
-
-      </View>
-      
-      </KeyboardAvoidingView>
-      
       </SafeAreaView>
-      
-      <MainButton loading={loading} txt={'Verify'} 
-        onPress={VerifyOtp}     
-        //  onPress={()=>nav.navigate('SignupDocuments')}
-         />
+      {!isKeyboardVisible && (
+        <MainButton
+          loading={loading}
+          txt={translations[language]?.page62?.translations?.verify_btn ?? 'Verify'}
+          onPress={VerifyOtp}
+          //  onPress={()=>nav.navigate('SignupDocuments')}
+        />
+      )}
     </LinearGradient>
   );
 };
@@ -214,30 +324,30 @@ export default SignupVerify;
 const styles = StyleSheet.create({
   container: {
     // flex: 1,
-    paddingHorizontal:20,
-    marginTop:40,
+    paddingHorizontal: 20,
+    marginTop: 40,
   },
   title: {
     fontSize: 16,
     marginBottom: 20,
-    fontWeight:'500',
+    fontWeight: "500",
     color: "#ffffff",
   },
-  imgContainer:{
-    justifyContent:'center',display:'flex',alignItems:'center',
+  imgContainer: {
+    justifyContent: "center",
+    display: "flex",
+    alignItems: "center",
     // borderWidth:2,
-    height:150,
-    borderRadius:15,
-    marginTop:20,
-    marginBottom:100  
-    
-
+    height: 150,
+    borderRadius: 15,
+    marginTop: 20,
+    marginBottom: 100,
   },
   imagePreview: {
-    width: '80%',
-    height: '100%',
-    marginTop:50,
-    
+    width: "80%",
+    height: "100%",
+    marginTop: 50,
+
     // marginBottom: 190,
   },
   inputContainer: {

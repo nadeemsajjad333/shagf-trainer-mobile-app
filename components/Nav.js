@@ -11,7 +11,7 @@ const Nav = () => {
   const { language, translations } = useContext(LanguageContext);
 
   return (
-    <View style={[tw`absolute bottom-0 w-full border-t border-black flex-row justify-around items-center py-3`, {
+    <View style={[tw`absolute bottom-0 w-full border-t border-[#114567] flex-row justify-around items-center py-3`, {
       backgroundColor: '#001A3D'
     }]}>
       <TouchableOpacity style={tw`items-center`} onPress={() => navigation.navigate('HomeScreen')}>

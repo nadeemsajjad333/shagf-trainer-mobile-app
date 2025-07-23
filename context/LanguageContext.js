@@ -54,7 +54,6 @@ export const LanguageProvider = ({ children }) => {
 
     // Function to update sessionState
     const updateSessionState = (result) => {
-        console.log('resultinuseContext: ', result);
         
         setSessionState({
         completedSessionId: result.completedSessionId || null,

@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import tailwind from "twrnc";
 import { View, StyleSheet, Text, Alert, Pressable, Image, ScrollView } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -8,6 +8,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../env.json";
 import { useNavigation } from "@react-navigation/native";
 import { MainButton, MyHeader } from "../components/Button";
+import * as Location from 'expo-location';
+import { LanguageContext } from "../context/LanguageContext";
 
 const SignupDocuments = () => {
   const [CNIC, setCNICUri] = useState(null);
@@ -15,6 +17,8 @@ const SignupDocuments = () => {
   const [ADDRESS, setADDRESSUri] = useState(null);
   const [CERTIFICATE, setCERTIFICATEUri] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [location, setLocation] = useState(null);
+  const { language, translations } = useContext(LanguageContext);
 
 
   const nav = useNavigation();
@@ -117,8 +121,38 @@ const SignupDocuments = () => {
     }
   };
 
-  
+  const getAddressFromCoords = async (lat, lng) => {
+    const apiKey = 'AIzaSyB_TEVr7wHtBaNxxtcnDCtepFK45hO-I-s';
+    const response = await fetch(
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`
+    );
+    const data = await response.json();
 
+    
+    if (data.status === 'OK') {
+      return data.results[0].formatted_address;
+    } else {j
+      throw new Error('Reverse geocoding failed');
+    }
+  };
+
+  useEffect(() => {
+      (async () => {
+        let { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          setErrorMsg('Permission to access location was denied');
+          return;
+        }
+  
+        let location = await Location.getCurrentPositionAsync({});
+        setLocation(location);
+        
+        getAddressFromCoords(location.coords.latitude,location.coords.longitude);
+      })();
+    }, []);
+
+    console.log('currentLocation ******** ',location);
+    
 
   return (
     <LinearGradient
@@ -128,7 +162,7 @@ const SignupDocuments = () => {
       <ScrollView>
 
       <View style={styles.container}>
-      <MyHeader txt ='Document Uploads' onPress={()=> nav.goBack()}/>
+      <MyHeader txt ={translations[language]?.page62?.translations?.title3 ?? 'Docuement Uploads'} onPress={()=> nav.goBack()}/>
 
         {/* <Text style={styles.subtitle}>
           Upload a clear image of your ID or document
@@ -167,54 +201,49 @@ const SignupDocuments = () => {
 
         <View style={{}}>
 
-        <Text style={styles.title2}>National ID Copy</Text>
+        <Text style={styles.title2}>{translations[language]?.page62?.translations?.label8 ?? 'National ID'}</Text>
 
         {CNIC?.uri ? (
           <Image source={{ uri:  CNIC.uri  }} style={styles.imagePreview} />
         ) : (
           <Pressable style={styles.imagePlaceholder} onPress={() => pickImage(1)}>
-            <Text style={{ color: "#999" }}>Picture must be clear and white background</Text>
+            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac5 ?? ' 1 '}</Text>
           </Pressable> 
         )}
-        <Text style={styles.title2}>Personal photo </Text>
+        <Text style={styles.title2}>{translations[language]?.page62?.translations?.label9 ?? 'Photo'} </Text>
 
         {PROFILE?.uri ? (
           <Image source={{ uri: PROFILE.uri }} style={styles.imagePreview} />
         ) : (
           <Pressable style={styles.imagePlaceholder} onPress={() => pickImage(2)}>
-            <Text style={{ color: "#999" }}>Uploaded your National ID copy </Text>
+            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac6 ?? ' 2 '} </Text>
           </Pressable>
         )}
         
-        <Text style={styles.title2}>National address proof </Text>
+        <Text style={styles.title2}> {translations[language]?.page62?.translations?.label10 ?? 'National address proof'} </Text>
 
         {ADDRESS?.uri ? (
           <Image source={{ uri: ADDRESS.uri }} style={styles.imagePreview} />
         ) : (
           <Pressable style={styles.imagePlaceholder} onPress={() => pickImage(3)}>
-            <Text style={{ color: "#999" }}>Uploaded your National ID copy </Text>
+            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac7 ?? ' 3 '} </Text>
           </Pressable>
         )}
         
-        <Text style={styles.title2}>Certified certificate (optional) </Text>
+        <Text style={styles.title2}>{translations[language]?.page62?.translations?.label11 ?? 'Certified certificate (optional)'}  </Text>
         {CERTIFICATE?.uri ? (
           <Image source={{ uri: CERTIFICATE.uri }} style={styles.imagePreview} />
         ) : (
           <Pressable style={styles.imagePlaceholder} onPress={() => pickImage(4)}>
-            <Text style={{ color: "#999" }}>Certificates (e.g., CPT, ACE, NASM – if available) </Text>
+            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac8 ?? ' 4 '}</Text>
           </Pressable>
         )}
-        
         </View>
-
-
-      
       </View>
       
       </ScrollView>
       <View style={tailwind`mt-5`}></View>
-
-      <MainButton txt='Submit Document' 
+      <MainButton txt={translations[language]?.page62?.translations?.submit_doc ?? 'submit_doc'}
         onPress={submitDocuments}
         loading={loading}
         // onPress={()=> nav.navigate('SignupGoals')}
