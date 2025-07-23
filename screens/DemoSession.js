@@ -104,13 +104,13 @@ const DemoSession = ({ route }) => {
         if (data.status == 200) {
           Alert.alert("Session Scheduled", data.message);
         } else {
-          Alert.alert("Error", "Something went wrong ");
+          Alert.alert("Error",data.message ?? 'Something went wrong' );
         }
-        console.log(" Meeting Created : ", data);
+        console.log(" Meeting Created1 : ", data);
         setloader(false);
       } catch (error) {
         setloader(false);
-        console.log(" Meeting Created  : ", error);
+        console.log(" Meeting Created2  : ", error);
 
         // await AsyncStorage.removeItem('register_step');
       }
