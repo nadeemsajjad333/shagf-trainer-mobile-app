@@ -35,7 +35,7 @@
       "package": "com.shagfapp.trainer",
       "versionCode": 18,
       "googleServicesFile": "./config/google-services.json"
-        },
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
@@ -44,6 +44,14 @@
         "projectId": "b7a6f4c1-d7f3-456f-b55c-6f415cdc01ac"
       }
     },
-    "owner": "raqibislam-2"
+    "owner": "raqibislam-2",
+    "plugins": [
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "The app needs to access your calendar to add and manage your sessions."
+        }
+      ]
+    ]
   }
 }

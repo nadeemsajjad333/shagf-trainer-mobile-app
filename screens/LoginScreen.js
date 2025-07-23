@@ -38,7 +38,6 @@ const LoginScreen = () => {
   // const loginType = language[selectedLanguage?.code ?? 'en']?.page43?.translations?.tr_login ?? 'otp';
   // const login_Type = translations[language]?.page31?.translations.login_Type;
 
-  // console.log('abrar1 : ',login_Type);
   
   
   useEffect(() => {
@@ -77,8 +76,8 @@ const LoginScreen = () => {
     if(login_Type == "otp" && !mobileno){
        Alert.alert(
         translations[language]?.page31?.translations?.alert3 || "Error",
-        translations[language]?.page31?.translations?.alert44 ||
-          "Please enter both phone number and password",
+        translations[language]?.page62?.translations?.enter ||
+          "Please enter your valid phone number",
         [
           {
             text:
@@ -103,84 +102,65 @@ const LoginScreen = () => {
       });
 
       const data = await response.json();
+      console.log('logged : ',data);
+      
 
-
-      if(login_Type=="otp"){
+      if(login_Type== "otp") {
+        if(data.status=='ok'){
           return navigation.navigate('SignupVerify',{details: {code:'3',mobile:mobileno,type:'login'}});
-      }
-
-      if (data.data?.registration_step == 4) {
-        Alert.alert(
-          translations[language]?.page31?.translations?.alert333 || "In Review",
-          translations[language]?.page31?.translations?.alert444 ||
-            "Please wait, your account is currently under review",
-          [
-            {
-              text:
-                translations[language]?.page31?.translations?.alert1 || "Ok",
-            },
-          ]
-        );
-        return;
-      }
-
-      if (response.ok && data.status === "ok") {
-        const { token, data: userData } = data;
-        await updateTokenOnServer(token);
-
-
-        if (
-          data.data.status == "active" ||
-          data.data.status == "accepted-for-demo"
-        ) {
-          // Store token and user data in AsyncStorage
-          await AsyncStorage.multiSet([
-            ["token", token],
-            ["name", userData.service_provider_profile.name],
-            ["photo", userData?.service_provider_profile.photo ?? ""],
-            ["code", JSON.stringify(userData.id)],
-            ["nameAr", userData.service_provider_profile.name_ar],
-          ]);
-          // Reset form
-          setMobileno("");
-          setPassword("");
-
-          // Navigate to home screen
-          navigation.replace("HomeScreen");
-        } else if (data.data?.registration_step != null) {
-          if (data.data?.registration_step != 1) {
-            console.log(data.data.registration_step !== null, "logged in : ");
-            await AsyncStorage.setItem(
-              "register_step",
-              data.data?.registration_step
-            );
-            await AsyncStorage.setItem("token", token);
-          }
-
-          if (data.data?.registration_step == 1) {
-            navigation.replace("SignupVerify", {
-              details: { code: "3", mobile: mobileno },
-            });
-          } else if (data.data?.registration_step == 2) {
-            navigation.replace("SignupDocuments");
-          } else if (data.data?.registration_step == 3) {
-            navigation.replace("SignupGoals");
-          }
+        } else {
+          Alert.alert(translations[language]?.page31?.translations?.alert3 || "Error", data.message);
         }
-      } else {
-        Alert.alert(
-          translations[language]?.page31?.translations?.alert3 || "Error",
-          data.message ||
-            translations[language]?.page31?.translations?.alert5 ||
-            "Login failed. Please try again.",
-          [
-            {
-              text:
-                translations[language]?.page31?.translations?.alert1 || "Ok",
-            },
-          ]
-        );
       }
+
+     
+
+      // if (response.ok && data.status === "ok") {
+      //   const { token, data: userData } = data;
+      //   await updateTokenOnServer(token);
+
+
+      //   if (
+      //     data.data.status == "active" ||
+      //     data.data.status == "accepted-for-demo"
+      //   ) {
+          
+
+      //   } else 
+      // if (data.data?.registration_step != null) {
+      //     if (data.data?.registration_step != 1) {
+      //       console.log(data.data.registration_step !== null, "logged in : ");
+      //       await AsyncStorage.setItem(
+      //         "register_step",
+      //         data.data?.registration_step
+      //       );
+      //       await AsyncStorage.setItem("token", token);
+      //     }
+
+      //     if (data.data?.registration_step == 1) {
+      //       navigation.replace("SignupVerify", {
+      //         details: { code: "3", mobile: mobileno },
+      //       });
+      //     } else if (data.data?.registration_step == 2) {
+      //       navigation.replace("SignupDocuments");
+      //     } else if (data.data?.registration_step == 3) {
+      //       navigation.replace("SignupGoals");
+      //     }
+      //   }
+      // } else {
+      //   Alert.alert(
+      //     translations[language]?.page31?.translations?.alert3 || "Error",
+      //     data.message ||
+      //       translations[language]?.page31?.translations?.alert5 ||
+      //       "Login failed. Please try again.",
+      //     [
+      //       {
+      //         text:
+      //           translations[language]?.page31?.translations?.alert1 || "Ok",
+      //       },
+      //     ]
+      //   );
+      // }
     } catch (error) {
       Alert.alert(
         translations[language]?.page31?.translations?.alert3 || "Error",
@@ -193,30 +173,7 @@ const LoginScreen = () => {
     }
   };
 
-  // Expo Token Update function
-  const updateTokenOnServer = async (AuthToken) => {
-    if (!expoPushToken) return;
 
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/update-expo-token`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${AuthToken}`,
-          },
-          body: JSON.stringify({ token: expoPushToken, device: Platform.OS }),
-        }
-      );
-
-      if (!response.ok) {
-        console.error("Failed to update token on server:", response.status);
-      }
-    } catch (error) {
-      console.error("Failed to update the token on the server:", error);
-    }
-  };
 
   const handleFocus = (inputPosition) => {
     // scrollViewRef.current?.scrollTo({ y: inputPosition, animated: true });
@@ -360,14 +317,14 @@ const LoginScreen = () => {
 
           <MainButton
             txt={
-              translations[language]?.page31?.translations?.button ?? "Login"
+              translations[language]?.page62.translations.button2 ?? "Login"
             }
             onPress={loading ? null : handleLogin}
             loading={loading}
           />
           <MainButton
             txt={
-              translations[language]?.page31?.translations?.button ?? "Signup"
+              translations[language]?.page62.translations.button1 ?? "Signup"
             }
             onPress={() => navigation.navigate("SignupScreen")}
           />

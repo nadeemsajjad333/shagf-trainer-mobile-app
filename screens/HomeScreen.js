@@ -41,8 +41,16 @@ const HomeScreen = () => {
   const [token, setToken] = useState(null);
   const [name, setName] = useState(null);
   const [code, setCode] = useState(null);
+  const [type, setType] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [meetingDetails, setMeetingDetails] = useState(null);
+
+
+
   const [nameAr, setNameAr] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loading2, setLoading2] = useState(true);
+
   const [sessionData, setSessionData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
@@ -54,6 +62,8 @@ const HomeScreen = () => {
     dispatch(toggleModalVisibility());
   };
 
+  
+ 
   const fetchData = async () => {
     try {
       const [
@@ -61,7 +71,17 @@ const HomeScreen = () => {
         [, storedName],
         [, storedCode],
         [, storedNameAr],
-      ] = await AsyncStorage.multiGet(["token", "name", "code", "nameAr"]);
+        [, storedType],
+        [, storedStatus],
+
+      ] = await AsyncStorage.multiGet([
+        "token",
+        "name",
+        "code",
+        "nameAr",
+        "type",
+        'status'
+      ]);
 
       if (storedToken) {
         setToken(storedToken);
@@ -74,6 +94,13 @@ const HomeScreen = () => {
       if (storedCode) {
         setCode(storedCode);
       }
+      if (storedType) {
+        setType(storedType);
+      }
+      if (storedStatus) {
+        setStatus(storedStatus);
+      }
+      
       if (storedNameAr) {
         setNameAr(storedNameAr);
       }
@@ -85,7 +112,8 @@ const HomeScreen = () => {
             Authorization: `Bearer ${storedToken}`,
           },
         }
-      );
+      )
+      
 
       if (response.ok) {
         const data = await response.json();
@@ -107,6 +135,8 @@ const HomeScreen = () => {
       setRefreshing(false); // Set refreshing to false after fetching data
     }
   };
+
+  
 
   const showAddNotesModal = async () => {
     dispatch(setmodalTextOnAppStartup(true));
@@ -145,6 +175,7 @@ const HomeScreen = () => {
 
   useEffect(() => {
     fetchData();
+    getDemoSession();
     if (apiCall === "") {
       showAddNotesModal();
     }
@@ -154,7 +185,43 @@ const HomeScreen = () => {
     setRefreshing(true); // Set refreshing to true when fetching data
     await fetchData(); // Call fetchData function when refreshing
     await showAddNotesModal();
+    getDemoSession();
   };
+
+  const getDemoSession = async() => {
+    const token2 = await AsyncStorage.getItem('token');
+    if(token2){
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}service-provider/demo-session-details`,
+        {
+          headers: { Authorization: `Bearer ${token2}`},
+        })
+
+      const data = await response.json();
+      
+      if(data?.status==200){
+
+        setMeetingDetails(data.data)
+        setLoading2(false)
+      }else{
+        setLoading2(false)
+      }
+      
+    } catch (error) {
+      console.log("response error :",error); 
+      setLoading2(false)
+    } 
+  }
+
+  }
+
+  // console.log("response : ",meetingDetails);
+
+
+  
+  
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
@@ -178,40 +245,7 @@ const HomeScreen = () => {
     });
   };
 
-  
-  const demoSession = async () => {
-    console.log('***** Demo-SESSION ****** ');
-    if(token){
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/demo-session-details`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-      console.log('Demo Session : ',data);
-      
-
-      setLoading(false);
-    } catch (error) {
-      console.log("error demo session : ", error);
-      await AsyncStorage.removeItem('register_step');
-    }
-  }
-  };
-
-
-  useEffect(()=>{
-    demoSession();
-  },[])
-
-  
+ 
 
   return (
     <View style={styles.container}>
@@ -234,29 +268,36 @@ const HomeScreen = () => {
           <HeaderHome name={name} nameAr={nameAr} />
 
           <CodeCard code={code} copyToClipboard={copyToClipboard} />
+          {loading2 ? (
+              <ActivityIndicator style={{marginTop:100,marginBottom:100}} size="large" color="#00BFFF" />
+            ) :
+            (type=='freelancer' && status == 'accepted-for-demo') && (
+              <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
+                <Pressable
+                  style={tailwind`w-[100%] h-65 relative items-center justify-center`}
+                  onPress={() => navigation.navigate("DemoSession",{details:meetingDetails})}
+                >
+                  <Image
+                    source={require("../assets/images/demo.jpg")}
+                    style={tailwind`w-[98%] h-65 rounded-xl`}
+                    resizeMode="cover"
+                  />
+                  <Text
+                    style={tailwind`absolute bottom-22 text-white text-2xl font-bold`}
+                  >
+                    SCHEDULE
+                  </Text>
+                  <Text
+                    style={tailwind`absolute bottom-14 text-white text-2xl font-bold`}
+                  >
+                    DEMO SESSION
+                  </Text>
+                </Pressable>
+              </View>
+            )
           
-                
-          <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
-            <Pressable style={tailwind`w-[100%] h-65 relative items-center justify-center`}
-            onPress={()=>navigation.navigate('DemoSession')}
-            >
-              <Image
-                source={require('../assets/images/demo.jpg')}
-                style={tailwind`w-[98%] h-65 rounded-xl`}
-                resizeMode="cover"
-              />
-              <Text style={tailwind`absolute bottom-22 text-white text-2xl font-bold`}>
-                SCHEDULE 
-              </Text>
-              <Text style={tailwind`absolute bottom-14 text-white text-2xl font-bold`}>
-              DEMO SESSION 
-              </Text>
-
-
-              
-            </Pressable>
-          </View>
-
+          }
+       
 
           <View>
             <View

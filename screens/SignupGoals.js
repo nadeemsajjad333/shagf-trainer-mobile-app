@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import tailwind from "twrnc";
 import {
   View,
@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL,IMAGE_BASE_URL } from "../env.json";
 import { MainButton, MyHeader } from "../components/Button";
 import { useNavigation } from "@react-navigation/native";
+import { LanguageContext } from "../context/LanguageContext";
 
 const SignupGoals = () => {
   const inputs = useRef([]);
@@ -25,6 +26,7 @@ const [error, seterror] = useState('')
 const {width} = useWindowDimensions();
 const [loading, setLoading] = useState(false);
 const [loader, setLoader] = useState(false);
+  const { language, translations } = useContext(LanguageContext);
 
 
 const nav = useNavigation();
@@ -40,7 +42,8 @@ const nav = useNavigation();
       const data = await response.json();
       if(response.ok){
         setLoader(false);
-
+        // title_ar , title
+        
         setMyGoals(data.data);
         
       }
@@ -97,10 +100,11 @@ const nav = useNavigation();
       );
 
       const data = await response.json();
-
+      
       if(data.status=='ok'){
-        Alert.alert('Success','Congratulations! Your account has been successfully completed. Please wait while we review and approve it.',[{
-          text:'Ok',onPress:async()=>{
+        Alert.alert(translations[language]?.page62?.translations?.success ?? ' suucess  ',translations[language]?.page62?.translations?.success_title??
+          ' suucess  ',[{
+          text:translations[language]?.page31?.translations?.alert1 || "Ok",onPress:async()=>{
             await AsyncStorage.removeItem('register_step');
             await AsyncStorage.removeItem('token');
             nav.replace('LoginScreen');
@@ -127,12 +131,11 @@ const nav = useNavigation();
       >
         <Image source={{uri:`${IMAGE_BASE_URL}/${item.image}`}} 
         style={{ width:'100%', height:hieght-5 }}/>
-        <Text style={styles.subtitle}>{item.title}</Text>
+        <Text style={styles.subtitle}>{language=='en' ? item.title : item.title_ar}</Text>
       </Pressable>
     );
   };
 
-  
   return (
     <LinearGradient
       colors={["#114567", "#001A3D"]}
@@ -140,12 +143,12 @@ const nav = useNavigation();
     >
       <View style={styles.container}>
 
-        <MyHeader txt='My Goals'/>
+        <MyHeader txt={translations[language]?.page62?.translations?.title4 ?? 'My Goals'}/>
         {
           loader ?
           <ActivityIndicator color={'white'} size={'large'}/>:''
         }
-        <Text style={styles.subtitle}>Choose from goals listed</Text>
+        <Text style={styles.subtitle}>{translations[language]?.page62?.translations?.subtitle4 ?? 'My Goals'}</Text>
 
         <FlatList
         data={myGoals}
@@ -159,7 +162,7 @@ const nav = useNavigation();
       {error && <Text style={styles.err}> {error}</Text>}
 
       </View>
-      <MainButton txt="Submit Goals" loading={loading} onPress={submitGoals} />
+      <MainButton txt={translations[language]?.page62?.translations?.submit_g ?? 'Sumit Goal'} loading={loading} onPress={submitGoals} />
       
     </LinearGradient>
   );
