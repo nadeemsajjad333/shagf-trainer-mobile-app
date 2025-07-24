@@ -243,7 +243,9 @@ const SignupVerify = ({ route }) => {
           // await AsyncStorage.setItem('token', token)
         }
       } catch (error) {
+        setLoading(false);
         console.log("error otp ; ", error);
+        Alert.alert("Error",'Something went wrong');
       }
     }
   };

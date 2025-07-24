@@ -182,10 +182,10 @@ const HomeScreen = () => {
   }, [sessionStatus, apiCall]);
 
   const onRefresh = async () => {
+    getDemoSession();
     setRefreshing(true); // Set refreshing to true when fetching data
     await fetchData(); // Call fetchData function when refreshing
     await showAddNotesModal();
-    getDemoSession();
   };
 
   const getDemoSession = async() => {

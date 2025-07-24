@@ -102,7 +102,8 @@ const DemoSession = ({ route }) => {
         );
         const data = await response.json();
         if (data.status == 200) {
-          Alert.alert("Session Scheduled", data.message);
+          Alert.alert("Session Scheduled", data.message,[
+            {text:'ok', onPress:() => navigation.goBack()}]);
         } else {
           Alert.alert("Error",data.message ?? 'Something went wrong' );
         }
