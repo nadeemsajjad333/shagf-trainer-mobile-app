@@ -83,8 +83,12 @@ const SignupDocuments = () => {
 
       }
       console.log("Document success ******* : \n ", data);
+      setLoading(false);
+
     } catch (error) {
       console.log("error doc ; ", error);
+      setLoading(false);
+
     }
   };
 
@@ -99,7 +103,7 @@ const SignupDocuments = () => {
       return;
     } else {
       let result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [4, 3],
         quality: 1,
@@ -235,7 +239,7 @@ const SignupDocuments = () => {
           <Image source={{ uri: CERTIFICATE.uri }} style={styles.imagePreview} />
         ) : (
           <Pressable style={styles.imagePlaceholder} onPress={() => pickImage(4)}>
-            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac8 ?? ' 4 '}</Text>
+            <Text style={{ color: "#999" }}>{translations[language]?.page62?.translations?.plac9 ?? ' 4 '}</Text>
           </Pressable>
         )}
         </View>
