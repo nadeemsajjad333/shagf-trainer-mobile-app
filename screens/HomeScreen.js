@@ -11,13 +11,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import tailwind from "twrnc";
 import SessionCard from "../components/SessionCard";
 import Nav from "../components/Nav";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import CodeCard from "../components/CodeCard";
 import HeaderHome from "../components/HeaderHome";
 import { LanguageContext } from "../context/LanguageContext";
@@ -43,6 +43,8 @@ const HomeScreen = () => {
   const [code, setCode] = useState(null);
   const [type, setType] = useState(null);
   const [status, setStatus] = useState(null);
+  const [isExpired, setIsExpired] = useState(false);
+
   const [meetingDetails, setMeetingDetails] = useState(null);
 
 
@@ -175,11 +177,14 @@ const HomeScreen = () => {
 
   useEffect(() => {
     fetchData();
-    getDemoSession();
     if (apiCall === "") {
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
+
+  useFocusEffect(useCallback(()=>{    
+    getDemoSession();
+  },[]))
 
   const onRefresh = async () => {
     getDemoSession();
@@ -201,7 +206,14 @@ const HomeScreen = () => {
 
       const data = await response.json();
       
-      if(data?.status==200){
+      if(data.message.includes('has expired')){
+        setIsExpired(true);
+        setLoading2(false)
+        return
+      }
+      
+      
+      if(data?.status == 200){
 
         setMeetingDetails(data.data)
         setLoading2(false)
@@ -271,7 +283,7 @@ const HomeScreen = () => {
           {loading2 ? (
               <ActivityIndicator style={{marginTop:100,marginBottom:100}} size="large" color="#00BFFF" />
             ) :
-            (type=='freelancer' && status == 'accepted-for-demo') && (
+            (type=='freelancer' && status == 'accepted-for-demo' && !isExpired) && (
               <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
                 <Pressable
                   style={tailwind`w-[100%] h-65 relative items-center justify-center`}

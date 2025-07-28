@@ -189,7 +189,6 @@ export default function App() {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       const register_step = await AsyncStorage.getItem('register_step');
-      console.log('register_step11 : ',register_step);
       
       const storedLanguage = await AsyncStorage.getItem('language');
       setStoredToken(storedToken);

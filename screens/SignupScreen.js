@@ -467,6 +467,7 @@ const SignupScreen = () => {
               <DateTimePicker
                 value={startTime || new Date()}
                 mode="time"
+                style={{backgroundColor:'#1e7cd3',marginHorizontal:30}}
                 is24Hour={false}
                 display={Platform.OS === "ios" ? "spinner" : "default"}
                 onChange={(event, selectedTime) => {
@@ -483,6 +484,7 @@ const SignupScreen = () => {
                 mode="time"
                 is24Hour={false}
                 display={Platform.OS === "ios" ? "spinner" : "default"}
+                style={{backgroundColor:'#1e7cd3',marginHorizontal:30}}
                 onChange={(event, selectedTime) => {
                   setShowEndPicker(false);
                   if (selectedTime) setEndTime(selectedTime);

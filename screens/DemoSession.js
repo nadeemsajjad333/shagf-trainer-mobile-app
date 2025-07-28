@@ -221,11 +221,10 @@ const DemoSession = ({ route }) => {
       console.error("Error adding to calendar:", error);
       Alert.alert("Error", "Could not add event to calendar.");
     }
-  };
+  };  
 
-  console.log("ddd: ", isPast);
 
-  return (
+return (
     <View>
       <LinearGradient
         colors={["#114567", "#001A3D"]}
@@ -258,7 +257,7 @@ const DemoSession = ({ route }) => {
             </TouchableOpacity>
             <View>
               <Text style={tailwind`text-white text-xl font-500`}>
-                {translations[language]?.page32?.translations?.title34 ||
+                {translations[language]?.page62?.translations?.demo_screen ||
                   "Demo Session"}
               </Text>
             </View>
@@ -275,7 +274,7 @@ const DemoSession = ({ route }) => {
               </View>
             )}
 
-            {!isPast && details?.duration ? (
+            {details?.duration ? (
               <>
                 {/* Main Meeting Card */}
                 <View style={styles.mainCard}>
@@ -299,7 +298,8 @@ const DemoSession = ({ route }) => {
                   {/* Meeting Title */}
                   <View style={styles.titleSection}>
                     <Icon name="video-call" size={32} color="#33B978" />
-                    <Text style={styles.meetingTitle}>Training Session</Text>
+                    <Text style={styles.meetingTitle}>{translations[language]?.page62?.translations?.training ||
+                  "Demo Session"}</Text>
                   </View>
 
                   {/* Meeting Details Grid */}
@@ -325,7 +325,7 @@ const DemoSession = ({ route }) => {
                             size={20}
                             color="#33B978"
                           />
-                          <Text style={styles.detailLabel}>Date</Text>
+                          <Text style={styles.detailLabel}>{translations[language]?.page62?.translations?.date || "Date"} </Text>
                         </View>
                         <Text style={styles.detailValue}>
                           {formatDate(details.start_date)}
@@ -341,7 +341,7 @@ const DemoSession = ({ route }) => {
                       >
                         <View style={styles.detailHeader}>
                           <Icon name="access-time" size={20} color="#33B978" />
-                          <Text style={styles.detailLabel}>Time</Text>
+                          <Text style={styles.detailLabel}>{translations[language]?.page62?.translations?.time || "Time"} </Text>
                         </View>
                         <Text style={styles.detailValue}>
                           {formatTime(details.start_time)}
@@ -403,7 +403,8 @@ const DemoSession = ({ route }) => {
                       onPress={handleJoinMeeting}
                     >
                       <Icon name="videocam" size={20} color="#FFFFFF" />
-                      <Text style={styles.joinButtonText}>Join Meeting</Text>
+                      <Text style={styles.joinButtonText}>{translations[language]?.page62?.translations?.join ||
+                  "Join"}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -412,7 +413,7 @@ const DemoSession = ({ route }) => {
                     >
                       <Icon name="event" size={20} color="#33B978" />
                       <Text style={styles.secondaryButtonText}>
-                        Add to Calendar
+                      {translations[language]?.page62?.translations?.add_to || "Add to Calendar"}  
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -524,8 +525,9 @@ const DemoSession = ({ route }) => {
               <DateTimePicker
                 value={startTime || new Date()}
                 mode="time"
+                style={{backgroundColor:'white',alignSelf:'flex-end'}}
                 is24Hour={false}
-                display={Platform.OS === "ios" ? "spinner" : "default"}
+                display={Platform.OS === "ios" ? "calendar" : "default"}
                 onChange={(event, selectedTime) => {
                   setShowStartPicker(false);
                   if (selectedTime) setStartTime(selectedTime);
@@ -535,15 +537,21 @@ const DemoSession = ({ route }) => {
 
             {/* start time Picker */}
             {showStartDatePicker && (
+              <View style={{marginVertical:0}}>
               <DateTimePicker
                 testID="dateTimePicker"
                 value={startDate || new Date()}
                 mode={mode}
                 is24Hour={true}
-                display="default"
+                style={{backgroundColor:'white',alignSelf:'flex-end'}}
+                // display="default"
+                
+                display={Platform.OS === "ios" ? "calendar" : "default"}
                 design="material"
                 onChange={onStartDateChange}
               />
+              </View>
+
             )}
           </View>
         </ScrollView>
