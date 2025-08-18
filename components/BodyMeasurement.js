@@ -1,9 +1,19 @@
-
-import { useState, useRef, useContext } from "react"
-import { View, Text, TouchableOpacity, TextInput, Animated, Dimensions, Modal, Alert, Image } from "react-native"
+import { useState, useRef } from "react"
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  Animated,
+  Dimensions,
+  Modal,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import tailwind from "twrnc"
-import { LanguageContext } from "../context/LanguageContext"
 
 const { width, height } = Dimensions.get("window")
 
@@ -221,6 +231,8 @@ const BodyMeasurementInput = ({ onSave, }) => {
       {/* Input Modal */}
       <Modal visible={showInputModal} transparent animationType="slide" onRequestClose={handleCancel}>
         <View style={tailwind`flex-1 bg-black/50 justify-end`}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={tailwind`flex-shrink-0`}>
+
           <LinearGradient colors={["#114567", "#001A3D"]} style={tailwind`rounded-t-3xl p-6 border-t border-white/20`}>
             <View style={tailwind`items-center mb-4`}>
               <View style={tailwind`w-12 h-1 bg-white/30 rounded-full mb-4`} />
@@ -261,6 +273,7 @@ const BodyMeasurementInput = ({ onSave, }) => {
               </TouchableOpacity>
             </View>
           </LinearGradient>
+        </KeyboardAvoidingView>
         </View>
       </Modal>
     </View>
