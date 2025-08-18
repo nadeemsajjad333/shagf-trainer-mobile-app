@@ -76,6 +76,8 @@ const SignupDocuments = () => {
       );
 
       const data = await response.json();
+      console.log('data upload ',data);
+      
       if(data.status=='ok'){
         setLoading(false);
         await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
@@ -155,7 +157,6 @@ const SignupDocuments = () => {
       })();
     }, []);
 
-    console.log('currentLocation ******** ',location);
     
 
   return (

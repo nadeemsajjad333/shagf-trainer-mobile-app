@@ -505,7 +505,7 @@ const SignupScreen = () => {
             <View
               style={tailwind`flex-row items-center rounded-md mx-3 my-3 mt-1 px-4 py-3 justify-between`}
             >
-              {types[language].map((type) => (
+              {types[language]?.map((type) => (
                 <Pressable
                   key={type}
                   onPress={() => setWorkingType(type)}

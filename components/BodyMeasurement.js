@@ -129,7 +129,7 @@ const BodyMeasurementInput = ({ onSave, }) => {
           {/* Body Diagram Image */}
           <Image
             source={require("../assets/images/body-diagram.png")}
-            style={tailwind`w-full h-full tint-white`}
+            style={tailwind`w-full h-full`}
             resizeMode="contain"
           />
 
