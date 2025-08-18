@@ -30,6 +30,7 @@ import SignupVerify from './screens/SignupVerify';
 import SignupDocuments from './screens/SignupDocuments';
 import SignupGoals from './screens/SignupGoals';
 import DemoSession from './screens/DemoSession';
+import RecordFitness from './screens/RecordFitness';
 
 const toastConfig = {
   success: (props) => (
@@ -254,6 +255,8 @@ export default function App() {
                 <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
                 <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="DemoSession" component={DemoSession} options={{ headerShown: false }} />
+                <Stack.Screen name="RecordFitness" component={RecordFitness} options={{ headerShown: false }} />
+
 
                 <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SummaryScreen" component={SummaryScreen} options={{ headerShown: false }} />

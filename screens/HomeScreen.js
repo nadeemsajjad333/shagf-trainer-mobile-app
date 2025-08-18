@@ -47,8 +47,6 @@ const HomeScreen = () => {
 
   const [meetingDetails, setMeetingDetails] = useState(null);
 
-
-
   const [nameAr, setNameAr] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loading2, setLoading2] = useState(true);
