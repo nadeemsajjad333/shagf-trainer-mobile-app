@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useContext } from "react"
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
 } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import tailwind from "twrnc"
+import { LanguageContext } from "../context/LanguageContext"
 
 const { width, height } = Dimensions.get("window")
 
