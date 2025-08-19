@@ -47,22 +47,6 @@ const RecordFitness = ({ route }) => {
     setloader(true);
     try {
       const token = await AsyncStorage.getItem("token");
-
-      // Format the measurements data
-      const formattedData = {
-        measurements: measurements
-          .filter((m) => m.value.trim() !== "")
-          .map((m) => ({
-            bodyPart: m.label,
-            bodyPartAr: m.labelAr,
-            value: Number.parseFloat(m.value),
-            unit: "cm",
-            pointId: m.id,
-          })),
-        recordedAt: new Date().toISOString(),
-        sessionId: details?.id || null,
-      };
-
       const payload = {
         user_id: id,
         right_arm_circumference:measurements[0].value ?? 0,
@@ -74,8 +58,8 @@ const RecordFitness = ({ route }) => {
         left_thigh_circumference: measurements[6].value ?? 0,
         right_thigh_circumference: measurements[7].value ?? 0,
       };
-      // Save to AsyncStorage p1
-      // await AsyncStorage.setItem(`body_measurements_${Date.now()}`, JSON.stringify(formattedData))
+      
+      console.log('payload :',payload);
 
        const response = await fetch(
           `${API_BASE_URL}service-provider/customer/health-profile`,
@@ -88,7 +72,7 @@ const RecordFitness = ({ route }) => {
             body: JSON.stringify(payload),
           }
         );
-        const data = await response.json();
+        const data = await response.text();
         console.log('data Saved: ',data);
         
         if (data.status == 200) {
@@ -100,11 +84,11 @@ const RecordFitness = ({ route }) => {
         console.log(" Meeting Created1 : ", data);
         setloader(false);
 
-      setMeasurementData(formattedData);
+      // setMeasurementData(formattedData);
 
       Alert.alert(
         "Success",
-        `${formattedData.measurements.length} measurements saved successfully!`,
+        `Your measurements saved successfully!`,
         [
           {
             text: "OK",
