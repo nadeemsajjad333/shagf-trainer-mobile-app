@@ -112,7 +112,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
         <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
         )}
         { sessionData.order.package_id=== 384 &&
-        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 rounded-md bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness',{id:sessionData?.order?.id})}>
+        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 rounded-md bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness', {id:sessionData?.order.user_id})}>
           <Text style={tailwind`text-l text-white`}>{tr[language].btn}</Text>
         </TouchableOpacity>
         }

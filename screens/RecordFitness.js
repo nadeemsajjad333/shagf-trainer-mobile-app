@@ -59,8 +59,6 @@ const RecordFitness = ({ route }) => {
         right_thigh_circumference: measurements[7].value ?? 0,
       };
       
-      console.log('payload :',payload);
-
        const response = await fetch(
           `${API_BASE_URL}service-provider/customer/health-profile`,
           {
@@ -72,22 +70,29 @@ const RecordFitness = ({ route }) => {
             body: JSON.stringify(payload),
           }
         );
-        const data = await response.text();
-        console.log('data Saved: ',data);
-        
-        if (data.status == 200) {
-          Alert.alert("Body Measurement Saved", data.message,[
-            {text:'ok', onPress:() => navigation.goBack()}]);
-        } else {
-          Alert.alert("Error",data.message ?? 'Something went wrong' );
-        }
-        console.log("Body measurement :", data);
-        setloader(false);
+        const data = await response.json();
+      
+        if (response.ok && data.status === "ok") {
+          Alert.alert(
+          tr[language]?.alert_title || "Success",
+          tr[language]?.alert_message || "Your measurements saved successfully!",
+          [
+            { 
+              text: tr[language]?.yes || "OK", 
+              onPress: () => navigation.goBack()
+            }
+          ]
+        );
+      } else {
         Alert.alert(
-        "Success",
-        `Your measurements saved successfully!`,
-        [ { text: "OK", onPress: () => navigation.goBack()} ]
-      );
+      tr[language]?.alert_title || "Error",
+      data.message ?? (tr[language]?.error_message || "Something went wrong"),
+      [{ text: tr[language]?.no || "OK" }]
+  );
+}
+
+        setloader(false);
+        
     } catch (error) {
       console.error("Error saving measurements:", error);
       Alert.alert("Error", "Failed to save measurements. Please try again.");

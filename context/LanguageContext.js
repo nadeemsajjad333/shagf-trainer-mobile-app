@@ -9,6 +9,8 @@ export const LanguageContext = createContext();
 
 const tr = {
   en: {
+    success_message: "Your measurements saved successfully!",
+  error_message: "Something went wrong",
     body_measurements: "Body Measurements",
     right_arm: "Right Arm",
     left_arm: "Left Arm",
@@ -31,6 +33,8 @@ const tr = {
     no: "No",
   },
   ar: {
+    success_message: "تم حفظ قياساتك بنجاح!",
+  error_message: "حدث خطأ ما",
     body_measurements: "قياسات الجسم",
     right_arm: "محيط الذراع اليمين",
     left_arm: "محيط الذراع اليسار",
