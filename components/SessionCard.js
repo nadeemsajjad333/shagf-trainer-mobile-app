@@ -32,6 +32,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
   const toggleModal3 = () => {
     setModalVisible3(!isModalVisible3);
   };
+  
 
   const openGoogleMaps = () => {
     const latitude = sessionData?.user_address?.latitude; // Using optional chaining
@@ -110,10 +111,12 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
      {sessionData && sessionData?.order?.orderitems[0]?.product?.title && ( // Check if sessionData is not null and product title is available
         <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
         )}
-        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness',{id:sessionData?.order?.id})}>
-        <Text style={tailwind`text-l text-white`}>{tr[language].btn}</Text>
-
+        { sessionData.order.package_id=== 384 &&
+        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 rounded-md bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness',{id:sessionData?.order?.id})}>
+          <Text style={tailwind`text-l text-white`}>{tr[language].btn}</Text>
         </TouchableOpacity>
+        }
+
       </View>
 
       <View style={tailwind`flex-row justify-between`}>

@@ -81,20 +81,12 @@ const RecordFitness = ({ route }) => {
         } else {
           Alert.alert("Error",data.message ?? 'Something went wrong' );
         }
-        console.log(" Meeting Created1 : ", data);
+        console.log("Body measurement :", data);
         setloader(false);
-
-      // setMeasurementData(formattedData);
-
-      Alert.alert(
+        Alert.alert(
         "Success",
         `Your measurements saved successfully!`,
-        [
-          {
-            text: "OK",
-            onPress: () => navigation.goBack(),
-          },
-        ]
+        [ { text: "OK", onPress: () => navigation.goBack()} ]
       );
     } catch (error) {
       console.error("Error saving measurements:", error);
@@ -134,8 +126,7 @@ const RecordFitness = ({ route }) => {
                 name={language == "ar" ? "arrow-right" : "arrow-left"}
                 size={24}
                 color="white"
-                style={[
-                  tailwind`p-2 rounded-md`,
+                style={[ tailwind`p-2 rounded-md`,
                   { borderColor: "#557890", backgroundColor: "#557890" },
                 ]}
               />

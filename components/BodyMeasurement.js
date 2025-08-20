@@ -192,7 +192,7 @@ const BodyMeasurementInput = ({ onSave, }) => {
       </View>
 
       {/* Completed Measurements List */}
-      {getCompletedCount() > 0 && (
+      {/* {getCompletedCount() > 0 && (
         <View style={tailwind`bg-white/10 rounded-xl mx-4 mb-4 p-4 max-h-32 border border-white/20`}>
           <Text style={tailwind`text-white text-sm font-semibold mb-2`}>{tr[language]?.recorded_measurements}: </Text>
           <View style={tailwind`flex-row flex-wrap`}>
@@ -210,7 +210,7 @@ const BodyMeasurementInput = ({ onSave, }) => {
               ))}
           </View>
         </View>
-      )}
+      )} */}
 
       {/* Save Button */}
       <View style={tailwind`px-4 pb-4`}>
