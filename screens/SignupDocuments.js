@@ -52,20 +52,21 @@ const SignupDocuments = () => {
         }
 
         if (ADDRESS?.uri) {
-  formData.append("address_copy", {
-    uri: ADDRESS.uri,
-    type: ADDRESS.mimeType?.startsWith("image/") ? ADDRESS.mimeType : "image/jpeg",
-    name: ADDRESS.fileName || `address_${Date.now()}.jpg`,
-  });
-}
+          formData.append("address_copy", {
+            uri: ADDRESS.uri,
+            type: ADDRESS.mimeType?.startsWith("image/") ? ADDRESS.mimeType : "image/jpeg",
+            name: ADDRESS.fileName || `address_${Date.now()}.jpg`,
+          });
+        }
 
-if (CERTIFICATE?.uri) {
-  formData.append("certificate", {
-    uri: CERTIFICATE.uri,
-    type: CERTIFICATE.mimeType?.startsWith("image/") ? CERTIFICATE.mimeType : "image/jpeg",
-    name: CERTIFICATE.fileName || `certificate_${Date.now()}.jpg`,
-  });
-}
+      if (CERTIFICATE?.uri) {
+        formData.append("certificate", {
+          uri: CERTIFICATE.uri,
+          type: CERTIFICATE.mimeType?.startsWith("image/") ? CERTIFICATE.mimeType : "image/jpeg",
+          name: CERTIFICATE.fileName || `certificate_${Date.now()}.jpg`,
+        });
+      }
+
     try {
       setLoading(true);
       const response = await fetch(
@@ -101,39 +102,49 @@ if (CERTIFICATE?.uri) {
 
 
 
- const pickImage = async (d, autoRepeat = false) => {
+
+const pickImage = async (d, autoRepeat = false) => {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  console.log(" pickImage ", permission.granted);
 
   if (!permission.granted) {
     Alert.alert("Permission required", "Please allow gallery access.");
     return;
-  } else {
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
-    });
+  }
 
-    if (!result.canceled) {
-      if (d == 1) {
-        setCNICUri(result.assets[0]);
-      } else if (d == 2) {
-        setPROFILEUri(result.assets[0]);
-      } else if (d == 3) {
-        setADDRESSUri(result.assets[0]);
-      } else if (d == 4) {
-        setCERTIFICATEUri(result.assets[0]);
-      }
+  let result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+    allowsEditing: true,
+    aspect: [4, 3],
+    quality: 1, // keep quality 1 here (we'll compress before upload)
+  });
 
-      // 👇 Reopen dialog automatically if requested
-      if (autoRepeat) {
-        pickImage(d, true);
-      }
+  if (!result.canceled) {
+    const asset = result.assets[0];
+
+    // Normalize data for upload
+    const imageData = {
+      uri: asset.uri,
+      mimeType: "image/jpeg", // Expo doesn't return type
+      fileName: `image_${Date.now()}.jpg`, // generate fallback filename
+    };
+
+    if (d == 1) {
+      setCNICUri(imageData);
+    } else if (d == 2) {
+      setPROFILEUri(imageData);
+    } else if (d == 3) {
+      setADDRESSUri(imageData);
+    } else if (d == 4) {
+      setCERTIFICATEUri(imageData);
+    }
+
+    // 👇 Reopen dialog automatically if requested
+    if (autoRepeat) {
+      pickImage(d, true);
     }
   }
 };
+
 
 
   const getAddressFromCoords = async (lat, lng) => {

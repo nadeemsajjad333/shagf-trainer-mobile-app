@@ -21,11 +21,11 @@ const ParqModal = ({ tModal, parq }) => {
                 </View>
 
                 <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.label6 || 'Do you have any injury?'}</Text>
-                <Text style={[tailwind`text-white capitalize`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{parq.q1}</Text>
-                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.label7 || 'Comments'} : {parq.q1_text}</Text>
+                <Text style={[tailwind`text-white capitalize`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{parq?.q1}</Text>
+                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.label7 || 'Comments'} : {parq?.q1_text}</Text>
                 <Text style={tailwind`text-white mt-5`}>{translations[language]?.page32?.translations?.label8 || 'Need any special assistance?'}</Text>
-                <Text style={[tailwind`text-white capitalize`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{parq.q2}</Text>
-                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.label7 || 'Comments'} : {parq.q2_text}</Text>
+                <Text style={[tailwind`text-white capitalize`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{parq?.q2}</Text>
+                <Text style={tailwind`text-white`}>{translations[language]?.page32?.translations?.label7 || 'Comments'} : {parq?.q2_text}</Text>
 
 
                 <TouchableOpacity onPress={toggleModal} style={[tailwind`px-4 py-4 rounded-md border-2 border-white m-5`, styles.button]}>

@@ -10,7 +10,7 @@ export const LanguageContext = createContext();
 const tr = {
   en: {
     success_message: "Your measurements saved successfully!",
-  error_message: "Something went wrong",
+    error_message: "Something went wrong",
     body_measurements: "Body Measurements",
     right_arm: "Right Arm",
     left_arm: "Left Arm",
@@ -28,7 +28,12 @@ const tr = {
     tt: 'e.g., 85',
     recorded_measurements: "Recorded Measurements",
     alert_title: "Sure",
+    alert_titles: "Success",
+    aletBtn:"Ok",
+
     alert_message: "Are you sure to save your record?",
+    alert_messagesuc: "Your measurements saved successfully",
+
     yes: "Yes",
     no: "No",
   },
@@ -50,11 +55,15 @@ const tr = {
     cancel: "إلغاء",
     save: "حفظ",
     tt: 'مثال: ٨٥',
+    alert_titles: "نجاح",
     recorded_measurements: "القياسات المسجلة",
     alert_title: "تأكيد",
     alert_message: "هل أنت متأكد أنك تريد حفظ القياس؟",
+    alert_messagesuc:"تم حفظ قياساتك بنجاح",
     yes: "نعم",
     no: "لا",
+    aletBtn:"نعم",
+
   },
 }
 
