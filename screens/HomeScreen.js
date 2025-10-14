@@ -227,7 +227,7 @@ const HomeScreen = () => {
 
   }
 
-  // console.log("response : ",meetingDetails);
+  // console.log("response : ",sessionData);
 
 
   
