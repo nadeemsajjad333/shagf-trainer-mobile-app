@@ -261,7 +261,7 @@ const HomeScreen = () => {
     }
   };
 
-  console.log("response : ",sessionData);
+  // console.log("response : ",sessionData);
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);

@@ -89,12 +89,12 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
             : sessionData?.order?.orderitems[0]?.product?.title}
         </Text>
 
-        {(sessionData.order.package_id === 384 ||
-          sessionData.order.orderitems[0]?.product_id === 384) && (
+        {(sessionData?.order?.package_id === 384 ||
+          sessionData?.order?.orderitems[0]?.product_id === 384) && (
           <TouchableOpacity
             style={styles.fitnessBtn}
             onPress={() =>
-              nav.navigate("RecordFitness", { id: sessionData?.order.user_id })
+              nav.navigate("RecordFitness", { id: sessionData?.order?.user_id })
             }
           >
             <Text style={styles.fitnessBtnText}>{tr[language].btn}</Text>
