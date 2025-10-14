@@ -23,59 +23,66 @@ const SignupDocuments = () => {
 
   const nav = useNavigation();
 
+  
   const submitDocuments = async () => {
 
     const token = await AsyncStorage.getItem('token');
   
  
- if(!CNIC?.uri || !PROFILE?.uri){
-  return Alert.alert('Alert','Please attach your pic and CNIC ')
- }
+    if(!CNIC?.uri || !PROFILE?.uri){
+      return Alert.alert('Alert','Please attach your pic and CNIC ')
+    }
 
     const formData = new FormData();
-    formData.append('id_copy', {
-      uri: CNIC.uri,
-      type: CNIC.mimeType ||  'image/jpeg',
-      name: CNIC.fileName
-    });
 
-    formData.append('picture', {
-      uri: PROFILE.uri,
-      type: PROFILE.mimeType ||  'image/jpeg',
-      name: PROFILE.fileName
-      });
-
-      if(ADDRESS?.uri){
-        formData.append('address_copy', {
-          uri: ADDRESS.uri,
-          type: ADDRESS.mimeType ||  'image/jpeg',
-          name: ADDRESS.fileName
+        if (CNIC?.uri) {
+          formData.append('id_copy', {
+            uri: CNIC.uri,
+            type: CNIC.mimeType || 'image/jpeg',   // ensure MIME type is set
+            name: CNIC.fileName || `id_copy_${Date.now()}.jpg`, // fallback filename
           });
-      }
+        }
 
-      if(CERTIFICATE?.uri){
-        formData.append('certificate', {
-          uri: CERTIFICATE.uri,
-        type: CERTIFICATE.mimeType ||  'image/jpeg',
-        name: CERTIFICATE.fileName
-        });
-      }
+        if (PROFILE?.uri) {
+          formData.append('picture', {
+            uri: PROFILE.uri,
+            type: PROFILE.mimeType || 'image/jpeg',
+            name: PROFILE.fileName || `profile_${Date.now()}.jpg`,
+          });
+        }
 
+        if (ADDRESS?.uri) {
+  formData.append("address_copy", {
+    uri: ADDRESS.uri,
+    type: ADDRESS.mimeType?.startsWith("image/") ? ADDRESS.mimeType : "image/jpeg",
+    name: ADDRESS.fileName || `address_${Date.now()}.jpg`,
+  });
+}
+
+if (CERTIFICATE?.uri) {
+  formData.append("certificate", {
+    uri: CERTIFICATE.uri,
+    type: CERTIFICATE.mimeType?.startsWith("image/") ? CERTIFICATE.mimeType : "image/jpeg",
+    name: CERTIFICATE.fileName || `certificate_${Date.now()}.jpg`,
+  });
+}
     try {
       setLoading(true);
       const response = await fetch(
         `${API_BASE_URL}service-provider/register-trainer-2`,
-        {
+          {
           method: "POST",
           headers: {
-            Accept: 'application/json',
+            Accept: "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: formData
+          body: formData,
         }
       );
 
       const data = await response.json();
+      console.log('data upload ',data);
+      
       if(data.status=='ok'){
         setLoading(false);
         await AsyncStorage.setItem('register_step', data.data?.registration_step?.toString())
@@ -94,36 +101,40 @@ const SignupDocuments = () => {
 
 
 
-  const pickImage = async (d) => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    console.log(" pickImage ", permission.granted);
+ const pickImage = async (d, autoRepeat = false) => {
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  console.log(" pickImage ", permission.granted);
 
-    if (!permission.granted) {
-      Alert.alert("Permission required", "Please allow gallery access.");
-      return;
-    } else {
-      let result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [4, 3],
-        quality: 1,
-      });
+  if (!permission.granted) {
+    Alert.alert("Permission required", "Please allow gallery access.");
+    return;
+  } else {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
 
-      if (!result.canceled) {
-        if (d == 1) {
-          setCNICUri(result.assets[0]);
-        } else if (d == 2) {
-          setPROFILEUri(result.assets[0]);
-        } else if (d == 3) {
-          setADDRESSUri(result.assets[0]);
-        }
-        else if (d == 4) {
-          setCERTIFICATEUri(result.assets[0]);
-        }
-        
+    if (!result.canceled) {
+      if (d == 1) {
+        setCNICUri(result.assets[0]);
+      } else if (d == 2) {
+        setPROFILEUri(result.assets[0]);
+      } else if (d == 3) {
+        setADDRESSUri(result.assets[0]);
+      } else if (d == 4) {
+        setCERTIFICATEUri(result.assets[0]);
+      }
+
+      // 👇 Reopen dialog automatically if requested
+      if (autoRepeat) {
+        pickImage(d, true);
       }
     }
-  };
+  }
+};
+
 
   const getAddressFromCoords = async (lat, lng) => {
     const apiKey = 'AIzaSyB_TEVr7wHtBaNxxtcnDCtepFK45hO-I-s';
@@ -155,7 +166,6 @@ const SignupDocuments = () => {
       })();
     }, []);
 
-    console.log('currentLocation ******** ',location);
     
 
   return (

@@ -6,6 +6,58 @@ import {API_BASE_URL} from '../env.json'
 
 export const LanguageContext = createContext();
 
+
+const tr = {
+  en: {
+    success_message: "Your measurements saved successfully!",
+  error_message: "Something went wrong",
+    body_measurements: "Body Measurements",
+    right_arm: "Right Arm",
+    left_arm: "Left Arm",
+    chest: "Chest",
+    waist: "Waist",
+    btn:'Body Measurment',
+    belly: "Belly",
+    hips: "Hips",
+    left_thigh: "Left Thigh",
+    right_thigh: "Right Thigh",
+    save_measurements: "Save Measurements",
+    enter_measurement: "Enter measurement (cm)",
+    cancel: "Cancel",
+    save: "Save",
+    tt: 'e.g., 85',
+    recorded_measurements: "Recorded Measurements",
+    alert_title: "Sure",
+    alert_message: "Are you sure to save your record?",
+    yes: "Yes",
+    no: "No",
+  },
+  ar: {
+    success_message: "تم حفظ قياساتك بنجاح!",
+  error_message: "حدث خطأ ما",
+    body_measurements: "قياسات الجسم",
+    right_arm: "محيط الذراع اليمين",
+    left_arm: "محيط الذراع اليسار",
+    chest: "محيط الصدر",
+    waist: "محيط الخصر",
+    belly: "محيط البطن",
+    btn:'قياس الجسم',
+    hips: "محيط الورك أو الحوض",
+    left_thigh: "محيط الفخذ اليسار",
+    right_thigh: "محيط الفخذ اليمين",
+    save_measurements: "حفظ القياسات",
+    enter_measurement: "أدخل القياس (سم)",
+    cancel: "إلغاء",
+    save: "حفظ",
+    tt: 'مثال: ٨٥',
+    recorded_measurements: "القياسات المسجلة",
+    alert_title: "تأكيد",
+    alert_message: "هل أنت متأكد أنك تريد حفظ القياس؟",
+    yes: "نعم",
+    no: "لا",
+  },
+}
+
 export const LanguageProvider = ({ children }) => {
     const [isRTL, setIsRTL] = useState(I18nManager.isRTL);
     const [language, setLanguage] = useState('EN');
@@ -108,7 +160,7 @@ export const LanguageProvider = ({ children }) => {
     };
 
     return (
-        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations, sessionState, updateSessionState, }}>
+        <LanguageContext.Provider value={{ isRTL, language, toggleLanguage, translations,tr, sessionState, updateSessionState, }}>
             {children}
         </LanguageContext.Provider>
     );

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, Linking, Alert } from 'react-native'
+import { StyleSheet, Text, View, TouchableOpacity, Linking, Alert, Pressable } from 'react-native'
 import React, { useContext, useState } from 'react'
 import tailwind from 'twrnc'
 import { Feather } from '@expo/vector-icons';
@@ -8,9 +8,11 @@ import Modal from 'react-native-modal';
 import ParqModal from '../modals/ParqModal';
 import GoalsModal from '../modals/GoalsModal';
 import { LanguageContext } from '../context/LanguageContext';
+import { useNavigation } from '@react-navigation/native';
 
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
-  const { language, translations } = useContext(LanguageContext);
+  const { language, translations,tr } = useContext(LanguageContext);
+  const nav = useNavigation();
   
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
@@ -30,6 +32,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
   const toggleModal3 = () => {
     setModalVisible3(!isModalVisible3);
   };
+  
 
   const openGoogleMaps = () => {
     const latitude = sessionData?.user_address?.latitude; // Using optional chaining
@@ -93,6 +96,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
     }
   };
 
+  
   const calculateTimeDifference = (sessionDateTime) => {
     const sessionDate = moment(sessionDateTime);
     const currentTime = moment();
@@ -102,9 +106,19 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
 
   return (
     <View style={[tailwind`m-5 p-5 rounded-md`, { backgroundColor: '#041F37' }]}>
+    <View style={[tailwind`flex-row justify-between`, ]}>
+
      {sessionData && sessionData?.order?.orderitems[0]?.product?.title && ( // Check if sessionData is not null and product title is available
         <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
         )}
+        { sessionData?.order?.package_id=== 384 &&
+        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 rounded-md bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness', {id:sessionData?.order.user_id})}>
+          <Text style={tailwind`text-l text-white`}>{tr[language].btn}</Text>
+        </TouchableOpacity>
+        }
+
+      </View>
+
       <View style={tailwind`flex-row justify-between`}>
         <View>
         <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label3 || 'Customer Name'}</Text>
