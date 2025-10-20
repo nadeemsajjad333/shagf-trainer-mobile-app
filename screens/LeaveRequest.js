@@ -38,7 +38,7 @@ export const LeaveRequest = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        "https://dev-api.shagfapp.com/api/service-provider/employee-viewrequest",
+        `${API_BASE_URL}/service-provider/employee-viewrequest`,
         {
           headers: {
             Authorization: `Bearer ${storedToken}`,
@@ -46,7 +46,6 @@ export const LeaveRequest = () => {
         }
       );
       const json = await response?.json();
-      console.log("leaves : ",json);
       
       if (Array.isArray(json.data)) {
         setLeaves(json.data);
@@ -67,7 +66,7 @@ export const LeaveRequest = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        "https://dev-api.shagfapp.com/api/service-provider/viewleavetype",
+        `${API_BASE_URL}/service-provider/viewleavetype`,
         {
           headers: {
             Authorization: `Bearer ${storedToken}`,
@@ -107,7 +106,7 @@ export const LeaveRequest = () => {
     try {
       setLoading(true);
       const res = await fetch(
-        "https://dev-api.shagfapp.com/api/service-provider/employee-request",
+        `${API_BASE_URL}/service-provider/employee-request`,
         {
           method: "POST",
           headers: {

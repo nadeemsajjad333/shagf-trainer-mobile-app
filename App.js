@@ -34,6 +34,8 @@ import RecordFitness from './screens/RecordFitness';
 import { LeaveRequest } from './screens/LeaveRequest';
 import { UploadCertificate } from './screens/UploadCertificate';
 import SummaryDetailsScreen from './screens/SummaryDetailsScreen';
+import { TeamDetails } from './screens/TeamDetails';
+import { PackagesDetails } from './screens/PackagesDetails';
 
 const toastConfig = {
   success: (props) => (
@@ -259,6 +261,9 @@ export default function App() {
                 <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="LeaveRequest" component={LeaveRequest} options={{ headerShown: false }} />
                 <Stack.Screen name="UploadCertificate" component={UploadCertificate} options={{ headerShown: false }} />
+                <Stack.Screen name="TeamDetails" component={TeamDetails} options={{ headerShown: false }} />
+                <Stack.Screen name="PackagesDetails" component={PackagesDetails} options={{ headerShown: false }} />
+
                 <Stack.Screen name="DemoSession" component={DemoSession} options={{ headerShown: false }} />
                 <Stack.Screen name="RecordFitness" component={RecordFitness} options={{ headerShown: false }} />
 

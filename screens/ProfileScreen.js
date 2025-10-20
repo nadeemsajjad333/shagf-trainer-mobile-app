@@ -28,6 +28,8 @@ const ProfileScreen = () => {
   const [sessionData, setSessionData] = useState(null);
   const [token, setToken] = useState(null);
   const [nameAr, setNameAr] = useState(null);
+  const [roleAr, setRoleAr] = useState(null);
+
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
@@ -36,7 +38,9 @@ const ProfileScreen = () => {
 
   const handleCustomerCare = () => {
     const url = `https://wa.me/message/IIONO2A52IABE1`;
-    Linking.openURL(url).catch((err) => console.error("Couldn't load page", err));
+    Linking.openURL(url).catch((err) =>
+      console.error("Couldn't load page", err)
+    );
   };
 
   const handleLogout = async () => {
@@ -76,15 +80,15 @@ const ProfileScreen = () => {
       ]
     );
   };
+  // console.log("roleAr. :",roleAr);
 
   const fetchData = async () => {
     try {
-      const [[, storedToken], [, storedNameAr]] = await AsyncStorage.multiGet([
-        "token",
-        "nameAr",
-      ]);
+      const [[, storedToken], [, storedNameAr], [, roleType]] =
+        await AsyncStorage.multiGet(["token", "nameAr", "role"]);
       if (storedToken) setToken(storedToken);
       if (storedNameAr) setNameAr(storedNameAr);
+      if (roleType) setRoleAr(roleType);
 
       const response = await fetch(`${API_BASE_URL}service-provider/profile`, {
         headers: { Authorization: `Bearer ${storedToken}` },
@@ -181,12 +185,20 @@ const ProfileScreen = () => {
                     icon: require("../assets/icons/summary.png"),
                     screen: "SummaryScreen",
                   },
-                   {
+                  // {
+                  //   title:
+                  //     translations[language]?.page33?.translations?.label44||
+                  //     "MemberShip Details",
+                  //   icon: require("../assets/icons/certificate.png"),
+                  //   screen: "UploadCertificate",
+                  // },
+                  {
                     title:
-                      translations[language]?.page33?.translations?.label44||
-                      "MemberShip Details",
+                      roleAr === "24"
+                        ? "Team/Profile Details"
+                        : "Profile Details",
                     icon: require("../assets/icons/certificate.png"),
-                    screen: "UploadCertificate",
+                    screen: roleAr === "24" ? "TeamDetails" : "PackagesDetails",
                   },
                   {
                     title:
@@ -195,7 +207,7 @@ const ProfileScreen = () => {
                     icon: require("../assets/icons/slots.png"),
                     screen: "SlotsScreen",
                   },
-                   {
+                  {
                     title:
                       translations[language]?.page33?.translations?.label4 ||
                       "Language",
@@ -220,7 +232,20 @@ const ProfileScreen = () => {
                   <TouchableOpacity
                     key={index}
                     style={styles.card}
-                    onPress={() => navigation.navigate(item.screen)}
+                    onPress={() => {
+                      if (index == 2 && roleAr == 24) {
+                        Alert.alert(
+                          "Team Details",
+                          "would you like to view team details",
+                          [
+                            { text: "No", onPress: () => navigation.navigate('PackagesDetails') },
+                            { text: "Yes", onPress: () => navigation.navigate(item.screen) },
+                          ]
+                        );
+                      } else {
+                        navigation.navigate(item.screen);
+                      }
+                    }}
                     activeOpacity={0.8}
                   >
                     <LinearGradient
@@ -240,7 +265,7 @@ const ProfileScreen = () => {
 
               <View style={styles.footerContainer}>
                 <TouchableOpacity
-                activeOpacity={0.5}
+                  activeOpacity={0.5}
                   style={styles.outlineButton}
                   onPress={toggleModal}
                 >
@@ -261,11 +286,11 @@ const ProfileScreen = () => {
                 </Modal>
 
                 <TouchableOpacity
-                activeOpacity={0.5}
-                  style={[styles.outlineButton, ]}
+                  activeOpacity={0.5}
+                  style={[styles.outlineButton]}
                   onPress={confirmLogout}
                 >
-                  <Text style={[styles.outlineText, ]}>
+                  <Text style={[styles.outlineText]}>
                     {translations[language]?.page33?.translations?.button2 ||
                       "Logout"}
                   </Text>
