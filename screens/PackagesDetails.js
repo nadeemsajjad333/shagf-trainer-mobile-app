@@ -188,7 +188,9 @@ export const PackagesDetails = () => {
 
           {/* Filter Card */}
           <View style={styles.filterCard}>
-            <Text style={[styles.sectionTitle,{marginBottom:12}]}>Filter by Date</Text>
+            <Text style={[styles.sectionTitle, { marginBottom: 14 }]}>
+              Filter by Date
+            </Text>
             <View style={styles.dateRow}>
               {/* Date From */}
               <TouchableOpacity
@@ -206,6 +208,7 @@ export const PackagesDetails = () => {
                   placeholder="From Date"
                   placeholderTextColor="#8BA6C0"
                   value={formatDate(startDate)}
+                  onPress={showStartDatepicker}
                   editable={false}
                 />
               </TouchableOpacity>
@@ -226,26 +229,34 @@ export const PackagesDetails = () => {
                   placeholder="To Date"
                   placeholderTextColor="#8BA6C0"
                   value={formatDate(endDate)}
+                  onPress={showEndDatepicker}
                   editable={false}
                 />
               </TouchableOpacity>
             </View>
 
             {showStartDatePicker && (
-              <DateTimePicker
-                testID="dateTimePickerStart"
-                value={startDate ?? new Date()}
-                mode={mode}
-                display="default"
-                onChange={onStartDateChange}
-              />
+              <View style={styles.pickerWrapper}>
+                <DateTimePicker
+                  testID="dateTimePickerStart"
+                  value={startDate ?? new Date()}
+                  mode={mode}
+                  display="spinner"
+                  themeVariant="dark" 
+                  onChange={onStartDateChange}
+                  style={styles.pickerStyle}
+                />
+              </View>
             )}
+            
             {showEndDatePicker && (
               <DateTimePicker
                 testID="dateTimePickerEnd"
                 value={endDate ?? new Date()}
                 mode={mode}
-                display="default"
+                display="spinner"
+                themeVariant="dark" 
+                style={styles.pickerStyle}
                 onChange={onEndDateChange}
               />
             )}
@@ -427,16 +438,32 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  
+// #0A2740", "#001A3D
+  pickerWrapper: {
+    backgroundColor: "#082848", // ✅ Primary background
+    borderWidth: 2,
+    marginTop:20,
+    borderColor: "#0056b3", // Slightly darker border
+    borderRadius: 12,
+    padding: 8,
+    overflow: "hidden",
+    alignSelf: "center",
+  },
+
+  pickerStyle: {
+    width: 330,
+    height: 220,
+  },
+
   filterCard: {
     margin: 20,
     paddingHorizontal: 15,
-    paddingBottom:14,
-    backgroundColor: '#082848',
+    paddingBottom: 14,
+    backgroundColor: "#082848",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#0E6AAD',
-    shadowColor: '#000',
+    borderColor: "#0E6AAD",
+    shadowColor: "#000",
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 4,
