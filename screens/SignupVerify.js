@@ -283,7 +283,7 @@ const SignupVerify = ({ route }) => {
             />
           </View>
 
-          <Text style={styles.title}>{translations[language]?.page62.translations.button1 ?? "Verification"}</Text>
+          <Text style={styles.title}>{translations[language]?.page62.translations.button0 ?? "Verification"}</Text>
           <View style={styles.inputContainer}>
             {otp.map((value, index) => (
               <TextInput
