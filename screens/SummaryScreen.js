@@ -26,7 +26,6 @@ const SummaryScreen = () => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
 
-
   // const [endDate, setEndDate] = useState(() => {
   //   const next30Days = new Date();
   //   next30Days.setDate(next30Days.getDate() + 30);
@@ -53,18 +52,20 @@ const SummaryScreen = () => {
   };
 
   const showStartDatepicker = () => {
-    setShowStartDatePicker(true);
     setMode("date");
+    setShowEndDatePicker(false);
+    setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
-    setShowEndDatePicker(true);
     setMode("date");
+    setShowStartDatePicker(false);
+    setShowEndDatePicker(true);
   };
 
-  const formatDate = (date) => date? date?.toISOString().split("T")[0]:null;
+  const formatDate = (date) =>
+    date ? date?.toISOString().split("T")[0] : null;
 
-  
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -180,20 +181,23 @@ const SummaryScreen = () => {
             {showStartDatePicker && (
               <DateTimePicker
                 testID="startPicker"
-                value={startDate?? new Date()}
+                value={startDate ?? new Date()}
                 mode={mode}
                 is24Hour={true}
-                display="default"
+                display="spinner"
+                themeVariant="dark"
                 onChange={onStartDateChange}
               />
             )}
+
             {showEndDatePicker && (
               <DateTimePicker
                 testID="endPicker"
                 value={endDate ?? new Date()}
                 mode={mode}
                 is24Hour={true}
-                display="default"
+                display="spinner"
+                themeVariant="dark"
                 onChange={onEndDateChange}
               />
             )}
@@ -250,7 +254,9 @@ const SummaryScreen = () => {
                     key={index}
                     style={[styles.card, { width: index == 4 ? "82%" : "40%" }]}
                     onPress={() => {
-                      navigation.navigate('SummaryDetailsScreen',{id:index})
+                      navigation.navigate("SummaryDetailsScreen", {
+                        id: index,
+                      });
                     }}
                   >
                     <LinearGradient

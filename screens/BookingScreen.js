@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -8,19 +8,19 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Feather } from '@expo/vector-icons';
-import tailwind from 'twrnc';
-import Nav from '../components/Nav';
-import SessionCard from '../components/SessionCard';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
-import { LanguageContext } from '../context/LanguageContext';
-import { useDispatch, useSelector } from 'react-redux';
-import { setApiCall } from '../slices/navSlice';
-import { API_BASE_URL } from '../env.json';
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Feather } from "@expo/vector-icons";
+import tailwind from "twrnc";
+import Nav from "../components/Nav";
+import SessionCard from "../components/SessionCard";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
+import { LanguageContext } from "../context/LanguageContext";
+import { useDispatch, useSelector } from "react-redux";
+import { setApiCall } from "../slices/navSlice";
+import { API_BASE_URL } from "../env.json";
 
 const BookingScreen = () => {
   const navigation = useNavigation();
@@ -36,13 +36,13 @@ const BookingScreen = () => {
   });
   const [loading, setLoading] = useState(true);
   const [sessionData, setSessionData] = useState(null);
-  const [mode, setMode] = useState('date');
+  const [mode, setMode] = useState("date");
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [sessionStatus, setSessionStatus] = useState(sessionData?.status || '');
+  const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
 
-  const formatDate = (date) => date.toISOString().split('T')[0];
+  const formatDate = (date) => date.toISOString().split("T")[0];
 
   const onStartDateChange = (event, selectedDate) => {
     const currentDate = selectedDate || startDate;
@@ -57,29 +57,33 @@ const BookingScreen = () => {
   };
 
   const showStartDatepicker = () => {
-    setMode('date');
+    setMode("date");
+    setShowEndDatePicker(false);
     setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
-    setMode('date');
+    setMode("date");
+    setShowStartDatePicker(false);
     setShowEndDatePicker(true);
   };
 
   const fetchSessionData = async () => {
     setLoading(true);
     try {
-      const token = await AsyncStorage.getItem('token');
+      const token = await AsyncStorage.getItem("token");
       if (token) {
         const response = await fetch(
-          `${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`,
+          `${API_BASE_URL}service-provider/sessions?date=${formatDate(
+            startDate
+          )}&end_date=${formatDate(endDate)}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const data = await response.json();
-        if (data.status === 'ok') setSessionData(data.data);
+        if (data.status === "ok") setSessionData(data.data);
       }
     } catch (error) {
-      console.error('Error fetching sessions:', error);
+      console.error("Error fetching sessions:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -97,16 +101,13 @@ const BookingScreen = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#114567', '#001A3D']}
-        style={styles.gradient}
-      >
+      <LinearGradient colors={["#114567", "#001A3D"]} style={styles.gradient}>
         <ScrollView
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#00BFFF']}
+              colors={["#00BFFF"]}
               tintColor="#00BFFF"
               progressBackgroundColor="#001F3F"
             />
@@ -115,17 +116,19 @@ const BookingScreen = () => {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity
-              onPress={() => navigation.navigate('HomeScreen')}
+              // onPress={() => navigation.navigate('HomeScreen')}
+              onPress={() => navigation.goBack()}
               style={styles.backButton}
             >
               <Feather
-                name={language === 'ar' ? 'arrow-right' : 'arrow-left'}
+                name={language === "ar" ? "arrow-right" : "arrow-left"}
                 size={22}
                 color="white"
               />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>
-              {translations[language]?.page32?.translations?.title3 || 'Sessions'}
+              {translations[language]?.page32?.translations?.title3 ||
+                "Sessions"}
             </Text>
             <View style={{ width: 32 }} />
           </View>
@@ -135,26 +138,44 @@ const BookingScreen = () => {
             <Text style={styles.sectionTitle}>Filter by Date</Text>
             <View style={styles.dateRow}>
               {/* Date From */}
-              <TouchableOpacity onPress={showStartDatepicker} style={styles.dateInputWrapper}>
-                <Feather name="calendar" size={20} color="#6B7D8E" style={styles.icon} />
+              <TouchableOpacity
+                onPress={showStartDatepicker}
+                style={styles.dateInputWrapper}
+              >
+                <Feather
+                  name="calendar"
+                  size={20}
+                  color="#6B7D8E"
+                  style={styles.icon}
+                />
                 <TextInput
                   style={styles.dateInput}
                   placeholder="From Date"
                   placeholderTextColor="#8BA6C0"
                   value={formatDate(startDate)}
+                  onPress={showStartDatepicker}
                   editable={false}
                 />
               </TouchableOpacity>
 
               {/* Date To */}
-              <TouchableOpacity onPress={showEndDatepicker} style={styles.dateInputWrapper}>
-                <Feather name="calendar" size={20} color="#6B7D8E" style={styles.icon} />
+              <TouchableOpacity
+                onPress={showEndDatepicker}
+                style={[styles.dateInputWrapper]}                
+              >
+                <Feather
+                  name="calendar"
+                  size={20}
+                  color="#6B7D8E"
+                  style={styles.icon}
+                />
                 <TextInput
                   style={styles.dateInput}
                   placeholder="To Date"
                   placeholderTextColor="#8BA6C0"
                   value={formatDate(endDate)}
                   editable={false}
+                  onPress={showEndDatepicker}
                 />
               </TouchableOpacity>
             </View>
@@ -164,16 +185,20 @@ const BookingScreen = () => {
                 testID="dateTimePickerStart"
                 value={startDate}
                 mode={mode}
-                display="default"
+                display="spinner"
+                themeVariant="dark"
                 onChange={onStartDateChange}
               />
             )}
+
             {showEndDatePicker && (
               <DateTimePicker
                 testID="dateTimePickerEnd"
                 value={endDate}
+                display="spinner"
+                themeVariant="dark"
                 mode={mode}
-                display="default"
+                // display="default"
                 onChange={onEndDateChange}
               />
             )}
@@ -182,12 +207,17 @@ const BookingScreen = () => {
           {/* Sessions Section */}
           <View style={styles.sessionHeader}>
             <Text style={styles.sessionTitle}>
-              {translations[language]?.page32?.translations?.title3 || 'Sessions'}
+              {translations[language]?.page32?.translations?.title3 ||
+                "Sessions"}
             </Text>
           </View>
 
           {loading ? (
-            <ActivityIndicator size="large" color="white" style={tailwind`mt-10`} />
+            <ActivityIndicator
+              size="large"
+              color="white"
+              style={tailwind`mt-10`}
+            />
           ) : sessionData && sessionData.length > 0 ? (
             sessionData.map((session, index) => (
               <SessionCard
@@ -217,57 +247,57 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   gradient: { flex: 1, paddingTop: 55 },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginHorizontal: 20,
   },
   backButton: {
-    backgroundColor: '#204A6A',
+    backgroundColor: "#204A6A",
     padding: 8,
     borderRadius: 10,
   },
   headerTitle: {
-    color: 'white',
+    color: "white",
     fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
+    fontWeight: "600",
+    textAlign: "center",
   },
   filterCard: {
     margin: 20,
     padding: 18,
-    backgroundColor: '#082848',
+    backgroundColor: "#082848",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#0E6AAD',
-    shadowColor: '#000',
+    borderColor: "#0E6AAD",
+    shadowColor: "#000",
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 4,
   },
   sectionTitle: {
-    color: '#E0F2FF',
+    color: "#E0F2FF",
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: "600",
     marginBottom: 12,
   },
   dateRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   dateInputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#041F37',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#041F37",
     borderWidth: 1,
-    borderColor: '#0E6AAD',
+    borderColor: "#0E6AAD",
     borderRadius: 12,
     flex: 0.48,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   dateInput: {
-    color: '#E3F2FD',
+    color: "#E3F2FD",
     fontSize: 15,
     marginLeft: 8,
     flex: 1,
@@ -278,19 +308,19 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   sessionTitle: {
-    color: 'white',
+    color: "white",
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   emptyBox: {
     margin: 25,
     padding: 30,
     borderRadius: 16,
-    backgroundColor: '#0B2A4D',
-    alignItems: 'center',
+    backgroundColor: "#0B2A4D",
+    alignItems: "center",
   },
   emptyText: {
-    color: '#C0D8F0',
+    color: "#C0D8F0",
     fontSize: 15,
   },
 });

@@ -104,13 +104,16 @@ export const PackagesDetails = () => {
   };
 
   const showStartDatepicker = () => {
-    setMode("date");
+    setMode('date');
+    setShowEndDatePicker(false);
     setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
-    setMode("date");
+    setMode('date');
+    setShowStartDatePicker(false);
     setShowEndDatePicker(true);
+
   };
 
   const fetchSummary = async () => {
