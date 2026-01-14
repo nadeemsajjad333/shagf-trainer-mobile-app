@@ -51,7 +51,10 @@
         {
           "calendarPermission": "The app needs to access your calendar to add and manage your sessions."
         }
-      ]
+      ],
+      "expo-dev-client",
+      "expo-updates",
+      "@react-native-community/datetimepicker"
     ]
   }
 }
