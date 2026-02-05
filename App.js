@@ -2,8 +2,10 @@ import { StatusBar } from 'expo-status-bar';
 import { Provider } from 'react-redux';
 import { store } from './store';
 import LoginScreen from './screens/LoginScreen';
-import { Alert, KeyboardAvoidingView, Platform, View, ActivityIndicator,
-  Text, } from 'react-native';
+import {
+  Alert, KeyboardAvoidingView, Platform, View, ActivityIndicator,
+  Text,
+} from 'react-native';
 import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -24,13 +26,15 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import MyLanguageScreen from './screens/MyLanguageScreen';
-import Toast, { BaseToast }  from "react-native-toast-message";
+import Toast, { BaseToast } from "react-native-toast-message";
 import SignupScreen from './screens/SignupScreen';
 import SignupVerify from './screens/SignupVerify';
 import SignupDocuments from './screens/SignupDocuments';
 import SignupGoals from './screens/SignupGoals';
 import DemoSession from './screens/DemoSession';
 import RecordFitness from './screens/RecordFitness';
+import './utils/location/BackgroundTask';
+import Tracker from './utils/location/Tracker';
 
 const toastConfig = {
   success: (props) => (
@@ -79,7 +83,7 @@ async function registerForPushNotificationsAsync() {
       return;
     }
     const projectId =
-    Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
     if (!projectId) {
       handleRegistrationError('Project ID not found');
     }
@@ -89,7 +93,7 @@ async function registerForPushNotificationsAsync() {
           projectId,
         })
       ).data;
-      console.log(projectId,'Push Token String: ', pushTokenString);
+      console.log(projectId, 'Push Token String: ', pushTokenString);
       return pushTokenString;
     } catch (e) {
       handleRegistrationError(`${e}`);
@@ -190,20 +194,20 @@ export default function App() {
     try {
       const storedToken = await AsyncStorage.getItem('token');
       const register_step = await AsyncStorage.getItem('register_step');
-      
+
       const storedLanguage = await AsyncStorage.getItem('language');
       setStoredToken(storedToken);
       setStoredLanguage(storedLanguage);
-      if (register_step == 2){
+      if (register_step == 2) {
         setInitialRoute('SignupDocuments')
       }
-      else if(register_step == 3){
+      else if (register_step == 3) {
         setInitialRoute('SignupGoals')
-      } 
+      }
 
-    else if (storedToken && storedLanguage && register_step == 5) {
+      else if (storedToken && storedLanguage && register_step == 5) {
         setInitialRoute('HomeScreen');
-      } else if (storedToken == null && register_step ==1) {
+      } else if (storedToken == null && register_step == 1) {
         setInitialRoute('LoginScreen');
       } else {
         setInitialRoute('LanguageSelection');
@@ -233,6 +237,8 @@ export default function App() {
   return (
     <Provider store={store}>
       <LanguageProvider>
+        <Tracker />
+
         <NavigationContainer>
           <View style={[tw``, { flex: 1, backgroundColor: '#041F37' }]}>
             <StatusBar style="light" backgroundColor="#041F37" />
@@ -242,14 +248,14 @@ export default function App() {
               keyboardVerticalOffset={Platform.OS === 'ios' ? -100 : 0}
             >
               <Stack.Navigator initialRouteName={initialRoute}>
-              <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
+                <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
                 <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SignupScreen" component={SignupScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="SignupVerify" component={SignupVerify} options={{ headerShown: false }} />
                 <Stack.Screen name="SignupDocuments" component={SignupDocuments} options={{ headerShown: false }} />
                 <Stack.Screen name="SignupGoals" component={SignupGoals} options={{ headerShown: false }} />
 
-                
+
 
                 <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
@@ -264,13 +270,13 @@ export default function App() {
                 <Stack.Screen name="MyLanguageScreen" options={{ headerShown: false }} component={MyLanguageScreen} />
               </Stack.Navigator>
             </KeyboardAvoidingView>
-             {/* Toast Component */}
-             <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} config={toastConfig} />
+            {/* Toast Component */}
+            <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} config={toastConfig} />
           </View>
         </NavigationContainer>
       </LanguageProvider>
 
     </Provider>
-    
+
   );
 }

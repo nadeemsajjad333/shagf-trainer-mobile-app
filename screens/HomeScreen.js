@@ -32,6 +32,7 @@ import {
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Toast from "react-native-toast-message";
+import { setCurrentSession } from "../slices/sessionsSlice";
 
 const HomeScreen = () => {
   const navigation = useNavigation();
@@ -62,8 +63,8 @@ const HomeScreen = () => {
     dispatch(toggleModalVisibility());
   };
 
-  
- 
+
+
   const fetchData = async () => {
     try {
       const [
@@ -100,7 +101,7 @@ const HomeScreen = () => {
       if (storedStatus) {
         setStatus(storedStatus);
       }
-      
+
       if (storedNameAr) {
         setNameAr(storedNameAr);
       }
@@ -113,7 +114,7 @@ const HomeScreen = () => {
           },
         }
       )
-      
+
 
       if (response.ok) {
         const data = await response.json();
@@ -121,6 +122,14 @@ const HomeScreen = () => {
           // console.log("Next session Data: ", JSON.stringify(data.data));
           setSessionData(data.data);
           setSessionStatus(data.data.status);
+          // 🚀 Check if session is enroute and save to Redux
+          if (data.data.status === "enroute") {
+            dispatch(setCurrentSession({
+              id: data.data.id,
+              status: data.data.status,
+              data: data.data,
+            }));
+          }
         } else {
           setSessionData(null);
           //console.error(data.message);
@@ -136,7 +145,7 @@ const HomeScreen = () => {
     }
   };
 
-  
+
 
   const showAddNotesModal = async () => {
     dispatch(setmodalTextOnAppStartup(true));
@@ -166,7 +175,7 @@ const HomeScreen = () => {
       if (result.completedSessionId !== null) {
         dispatch(setIsModalVisible(true));
       } else {
-        console.log("No session Data found.");
+        console.log("No completed session Data found.");
       }
     } catch (error) {
       console.error("Error retrieving session Data:", error);
@@ -180,9 +189,9 @@ const HomeScreen = () => {
     }
   }, [sessionStatus, apiCall]);
 
-  useFocusEffect(useCallback(()=>{    
+  useFocusEffect(useCallback(() => {
     getDemoSession();
-  },[]))
+  }, []))
 
   const onRefresh = async () => {
     getDemoSession();
@@ -191,47 +200,47 @@ const HomeScreen = () => {
     await showAddNotesModal();
   };
 
-  const getDemoSession = async() => {
+  const getDemoSession = async () => {
     const token2 = await AsyncStorage.getItem('token');
-    if(token2){
+    if (token2) {
 
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/demo-session-details`,
-        {
-          headers: { Authorization: `Bearer ${token2}`},
-        })
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}service-provider/demo-session-details`,
+          {
+            headers: { Authorization: `Bearer ${token2}` },
+          })
 
-      const data = await response.json();
-      
-      if(data.message.includes('has expired')){
-        setIsExpired(true);
+        const data = await response.json();
+
+        if (data.message.includes('has expired')) {
+          setIsExpired(true);
+          setLoading2(false)
+          return
+        }
+
+
+        if (data?.status == 200) {
+
+          setMeetingDetails(data.data)
+          setLoading2(false)
+        } else {
+          setLoading2(false)
+        }
+
+      } catch (error) {
+        console.log("response error :", error);
         setLoading2(false)
-        return
       }
-      
-      
-      if(data?.status == 200){
-
-        setMeetingDetails(data.data)
-        setLoading2(false)
-      }else{
-        setLoading2(false)
-      }
-      
-    } catch (error) {
-      console.log("response error :",error); 
-      setLoading2(false)
-    } 
-  }
+    }
 
   }
 
   // console.log("response : ",sessionData);
 
 
-  
-  
+
+
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
@@ -255,7 +264,7 @@ const HomeScreen = () => {
     });
   };
 
- 
+
 
   return (
     <View style={styles.container}>
@@ -279,13 +288,13 @@ const HomeScreen = () => {
 
           <CodeCard code={code} copyToClipboard={copyToClipboard} />
           {loading2 ? (
-              <ActivityIndicator style={{marginTop:100,marginBottom:100}} size="large" color="#00BFFF" />
-            ) :
-            (type=='freelancer' && status == 'accepted-for-demo' && !isExpired) && (
+            <ActivityIndicator style={{ marginTop: 100, marginBottom: 100 }} size="large" color="#00BFFF" />
+          ) :
+            (type == 'freelancer' && status == 'accepted-for-demo' && !isExpired) && (
               <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
                 <Pressable
                   style={tailwind`w-[100%] h-65 relative items-center justify-center`}
-                  onPress={() => navigation.navigate("DemoSession",{details:meetingDetails})}
+                  onPress={() => navigation.navigate("DemoSession", { details: meetingDetails })}
                 >
                   <Image
                     source={require("../assets/images/demo.jpg")}
@@ -305,9 +314,9 @@ const HomeScreen = () => {
                 </Pressable>
               </View>
             )
-          
+
           }
-       
+
 
           <View>
             <View

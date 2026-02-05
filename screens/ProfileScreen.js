@@ -20,6 +20,8 @@ import Modal from "react-native-modal";
 import CustomerCareModal from "../modals/CustomerCareModal";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 import Nav from "../components/Nav";
+import { useDispatch } from "react-redux";
+import { clearCurrentSession } from "../slices/sessionsSlice";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -33,7 +35,7 @@ const ProfileScreen = () => {
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
-
+  const dispatch = useDispatch();
   const toggleModal = () => setModalVisible(!isModalVisible);
 
   const handleCustomerCare = () => {
@@ -45,6 +47,7 @@ const ProfileScreen = () => {
 
   const handleLogout = async () => {
     try {
+      dispatch(clearCurrentSession());
       await AsyncStorage.multiRemove([
         "code",
         "token",
@@ -89,7 +92,7 @@ const ProfileScreen = () => {
           index: 0,
           routes: [{ name: "LoginScreen" }],
         });
-        // } 
+        // }
       } catch (error) {
         console.log("response error :", error);
       }
@@ -100,7 +103,7 @@ const ProfileScreen = () => {
     Alert.alert(
       translations[language]?.page31?.translations?.alert5 || "Confirm",
       translations[language]?.page33?.translations?.alert1 ||
-        "Are you sure you want to log out?",
+      "Are you sure you want to log out?",
       [
         {
           text:

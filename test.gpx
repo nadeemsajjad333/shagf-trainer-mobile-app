@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TestRouteApp">
+  <metadata>
+    <name>Test Route to 33.7227,73.0904</name>
+  </metadata>
+  
+  <trk>
+    <name>Test Route</name>
+    <trkseg>
+      <!-- Starting point (roughly nearby) -->
+      <trkpt lat="33.7150" lon="73.0800"></trkpt>
+      <trkpt lat="33.7165" lon="73.0810"></trkpt>
+      <trkpt lat="33.7180" lon="73.0825"></trkpt>
+      <trkpt lat="33.7195" lon="73.0840"></trkpt>
+      <trkpt lat="33.7205" lon="73.0860"></trkpt>
+      <trkpt lat="33.7215" lon="73.0880"></trkpt>
+      <trkpt lat="33.7220" lon="73.0890"></trkpt>
+      <!-- Destination -->
+      <trkpt lat="33.7227" lon="73.0904"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
