@@ -20,6 +20,7 @@ import moment from "moment";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BodyMeasurementInput from "../components/BodyMeasurement";
 import { API_BASE_URL } from "../env.json";
+import { RoleContext } from "../context/RoleContext";
 
 const RecordFitness = ({ route }) => {
   const navigation = useNavigation();
@@ -27,21 +28,15 @@ const RecordFitness = ({ route }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loader, setloader] = useState(false);
   const { id } = route.params;
-
- 
+  const { role } = useContext(RoleContext);
 
   const [measurementData, setMeasurementData] = useState(null);
 
   const handleIsSave = (m) => {
-   Alert.alert(
-  tr[language].alert_title,
-  tr[language].alert_message,
-  [
-    { text: tr[language].no },
-    { text: tr[language].yes, onPress: () => handleSaveMeasurements(m) },
-  ]
-);
-
+    Alert.alert(tr[language].alert_title, tr[language].alert_message, [
+      { text: tr[language].no },
+      { text: tr[language].yes, onPress: () => handleSaveMeasurements(m) },
+    ]);
   };
   const handleSaveMeasurements = async (measurements) => {
     setloader(true);
@@ -49,7 +44,7 @@ const RecordFitness = ({ route }) => {
       const token = await AsyncStorage.getItem("token");
       const payload = {
         user_id: id,
-        right_arm_circumference:measurements[0].value ?? 0,
+        right_arm_circumference: measurements[0].value ?? 0,
         left_arm_circumference: measurements[1].value ?? 0,
         chest_circumference: measurements[2].value ?? 0,
         waistline: measurements[3].value ?? 0,
@@ -58,41 +53,43 @@ const RecordFitness = ({ route }) => {
         left_thigh_circumference: measurements[6].value ?? 0,
         right_thigh_circumference: measurements[7].value ?? 0,
       };
-      
-       const response = await fetch(
-          `${API_BASE_URL}service-provider/customer/health-profile`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-          }
-        );
-        const data = await response.json();
-      
-        if (response.ok && data.status === "ok") {
-          Alert.alert(
+
+      const endpoint =
+        role === "teacher"
+          ? "teacher/customer/health-profile-teacher"
+          : "service-provider/customer/health-profile";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+
+      if (response.ok && data.status === "ok") {
+        Alert.alert(
           tr[language]?.alert_title || "Success",
-          tr[language]?.alert_message || "Your measurements saved successfully!",
+          tr[language]?.alert_message ||
+            "Your measurements saved successfully!",
           [
-            { 
-              text: tr[language]?.yes || "OK", 
-              onPress: () => navigation.goBack()
-            }
-          ]
+            {
+              text: tr[language]?.yes || "OK",
+              onPress: () => navigation.goBack(),
+            },
+          ],
         );
       } else {
         Alert.alert(
-      tr[language]?.alert_title || "Error",
-      data.message ?? (tr[language]?.error_message || "Something went wrong"),
-      [{ text: tr[language]?.no || "OK" }]
-  );
-}
+          tr[language]?.alert_title || "Error",
+          data.message ??
+            (tr[language]?.error_message || "Something went wrong"),
+          [{ text: tr[language]?.no || "OK" }],
+        );
+      }
 
-        setloader(false);
-        
+      setloader(false);
     } catch (error) {
       console.error("Error saving measurements:", error);
       Alert.alert("Error", "Failed to save measurements. Please try again.");
@@ -131,15 +128,15 @@ const RecordFitness = ({ route }) => {
                 name={language == "ar" ? "arrow-right" : "arrow-left"}
                 size={24}
                 color="white"
-                style={[ tailwind`p-2 rounded-md`,
+                style={[
+                  tailwind`p-2 rounded-md`,
                   { borderColor: "#557890", backgroundColor: "#557890" },
                 ]}
               />
             </TouchableOpacity>
             <View>
               <Text style={tailwind`text-white text-xl font-500`}>
-                {tr[language]?.body_measurements ||
-                  "Body Measurements"}
+                {tr[language]?.body_measurements || "Body Measurements"}
               </Text>
             </View>
             <View></View>

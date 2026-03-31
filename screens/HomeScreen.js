@@ -32,6 +32,7 @@ import {
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Toast from "react-native-toast-message";
+import { RoleContext } from "../context/RoleContext";
 
 const HomeScreen = () => {
   const navigation = useNavigation();
@@ -54,6 +55,8 @@ const HomeScreen = () => {
   const [sessionData, setSessionData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
+
+  const { role } = useContext(RoleContext);
   const isModalVisible = useSelector(selectIsModalVisible);
   const apiCall = useSelector((state) => state.login.apiCall);
   const dispatch = useDispatch();
@@ -62,8 +65,6 @@ const HomeScreen = () => {
     dispatch(toggleModalVisibility());
   };
 
-  
- 
   const fetchData = async () => {
     try {
       const [
@@ -73,14 +74,13 @@ const HomeScreen = () => {
         [, storedNameAr],
         [, storedType],
         [, storedStatus],
-
       ] = await AsyncStorage.multiGet([
         "token",
         "name",
         "code",
         "nameAr",
         "type",
-        'status'
+        "status",
       ]);
 
       if (storedToken) {
@@ -100,20 +100,21 @@ const HomeScreen = () => {
       if (storedStatus) {
         setStatus(storedStatus);
       }
-      
+
       if (storedNameAr) {
         setNameAr(storedNameAr);
       }
 
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/next-session`,
-        {
-          headers: {
-            Authorization: `Bearer ${storedToken}`,
-          },
-        }
-      )
-      
+      const endpoint =
+        role === "teacher"
+          ? "teacher/next-session-teacher"
+          : "service-provider/next-session";
+
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
+        },
+      });
 
       if (response.ok) {
         const data = await response.json();
@@ -135,8 +136,6 @@ const HomeScreen = () => {
       setRefreshing(false); // Set refreshing to false after fetching data
     }
   };
-
-  
 
   const showAddNotesModal = async () => {
     dispatch(setmodalTextOnAppStartup(true));
@@ -180,9 +179,11 @@ const HomeScreen = () => {
     }
   }, [sessionStatus, apiCall]);
 
-  useFocusEffect(useCallback(()=>{    
-    getDemoSession();
-  },[]))
+  useFocusEffect(
+    useCallback(() => {
+      getDemoSession();
+    }, []),
+  );
 
   const onRefresh = async () => {
     getDemoSession();
@@ -191,47 +192,40 @@ const HomeScreen = () => {
     await showAddNotesModal();
   };
 
-  const getDemoSession = async() => {
-    const token2 = await AsyncStorage.getItem('token');
-    if(token2){
+  const getDemoSession = async () => {
+    const token2 = await AsyncStorage.getItem("token");
+    if (token2) {
+      try {
+        const endpoint =
+          role === "teacher"
+            ? "teacher/demo-session-details-teacher"
+            : "service-provider/demo-session-details";
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          headers: { Authorization: `Bearer ${token2}` },
+        });
 
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/demo-session-details`,
-        {
-          headers: { Authorization: `Bearer ${token2}`},
-        })
+        const data = await response.json();
 
-      const data = await response.json();
-      
-      if(data.message.includes('has expired')){
-        setIsExpired(true);
-        setLoading2(false)
-        return
+        if (data.message.includes("has expired")) {
+          setIsExpired(true);
+          setLoading2(false);
+          return;
+        }
+
+        if (data?.status == 200) {
+          setMeetingDetails(data.data);
+          setLoading2(false);
+        } else {
+          setLoading2(false);
+        }
+      } catch (error) {
+        console.log("response error :", error);
+        setLoading2(false);
       }
-      
-      
-      if(data?.status == 200){
-
-        setMeetingDetails(data.data)
-        setLoading2(false)
-      }else{
-        setLoading2(false)
-      }
-      
-    } catch (error) {
-      console.log("response error :",error); 
-      setLoading2(false)
-    } 
-  }
-
-  }
+    }
+  };
 
   // console.log("response : ",sessionData);
-
-
-  
-  
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
@@ -255,8 +249,6 @@ const HomeScreen = () => {
     });
   };
 
- 
-
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -279,13 +271,23 @@ const HomeScreen = () => {
 
           <CodeCard code={code} copyToClipboard={copyToClipboard} />
           {loading2 ? (
-              <ActivityIndicator style={{marginTop:100,marginBottom:100}} size="large" color="#00BFFF" />
-            ) :
-            (type=='freelancer' && status == 'accepted-for-demo' && !isExpired) && (
+            <ActivityIndicator
+              style={{ marginTop: 100, marginBottom: 100 }}
+              size="large"
+              color="#00BFFF"
+            />
+          ) : (
+            type == "freelancer" &&
+            status == "accepted-for-demo" &&
+            !isExpired && (
               <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
                 <Pressable
                   style={tailwind`w-[100%] h-65 relative items-center justify-center`}
-                  onPress={() => navigation.navigate("DemoSession",{details:meetingDetails})}
+                  onPress={() =>
+                    navigation.navigate("DemoSession", {
+                      details: meetingDetails,
+                    })
+                  }
                 >
                   <Image
                     source={require("../assets/images/demo.jpg")}
@@ -305,9 +307,7 @@ const HomeScreen = () => {
                 </Pressable>
               </View>
             )
-          
-          }
-       
+          )}
 
           <View>
             <View

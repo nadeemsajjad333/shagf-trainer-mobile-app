@@ -27,6 +27,7 @@ import { API_BASE_URL } from "../env.json";
 import { MainButton, MyHeader } from "../components/Button";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import moment from "moment";
+import { RoleContext } from "../context/RoleContext";
 
 const SignupScreen = () => {
   const navigation = useNavigation();
@@ -40,13 +41,15 @@ const SignupScreen = () => {
   const [selectedDays, setSelectedDays] = useState([]);
   const [address, setAddress] = useState("");
 
+  const { role } = useContext(RoleContext);
+
   const types = {
-    en:["Freelance", "Full-time"],
-    ar:['العمل الحر','دوام كامل']
-  }
+    en: ["Freelance", "Full-time"],
+    ar: ["العمل الحر", "دوام كامل"],
+  };
   const arToEnMap = {
-    'العمل الحر': 'Freelance',
-    'دوام كامل': 'Full-time'
+    "العمل الحر": "Freelance",
+    "دوام كامل": "Full-time",
   };
   // const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat','Sun', ];
   const days = {
@@ -63,7 +66,7 @@ const SignupScreen = () => {
   };
 
   const arToEnDaysMap = Object.fromEntries(
-    days.ar.map((arDay, index) => [arDay, days.en[index]])
+    days.ar.map((arDay, index) => [arDay, days.en[index]]),
   );
 
   const [startTime, setStartTime] = useState(null); // 9:00 AM
@@ -84,7 +87,7 @@ const SignupScreen = () => {
 
   const toggleDay = (day) => {
     setSelectedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
     );
   };
 
@@ -93,7 +96,6 @@ const SignupScreen = () => {
   const scrollViewRef = useRef(null);
 
   const { language, translations } = useContext(LanguageContext);
-
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -124,13 +126,17 @@ const SignupScreen = () => {
         translations[language]?.page31?.translations?.alert3 || "Error",
         translations[language]?.page62?.translations?.form ||
           "Please fill complete form ",
-        [{ text: translations[language]?.page31?.translations?.alert1 || "Ok" }]
+        [
+          {
+            text: translations[language]?.page31?.translations?.alert1 || "Ok",
+          },
+        ],
       );
       return;
     }
-  
+
     const workingDaysToSend = selectedDays.map(
-      day => arToEnDaysMap[day] || day // fallback if already in English
+      (day) => arToEnDaysMap[day] || day, // fallback if already in English
     );
 
     setLoading(true);
@@ -154,16 +160,17 @@ const SignupScreen = () => {
     console.log("fields ******* : \n ", fields);
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/register-trainer`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(fields),
-        }
-      );
+      const endpoint =
+        role === "teacher"
+          ? "teacher/register-teacher"
+          : "service-provider/register-trainer";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(fields),
+      });
 
       const data = await response.json();
 
@@ -196,7 +203,7 @@ const SignupScreen = () => {
               text:
                 translations[language]?.page31?.translations?.alert1 || "Ok",
             },
-          ]
+          ],
         );
       }
     } catch (error) {
@@ -205,14 +212,16 @@ const SignupScreen = () => {
         translations[language]?.page31?.translations?.alert3 || "Error",
         translations[language]?.page31?.translations?.alert6 ||
           "Network error. Please check your connection and try again.",
-        [{ text: translations[language]?.page31?.translations?.alert1 || "Ok" }]
+        [
+          {
+            text: translations[language]?.page31?.translations?.alert1 || "Ok",
+          },
+        ],
       );
     } finally {
       setLoading(false);
     }
   };
-
-  
 
   const handleFocus = (inputPosition) => {
     // scrollViewRef.current?.scrollTo({ y: inputPosition, animated: true });
@@ -254,8 +263,11 @@ const SignupScreen = () => {
           <View style={tailwind`mt-13 ml-5`}>
             <MyHeader
               txt={
-                translations[language]?.page62.translations.title ??
-                "Trainer 1Signup"
+                role === "teacher"
+                  ? (translations[language]?.page62.translations.title5 ??
+                    "Teacher 1Signup")
+                  : (translations[language]?.page62.translations.title ??
+                    "Trainer 1Signup")
               }
               back
             />
@@ -315,8 +327,8 @@ const SignupScreen = () => {
                     { textAlign: language === "ar" ? "right" : "left" },
                   ]}
                   placeholder={
-                    translations[language]?.page62?.translations
-                      ?.plac || "Enter your phone number"
+                    translations[language]?.page62?.translations?.plac ||
+                    "Enter your phone number"
                   }
                   placeholderTextColor="#6B7D8E"
                   value={mobileno}
@@ -467,7 +479,7 @@ const SignupScreen = () => {
               <DateTimePicker
                 value={startTime || new Date()}
                 mode="time"
-                style={{backgroundColor:'#1e7cd3',marginHorizontal:30}}
+                style={{ backgroundColor: "#1e7cd3", marginHorizontal: 30 }}
                 is24Hour={false}
                 display={Platform.OS === "ios" ? "spinner" : "default"}
                 onChange={(event, selectedTime) => {
@@ -484,7 +496,7 @@ const SignupScreen = () => {
                 mode="time"
                 is24Hour={false}
                 display={Platform.OS === "ios" ? "spinner" : "default"}
-                style={{backgroundColor:'#1e7cd3',marginHorizontal:30}}
+                style={{ backgroundColor: "#1e7cd3", marginHorizontal: 30 }}
                 onChange={(event, selectedTime) => {
                   setShowEndPicker(false);
                   if (selectedTime) setEndTime(selectedTime);
@@ -535,7 +547,9 @@ const SignupScreen = () => {
         </ScrollView>
         {!isKeyboardVisible && (
           <MainButton
-            txt={translations[language]?.page62.translations.button1 ?? "Signup"}
+            txt={
+              translations[language]?.page62.translations.button1 ?? "Signup"
+            }
             loading={loading}
             onPress={loading ? null : handleSignup}
             //  onPress={()=> nav.navigate('SignupVerify',{details:{code:'3',mobile:'2233445566'}}) }
