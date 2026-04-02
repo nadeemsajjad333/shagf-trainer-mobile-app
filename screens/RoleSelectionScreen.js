@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import tailwind from "twrnc";
@@ -12,8 +12,24 @@ const RoleSelection = () => {
   const navigation = useNavigation();
   const { setRole } = useContext(RoleContext);
   const { language, translations } = useContext(LanguageContext);
+
+  useEffect(() => {
+    const checkLogin = async () => {
+      const storedToken = await AsyncStorage.getItem("token");
+      const storedLanguage = await AsyncStorage.getItem("language");
+      if (storedToken && storedLanguage) {
+        navigation.navigate("HomeScreen");
+      } else if (storedToken == null && storedLanguage) {
+        navigation.navigate("LoginScreen");
+      }
+    };
+
+    checkLogin();
+  });
+
   const selectRole = async (selected) => {
     setRole(selected);
+    await AsyncStorage.removeItem("language");
     await AsyncStorage.setItem("role", selected);
     navigation.navigate("LanguageSelection");
   };

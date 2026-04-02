@@ -197,10 +197,10 @@ const LoginScreen = () => {
     scrollViewRef.current?.scrollTo({ x: 0, y: 0, animated: true });
   };
 
-  let navigateToLanguageSelection = async () => {
-    await AsyncStorage.getItem("language"); // Retrieve the item
-    await AsyncStorage.removeItem("language");
-    navigation.navigate("LanguageSelection");
+  let navigateToRoleSelection = async () => {
+    // await AsyncStorage.getItem("language"); // Retrieve the item
+    // await AsyncStorage.removeItem("language");
+    navigation.navigate("RoleSelection");
   };
 
   return (
@@ -211,7 +211,7 @@ const LoginScreen = () => {
       >
         <ScrollView ref={scrollViewRef} keyboardShouldPersistTaps="handled">
           <TouchableOpacity
-            onPress={() => navigateToLanguageSelection()}
+            onPress={() => navigateToRoleSelection()}
             style={tailwind`absolute top-10 left-5 z-10 pt-15`}
           >
             <Ionicons

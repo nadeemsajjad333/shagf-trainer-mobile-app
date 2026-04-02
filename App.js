@@ -214,6 +214,10 @@ export default function App() {
       const storedLanguage = await AsyncStorage.getItem("language");
       setStoredToken(storedToken);
       setStoredLanguage(storedLanguage);
+
+      console.log("AsyncStorage values - token:", storedToken);
+      console.log("AsyncStorage values - register_step:", register_step);
+      console.log("AsyncStorage values - language:", storedLanguage);
       if (register_step == 2) {
         setInitialRoute("SignupDocuments");
       } else if (register_step == 3) {
@@ -251,8 +255,8 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <LanguageProvider>
-        <RoleProvider>
+      <RoleProvider>
+        <LanguageProvider>
           <NavigationContainer>
             <View style={[tw``, { flex: 1, backgroundColor: "#041F37" }]}>
               <StatusBar style="light" backgroundColor="#041F37" />
@@ -358,8 +362,8 @@ export default function App() {
               />
             </View>
           </NavigationContainer>
-        </RoleProvider>
-      </LanguageProvider>
+        </LanguageProvider>
+      </RoleProvider>
     </Provider>
   );
 }

@@ -82,6 +82,7 @@ const SignupDocuments = () => {
         role === "teacher"
           ? "teacher/register-teacher-2"
           : "service-provider/register-trainer-2";
+      console.log("endpoint ", endpoint);
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {
