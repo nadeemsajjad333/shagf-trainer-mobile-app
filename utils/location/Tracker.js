@@ -1,13 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { AppState, Platform, Alert, Linking } from "react-native";
 import { useSelector } from "react-redux";
 import * as Location from "expo-location";
 import { startTracking, stopTracking } from "./TrackingService";
+import { LanguageContext } from "../../context/LanguageContext";
 
 const Tracker = () => {
   const session = useSelector((s) => s.sessions.currentSession);
-  const watchRef = useRef(null); // 👈 foreground watcher
-
+  const watchRef = useRef(null);
+  const { language, translations } = useContext(LanguageContext);
   const ensurePermissions = async () => {
     try {
       /* --------------------------------
@@ -40,12 +41,12 @@ const Tracker = () => {
                       "Open Settings",
                     onPress: () => Linking.openSettings(),
                   },
-                  {
-                    text:
-                      translations[language]?.page32?.translations?.alert23 ||
-                      "Cancel",
-                    style: "cancel",
-                  },
+                  // {
+                  //   text:
+                  //     translations[language]?.page32?.translations?.alert23 ||
+                  //     "Cancel",
+                  //   style: "cancel",
+                  // },
                 ],
           );
           return false;
@@ -91,12 +92,12 @@ const Tracker = () => {
                   "Open Settings",
                 onPress: () => Linking.openSettings(),
               },
-              {
-                text:
-                  translations[language]?.page32?.translations?.alert23 ||
-                  "Cancel",
-                style: "cancel",
-              },
+              // {
+              //   text:
+              //     translations[language]?.page32?.translations?.alert23 ||
+              //     "Cancel",
+              //   style: "cancel",
+              // },
             ],
           );
           return false;
@@ -125,12 +126,12 @@ const Tracker = () => {
                     "android.settings.LOCATION_SOURCE_SETTINGS",
                   ),
               },
-              {
-                text:
-                  translations[language]?.page32?.translations?.alert23 ||
-                  "Cancel",
-                style: "cancel",
-              },
+              // {
+              //   text:
+              //     translations[language]?.page32?.translations?.alert23 ||
+              //     "Cancel",
+              //   style: "cancel",
+              // },
             ],
           );
         } else {

@@ -46,12 +46,12 @@ export const useLocationPermissions = () => {
                       "Open Settings",
                     onPress: () => Linking.openSettings(),
                   },
-                  {
-                    text:
-                      translations[language]?.page32?.translations?.alert23 ||
-                      "Cancel",
-                    style: "cancel",
-                  },
+                  // {
+                  //   text:
+                  //     translations[language]?.page32?.translations?.alert23 ||
+                  //     "Cancel",
+                  //   style: "cancel",
+                  // },
                 ],
           );
 
@@ -101,12 +101,12 @@ export const useLocationPermissions = () => {
                   "Open Settings",
                 onPress: () => Linking.openSettings(),
               },
-              {
-                text:
-                  translations[language]?.page32?.translations?.alert23 ||
-                  "Cancel",
-                style: "cancel",
-              },
+              // {
+              //   text:
+              //     translations[language]?.page32?.translations?.alert23 ||
+              //     "Cancel",
+              //   style: "cancel",
+              // },
             ],
           );
           if (isMounted.current) setCanProceed(false);
@@ -137,12 +137,12 @@ export const useLocationPermissions = () => {
                     "android.settings.LOCATION_SOURCE_SETTINGS",
                   ),
               },
-              {
-                text:
-                  translations[language]?.page32?.translations?.alert23 ||
-                  "Cancel",
-                style: "cancel",
-              },
+              // {
+              //   text:
+              //     translations[language]?.page32?.translations?.alert23 ||
+              //     "Cancel",
+              //   style: "cancel",
+              // },
             ],
           );
         } else {
