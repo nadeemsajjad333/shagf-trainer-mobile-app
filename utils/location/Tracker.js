@@ -209,7 +209,7 @@ const Tracker = () => {
 
     return () => {
       sub.remove();
-      stopTracking();
+      // stopTracking();
       if (watchRef.current) {
         watchRef.current.remove();
         watchRef.current = null;
