@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import { API_BASE_URL } from "../env.json";
 import {
   View,
   Text,
@@ -28,9 +29,10 @@ export const LeaveRequest = () => {
   const [endDate, setEndDate] = useState("");
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
-  const [leaveTypes, setLeaveTypes] = useState(false);
+  const [leaveTypes, setLeaveTypes] = useState([]);
 
   const fetchLeaves = async () => {
     const storedToken = await AsyncStorage.getItem("token");
@@ -38,27 +40,27 @@ export const LeaveRequest = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        `${API_BASE_URL}/service-provider/employee-viewrequest`,
+        `${API_BASE_URL}service-provider/employee-viewrequest`,
         {
           headers: {
             Authorization: `Bearer ${storedToken}`,
           },
-        }
+        },
       );
       const json = await response?.json();
-      
       if (Array.isArray(json.data)) {
         setLeaves(json.data);
       } else {
         setLeaves([json]);
       }
     } catch (error) {
-      console.error("Error fetching leaves:", error);
+      console.error("Error fetching employee leaves:", error);
+      setLeaves([]);
     } finally {
       setLoading(false);
     }
   };
-// console.log("leaves : ",leaves);
+  // console.log("leaves : ",leaves);
 
   const fetchLeaveTypes = async () => {
     const storedToken = await AsyncStorage.getItem("token");
@@ -66,12 +68,12 @@ export const LeaveRequest = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        `${API_BASE_URL}/service-provider/viewleavetype`,
+        `${API_BASE_URL}service-provider/viewleavetype`,
         {
           headers: {
             Authorization: `Bearer ${storedToken}`,
           },
-        }
+        },
       );
       const json = await response?.json();
       // console.log("logged123: ", json);
@@ -92,21 +94,21 @@ export const LeaveRequest = () => {
     fetchLeaves();
     fetchLeaveTypes();
   }, []);
-  
 
   // ✅ Submit leave request
-  
+
   const submitLeave = async () => {
     if (!type || !startDate || !endDate || !reason) {
+      console.log("Validation failed: ", { type, startDate, endDate, reason });
       Alert.alert("Validation", "Please fill all fields");
       return;
     }
     const storedToken = await AsyncStorage.getItem("token");
 
     try {
-      setLoading(true);
+      setSubmitting(true);
       const res = await fetch(
-        `${API_BASE_URL}/service-provider/employee-request`,
+        `${API_BASE_URL}service-provider/employee-request`,
         {
           method: "POST",
           headers: {
@@ -114,16 +116,17 @@ export const LeaveRequest = () => {
             Authorization: `Bearer ${storedToken}`,
           },
           body: JSON.stringify({
-            type:leaveTypes.find((item) => item.id === type).name,
+            type: leaveTypes.find((item) => item.id === type).name,
             start_date: startDate,
             end_date: endDate,
             reason,
           }),
-        }
+        },
       );
       const data = await res.json();
       console.log("leave success : ", data);
 
+      console.log("Leave submission response:", { status: res.status, data });
       if (res.ok) {
         Alert.alert("Success", "Leave request submitted successfully");
         fetchLeaves();
@@ -132,13 +135,14 @@ export const LeaveRequest = () => {
         setStartDate("");
         setEndDate("");
       } else {
+        console.log("Leave submission failed: ", data);
         Alert.alert("Error", data.message || "Failed to submit leave");
       }
     } catch (err) {
       console.error(err);
       Alert.alert("Error", "Something went wrong");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -153,6 +157,89 @@ export const LeaveRequest = () => {
     }
   };
 
+  const FormHeader = () => (
+    <>
+      {leaveTypes.length > 0 && (
+        <CustomDropdown
+          label="Leave Type"
+          placeholder="Select Leave Type"
+          data={leaveTypes} // Array from API, e.g. [{id: 1, name: "Sick Leave"}, ...]
+          selectedValue={leaveTypes.find((item) => item.id === type)}
+          onSelect={(item) => setType(item.id)}
+        />
+      )}
+
+      <TouchableOpacity
+        style={styles.input}
+        onPress={() => setShowStartPicker(true)}
+      >
+        <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
+          {startDate || "Select Start Date"}
+        </Text>
+      </TouchableOpacity>
+      {showStartPicker && (
+        <DateTimePicker
+          value={startDate ? new Date(startDate) : new Date()}
+          mode="date"
+          display="spinner"
+          maximumDate={endDate ? new Date(endDate) : undefined}
+          onChange={(e, date) => {
+            setShowStartPicker(false);
+            if (date) setStartDate(date.toISOString().split("T")[0]);
+          }}
+        />
+      )}
+
+      <TouchableOpacity
+        style={styles.input}
+        onPress={() => setShowEndPicker(true)}
+      >
+        <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
+          {endDate || "Select End Date"}
+        </Text>
+      </TouchableOpacity>
+      {showEndPicker && (
+        <DateTimePicker
+          value={endDate ? new Date(endDate) : new Date()}
+          mode="date"
+          display="spinner"
+          minimumDate={startDate ? new Date(startDate) : undefined}
+          onChange={(e, date) => {
+            setShowEndPicker(false);
+            if (date) setEndDate(date.toISOString().split("T")[0]);
+          }}
+        />
+      )}
+
+      <TextInput
+        style={[styles.input, { height: 90, textAlignVertical: "top" }]}
+        placeholder="Reason for leave"
+        placeholderTextColor="#aaa"
+        value={reason}
+        onChangeText={setReason}
+        multiline
+      />
+
+      <TouchableOpacity
+        onPress={submitLeave}
+        style={styles.submitButton}
+        disabled={loading}
+      >
+        <LinearGradient
+          colors={["#3CD278", "#007A52"]}
+          style={styles.submitGradient}
+        >
+          <Text style={styles.submitText}>
+            {submitting ? "Submitting..." : "Submit Leave"}
+          </Text>
+        </LinearGradient>
+      </TouchableOpacity>
+
+      {/* Leave History */}
+      <Text style={styles.sectionTitle}>My Leave History</Text>
+    </>
+  );
+
   const renderLeaveCard = ({ item }) => (
     <LinearGradient
       colors={["#1C496B", "#001A3D"]}
@@ -161,7 +248,11 @@ export const LeaveRequest = () => {
       end={{ x: 1, y: 1 }}
     >
       <View style={styles.cardRow}>
-        <Text style={styles.cardTitle}>{item.type?.toUpperCase()} Leave</Text>
+        <View style={styles.titleContainer}>
+          <Text style={styles.cardTitle} numberOfLines={1} ellipsizeMode="tail">
+            {item.type?.toUpperCase()} Leave
+          </Text>
+        </View>
         <Text style={[styles.statusBadge, getStatusStyle(item.status)]}>
           {item.status}
         </Text>
@@ -198,102 +289,55 @@ export const LeaveRequest = () => {
         </View>
 
         {/* Apply Leave Form */}
-        <ScrollView style={styles.formContainer}>
-          {/* <TextInput
+        {/* <ScrollView style={styles.formContainer}> */}
+
+        {/* <TextInput
             style={styles.input}
             placeholder="Leave Type (e.g. sick/annual)"
             placeholderTextColor="#aaa"
             value={type}
             onChangeText={setType}
           /> */}
-          {leaveTypes.length > 0 && (
-            <CustomDropdown
-              label="Leave Type"
-              placeholder="Select Leave Type"
-              data={leaveTypes} // Array from API, e.g. [{id: 1, name: "Sick Leave"}, ...]
-              selectedValue={leaveTypes.find((item) => item.id === type)}
-              onSelect={(item) => setType(item.id)}
-            />
-          )}
 
-          <TouchableOpacity
-            style={styles.input}
-            onPress={() => setShowStartPicker(true)}
-          >
-            <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
-              {startDate || "Select Start Date"}
-            </Text>
-          </TouchableOpacity>
-          {showStartPicker && (
-            <DateTimePicker
-              value={startDate ? new Date(startDate) : new Date()}
-              mode="date"
-              display="spinner"
-              onChange={(e, date) => {
-                setShowStartPicker(false);
-                if (date) setStartDate(date.toISOString().split("T")[0]);
-              }}
-            />
-          )}
-
-          <TouchableOpacity
-            style={styles.input}
-            onPress={() => setShowEndPicker(true)}
-          >
-            <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
-              {endDate || "Select End Date"}
-            </Text>
-          </TouchableOpacity>
-          {showEndPicker && (
-            <DateTimePicker
-              value={endDate ? new Date(endDate) : new Date()}
-              mode="date"
-              display="spinner"
-              onChange={(e, date) => {
-                setShowEndPicker(false);
-                if (date) setEndDate(date.toISOString().split("T")[0]);
-              }}
-            />
-          )}
-
-          <TextInput
-            style={[styles.input, { height: 90, textAlignVertical: "top" }]}
-            placeholder="Reason for leave"
-            placeholderTextColor="#aaa"
-            value={reason}
-            onChangeText={setReason}
-            multiline
+        {/* {loading ? (
+          <ActivityIndicator color="#fff" size="large" />
+        ) : (
+          <FlatList
+            data={leaves}
+            renderItem={renderLeaveCard}
+            keyExtractor={(_, index) => index.toString()}
+            contentContainerStyle={{ paddingBottom: 40 }}
           />
+        )} */}
 
-          <TouchableOpacity
-            onPress={submitLeave}
-            style={styles.submitButton}
-            disabled={loading}
-          >
-            <LinearGradient
-              colors={["#3CD278", "#007A52"]}
-              style={styles.submitGradient}
-            >
-              <Text style={styles.submitText}>
-                {loading ? "Submitting..." : "Submit Leave"}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-
-          {/* Leave History */}
-          <Text style={styles.sectionTitle}>My Leave History</Text>
+        <ScrollView>
+          <FormHeader />
 
           {loading ? (
-            <ActivityIndicator color="#fff" size="large" />
+            <ActivityIndicator />
           ) : (
-            <FlatList
-              data={leaves}
-              renderItem={renderLeaveCard}
-              keyExtractor={(_, index) => index.toString()}
-              contentContainerStyle={{ paddingBottom: 40 }}
-            />
+            leaves.map((item) => <LeaveCard key={item.id} item={item} />)
           )}
         </ScrollView>
+
+        {/* <FlatList
+          data={leaves}
+          renderItem={renderLeaveCard}
+          keyExtractor={(item, index) => index.toString()}
+          ListHeaderComponent={FormHeader}
+          contentContainerStyle={styles.flatListContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={
+            !loading && (
+              <Text style={styles.emptyText}>No leave requests found</Text>
+            )
+          }
+          ListFooterComponent={
+            loading && <ActivityIndicator color="#fff" size="large" />
+          }
+        /> */}
+        {/* </ScrollView> */}
       </LinearGradient>
     </View>
   );
@@ -333,7 +377,12 @@ const styles = StyleSheet.create({
     color: "#fff",
     backgroundColor: "#012045",
   },
-  submitButton: { marginTop: 10, borderRadius: 12, overflow: "hidden" },
+  submitButton: {
+    marginTop: 10,
+    marginHorizontal: 20,
+    borderRadius: 12,
+    overflow: "hidden",
+  },
   submitGradient: {
     paddingVertical: 14,
     borderRadius: 12,
@@ -342,9 +391,11 @@ const styles = StyleSheet.create({
   submitText: { color: "#fff", fontWeight: "600", fontSize: 16 },
   sectionTitle: {
     color: "#fff",
-    fontSize: 17,
-    fontWeight: "600",
+    fontSize: 18,
+    fontWeight: "700",
+    textAlign: "center",
     marginVertical: 20,
+    paddingHorizontal: 20,
   },
   card: {
     borderRadius: 15,
@@ -355,9 +406,24 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
   },
-  cardRow: { flexDirection: "row", justifyContent: "space-between" },
+  cardRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  titleContainer: { flex: 1, marginRight: 10 },
   cardTitle: { color: "#fff", fontWeight: "bold", fontSize: 16 },
-  status: { fontWeight: "600", fontSize: 14 },
+  statusBadge: { fontWeight: "600", fontSize: 14 },
   cardText: { color: "#ccc", fontSize: 14, marginTop: 3 },
   cardReason: { color: "#fff", fontSize: 14, marginTop: 6 },
+  flatListContent: {
+    marginTop: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+  emptyText: {
+    color: "#aaa",
+    textAlign: "center",
+    marginTop: 20,
+  },
 });

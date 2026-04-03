@@ -23,14 +23,12 @@ const SummaryScreen = () => {
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
 
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
-
-  // const [endDate, setEndDate] = useState(() => {
-  //   const next30Days = new Date();
-  //   next30Days.setDate(next30Days.getDate() + 30);
-  //   return next30Days;
-  // });
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(() => {
+    const next30 = new Date();
+    next30.setDate(next30.getDate() + 30);
+    return next30;
+  });
 
   const [loading, setLoading] = useState(true);
   const [summaryData, setSummaryData] = useState(null);
@@ -71,13 +69,17 @@ const SummaryScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem("token");
       if (storedToken) {
+        const endpoint = `${API_BASE_URL}service-provider/summary?date=${formatDate(
+          startDate,
+        )}&end_date=${formatDate(endDate)}`;
+        console.log("API Endpoint for Summary:", endpoint);
         const response = await fetch(
           `${API_BASE_URL}service-provider/summary?date=${formatDate(
-            startDate
+            startDate,
           )}&end_date=${formatDate(endDate)}`,
           {
             headers: { Authorization: `Bearer ${storedToken}` },
-          }
+          },
         );
         if (response.ok) {
           const data = await response.json();
@@ -186,6 +188,7 @@ const SummaryScreen = () => {
                 is24Hour={true}
                 display="spinner"
                 themeVariant="dark"
+                maximumDate={endDate}
                 onChange={onStartDateChange}
               />
             )}
@@ -198,6 +201,7 @@ const SummaryScreen = () => {
                 is24Hour={true}
                 display="spinner"
                 themeVariant="dark"
+                minimumDate={startDate}
                 onChange={onEndDateChange}
               />
             )}
@@ -221,6 +225,7 @@ const SummaryScreen = () => {
                       translations[language]?.page34?.translations?.label1 ||
                       "Total Booked",
                     value: summaryData?.total ?? 0,
+                    status: "all",
                   },
                   {
                     title:
@@ -230,24 +235,28 @@ const SummaryScreen = () => {
                       (summaryData?.completed ?? 0) +
                       (summaryData?.confirmed ?? 0) +
                       (summaryData?.rejected ?? 0),
+                    status: ["completed", "confirmed", "rejected"],
                   },
                   {
                     title:
                       translations[language]?.page34?.translations?.label3 ||
                       "Total Confirmed",
                     value: summaryData?.confirmed ?? 0,
+                    status: "confirmed",
                   },
                   {
                     title:
                       translations[language]?.page34?.translations?.label5 ||
                       "Total Rejected",
                     value: summaryData?.rejected ?? 0,
+                    status: "rejected",
                   },
                   {
                     title:
                       translations[language]?.page34?.translations?.label4 ||
                       "Total Cancelled",
                     value: summaryData?.cancelled ?? 0,
+                    status: "cancelled",
                   },
                 ].map((item, index) => (
                   <Pressable
@@ -256,6 +265,7 @@ const SummaryScreen = () => {
                     onPress={() => {
                       navigation.navigate("SummaryDetailsScreen", {
                         id: index,
+                        statusParam: item.status,
                       });
                     }}
                   >

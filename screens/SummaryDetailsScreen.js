@@ -20,12 +20,17 @@ import { LanguageContext } from "../context/LanguageContext";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 
 const SummaryDetailsScreen = ({ route }) => {
-  const { id } = route.params;
+  const { id, statusParam } = route.params;
+  console.log("Received ID in SummaryDetailsScreen:", id);
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
 
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(() => {
+    const next30 = new Date();
+    next30.setDate(next30.getDate() + 30);
+    return next30;
+  });
   const [loading, setLoading] = useState(true);
   const [summaryData, setSummaryData] = useState([]);
   const [mode, setMode] = useState("date");
@@ -51,31 +56,40 @@ const SummaryDetailsScreen = ({ route }) => {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem("token");
-      if (storedToken) {
-       
+      if (!storedToken) return;
 
-        const response = await fetch(
-          `${API_BASE_URL}service-provider/session-detail?status=${statusParam}
-          &date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`,
-          //
-          {
-            headers: { Authorization: `Bearer ${storedToken}` },
-          }
-        );
-
+      // Helper to fetch one status
+      const fetchForStatus = async (status) => {
+        const url = `${API_BASE_URL}service-provider/session-detail?status=${status}&date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`;
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
         if (response.ok) {
           const data = await response.json();
+          return data.status === "ok" ? data.data : [];
+        }
+        return [];
+      };
 
-          if (data.status === "ok") {
-            setSummaryData(data.data);
-          } else {
-            setSummaryData([]);
-            console.error("Server error:", data.message);
-          }
-        } else {
-          console.error("Failed to fetch summary data:", response.statusText);
+      let allData = [];
+      if (Array.isArray(statusParam)) {
+        // Fetch for each status and combine
+        const results = await Promise.all(statusParam.map(fetchForStatus));
+        allData = results.flat();
+      } else {
+        // Single status
+        const url = `${API_BASE_URL}service-provider/session-detail?status=${statusParam}&date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`;
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          allData = data.status === "ok" ? data.data : [];
         }
       }
+
+      setSummaryData(allData);
+      console.log("Total sessions fetched:", allData.length);
     } catch (error) {
       console.error("Error fetching summary data:", error);
     } finally {

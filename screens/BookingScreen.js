@@ -35,12 +35,15 @@ const BookingScreen = () => {
     return next30;
   });
   const [loading, setLoading] = useState(true);
-  const [sessionData, setSessionData] = useState(null);
+  const [sessionData, setSessionData] = useState([]);
   const [mode, setMode] = useState("date");
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
+  const [sessionStatus, setSessionStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const formatDate = (date) => date.toISOString().split("T")[0];
 
@@ -68,31 +71,57 @@ const BookingScreen = () => {
     setShowEndDatePicker(true);
   };
 
-  const fetchSessionData = async () => {
-    setLoading(true);
+  const fetchSessionData = async (loadMore = false) => {
+    if (loadMore) {
+      setLoadingMore(true);
+    } else {
+      setSessionData([]);
+      setLoading(true);
+      setPage(1);
+      setHasMore(true);
+    }
+
     try {
       const token = await AsyncStorage.getItem("token");
       if (token) {
-        const response = await fetch(
-          `${API_BASE_URL}service-provider/sessions?date=${formatDate(
-            startDate
-          )}&end_date=${formatDate(endDate)}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        const limit = 10;
+        const nextPage = loadMore ? page + 1 : 1;
+        const url = `${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}&page=${nextPage}&per_page=${limit}`;
+        console.log("Fetching:", url);
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data = await response.json();
-        if (data.status === "ok") setSessionData(data.data);
+        if (data.status === "ok") {
+          const sessions = data.data.data || data.data;
+          console.log("Fetched sessions:", sessions.length);
+          const pagination = data.data;
+
+          if (loadMore) {
+            setSessionData((prev) => [...prev, ...sessions]);
+            setPage(nextPage);
+          } else {
+            setSessionData(sessions);
+          }
+
+          // Check if more pages exist
+          const hasMorePages =
+            pagination.last_page && nextPage < pagination.last_page;
+          setHasMore(hasMorePages);
+        }
       }
     } catch (error) {
       console.error("Error fetching sessions:", error);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       setRefreshing(false);
     }
   };
 
   useEffect(() => {
     fetchSessionData();
-  }, [endDate, sessionStatus, apiCall]);
+  }, [endDate, startDate, sessionStatus, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -161,7 +190,7 @@ const BookingScreen = () => {
               {/* Date To */}
               <TouchableOpacity
                 onPress={showEndDatepicker}
-                style={[styles.dateInputWrapper]}                
+                style={[styles.dateInputWrapper]}
               >
                 <Feather
                   name="calendar"
@@ -187,6 +216,7 @@ const BookingScreen = () => {
                 mode={mode}
                 display="spinner"
                 themeVariant="dark"
+                maximumDate={endDate}
                 onChange={onStartDateChange}
               />
             )}
@@ -198,6 +228,7 @@ const BookingScreen = () => {
                 display="spinner"
                 themeVariant="dark"
                 mode={mode}
+                minimumDate={startDate}
                 // display="default"
                 onChange={onEndDateChange}
               />
@@ -231,6 +262,20 @@ const BookingScreen = () => {
             <View style={styles.emptyBox}>
               <Text style={styles.emptyText}>No sessions available</Text>
             </View>
+          )}
+
+          {!loading && hasMore && (
+            <TouchableOpacity
+              onPress={() => fetchSessionData(true)}
+              disabled={loadingMore}
+              style={styles.loadMoreButton}
+            >
+              {loadingMore ? (
+                <ActivityIndicator color="#00BFFF" size="small" />
+              ) : (
+                <Text style={styles.loadMoreText}>Load More</Text>
+              )}
+            </TouchableOpacity>
           )}
 
           <View style={{ height: 120 }} />
@@ -322,5 +367,18 @@ const styles = StyleSheet.create({
   emptyText: {
     color: "#C0D8F0",
     fontSize: 15,
+  },
+  loadMoreButton: {
+    backgroundColor: "#0E6AAD",
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginHorizontal: 20,
+    marginVertical: 10,
+    alignItems: "center",
+  },
+  loadMoreText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 14,
   },
 });

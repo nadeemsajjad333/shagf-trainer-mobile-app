@@ -110,7 +110,7 @@ const HomeScreen = () => {
           headers: {
             Authorization: `Bearer ${storedToken}`,
           },
-        }
+        },
       );
 
       if (response.ok) {
@@ -141,9 +141,6 @@ const HomeScreen = () => {
       if (storedToken) {
         setToken(storedToken);
       }
-
-      // console.log("sessionData?.user_id",sessionData?.user_id);
-
       const response = await fetch(
         `${API_BASE_URL}service-provider/get-health-profile?user_id=${sessionData?.user_id}`,
         {
@@ -151,7 +148,7 @@ const HomeScreen = () => {
             Authorization: `Bearer ${storedToken}`,
             Accept: "application/json",
           },
-        }
+        },
       );
 
       if (response.ok) {
@@ -209,17 +206,22 @@ const HomeScreen = () => {
   };
 
   useEffect(() => {
-    fetchPdf();
     fetchData();
     if (apiCall === "") {
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
 
+  useEffect(() => {
+    if (sessionData?.user_id) {
+      fetchPdf();
+    }
+  }, [sessionData?.user_id]);
+
   useFocusEffect(
     useCallback(() => {
       getDemoSession();
-    }, [])
+    }, []),
   );
 
   const onRefresh = async () => {
@@ -237,7 +239,7 @@ const HomeScreen = () => {
           `${API_BASE_URL}service-provider/demo-session-details`,
           {
             headers: { Authorization: `Bearer ${token2}` },
-          }
+          },
         );
 
         const data = await response.json();
