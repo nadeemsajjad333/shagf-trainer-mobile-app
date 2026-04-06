@@ -303,17 +303,6 @@ const LoginScreen = () => {
               </View>
             </View>
           )}
-          <View style={tailwind`relative`}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate("ForgotPasswordScreen")}
-              style={tailwind`mr-5 mb-5 `}
-            >
-              <Text style={tailwind`text-white text-right`}>
-                {translations[language]?.page31?.translations?.link1 ||
-                  "Forgot Password?"}
-              </Text>
-            </TouchableOpacity>
-          </View>
 
           <MainButton
             txt={

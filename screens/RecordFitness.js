@@ -30,7 +30,6 @@ const RecordFitness = ({ route }) => {
 
  
 
-  const [measurementData, setMeasurementData] = useState(null);
 
   const handleIsSave = (m) => {
    Alert.alert(
@@ -43,20 +42,25 @@ const RecordFitness = ({ route }) => {
 );
 
   };
+  
   const handleSaveMeasurements = async (measurements) => {
     setloader(true);
+    // if(me)
+    // const filledCount = measurements.filter(m => m.value && m.value.trim() !== "").length;
+
+    
     try {
       const token = await AsyncStorage.getItem("token");
-      const payload = {
+     const payload = {
         user_id: id,
-        right_arm_circumference:measurements[0].value ?? 0,
-        left_arm_circumference: measurements[1].value ?? 0,
-        chest_circumference: measurements[2].value ?? 0,
-        waistline: measurements[3].value ?? 0,
-        abdominal_circumference: measurements[4].value ?? 0,
-        hip_or_pelvis_circumference: measurements[5].value ?? 0,
-        left_thigh_circumference: measurements[6].value ?? 0,
-        right_thigh_circumference: measurements[7].value ?? 0,
+        right_arm_circumference: measurements[0]?.value || 0,
+        left_arm_circumference: measurements[1]?.value || 0,
+        chest_circumference: measurements[2]?.value || 0,
+        waistline: measurements[3]?.value || 0,
+        abdominal_circumference: measurements[4]?.value || 0,
+        hip_or_pelvis_circumference: measurements[5]?.value || 0,
+        left_thigh_circumference: measurements[6]?.value || 0,
+        right_thigh_circumference: measurements[7]?.value || 0,
       };
       
        const response = await fetch(
@@ -74,14 +78,10 @@ const RecordFitness = ({ route }) => {
       
         if (response.ok && data.status === "ok") {
           Alert.alert(
-          tr[language]?.alert_title || "Success",
-          tr[language]?.alert_message || "Your measurements saved successfully!",
-          [
-            { 
-              text: tr[language]?.yes || "OK", 
-              onPress: () => navigation.goBack()
-            }
-          ]
+          tr[language]?.alert_titles,
+          tr[language]?.alert_messagesuc ?? 'Your measurements saved successfully',
+          [{  text: tr[language]?.aletBtn, onPress: () => navigation.goBack()
+          }]
         );
       } else {
         Alert.alert(

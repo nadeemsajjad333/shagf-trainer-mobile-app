@@ -15,7 +15,7 @@ PODS:
     - ExpoModulesCore
   - EXNotifications (0.29.14):
     - ExpoModulesCore
-  - Expo (52.0.48):
+  - Expo (52.0.49):
     - ExpoModulesCore
   - expo-dev-client (5.0.20):
     - EXManifests
@@ -273,7 +273,7 @@ PODS:
   - EXTaskManager (12.0.6):
     - ExpoModulesCore
     - UMAppLoader
-  - EXUpdates (0.27.4):
+  - EXUpdates (0.27.5):
     - DoubleConversion
     - EASClient
     - EXManifests
@@ -2329,7 +2329,7 @@ SPEC CHECKSUMS:
   EXJSONUtils: 01fc7492b66c234e395dcffdd5f53439c5c29c93
   EXManifests: 77e77c283c4c53a50b9bddebed25abe93f0b48f1
   EXNotifications: c024b19d69d31fbc22ed63682559cef38523da9e
-  Expo: df08d6ba6d04d146d4941ef58864db6bf6a04d7e
+  Expo: 03dca15247583ca0d09d3cee37fb2d5a0b878f04
   expo-dev-client: ca3ebc270cb0d3f26e6d9c3e1da19957ef4fcac1
   expo-dev-launcher: 11ea4216669a6e466dcb5ef1c23f4ad441605803
   expo-dev-menu: 2c332a184dc36a9a9f23f399cc8d834666495ece
@@ -2348,7 +2348,7 @@ SPEC CHECKSUMS:
   ExpoModulesCore: c2eeb11b2fc321dfc21b892be14c124dcac0a1e8
   EXStructuredHeaders: 09c70347b282e3d2507e25fb4c747b1b885f87f6
   EXTaskManager: e9e20f65855cbe0a38d6e2dc2e895e5928b30923
-  EXUpdates: b47cfddf12ef9edb0966b793349f6013b90f8fd4
+  EXUpdates: c23c928cf128345df6fa7ed2ab143d16de0746b2
   EXUpdatesInterface: 1dcebac98ac5dad4289e6ff2bd5616822e894397
   fast_float: 06eeec4fe712a76acc9376682e4808b05ce978b6
   FBLazyVector: 7605ea4810e0e10ae4815292433c09bf4324ba45

@@ -43,6 +43,8 @@ const HomeScreen = () => {
   const [name, setName] = useState(null);
   const [code, setCode] = useState(null);
   const [type, setType] = useState(null);
+  const [pdfData, setPdfData] = useState({});
+
   const [status, setStatus] = useState(null);
   const [isExpired, setIsExpired] = useState(false);
 
@@ -63,8 +65,6 @@ const HomeScreen = () => {
     dispatch(toggleModalVisibility());
   };
 
-
-
   const fetchData = async () => {
     try {
       const [
@@ -74,14 +74,13 @@ const HomeScreen = () => {
         [, storedNameAr],
         [, storedType],
         [, storedStatus],
-
       ] = await AsyncStorage.multiGet([
         "token",
         "name",
         "code",
         "nameAr",
         "type",
-        'status'
+        "status",
       ]);
 
       if (storedToken) {
@@ -112,9 +111,8 @@ const HomeScreen = () => {
           headers: {
             Authorization: `Bearer ${storedToken}`,
           },
-        }
-      )
-
+        },
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -124,11 +122,13 @@ const HomeScreen = () => {
           setSessionStatus(data.data.status);
           // 🚀 Check if session is enroute and save to Redux
           if (data.data.status === "enroute") {
-            dispatch(setCurrentSession({
-              id: data.data.id,
-              status: data.data.status,
-              data: data.data,
-            }));
+            dispatch(
+              setCurrentSession({
+                id: data.data.id,
+                status: data.data.status,
+                data: data.data,
+              }),
+            );
           }
         } else {
           setSessionData(null);
@@ -145,7 +145,41 @@ const HomeScreen = () => {
     }
   };
 
+  const fetchPdf = async () => {
+    try {
+      const [[, storedToken]] = await AsyncStorage.multiGet(["token"]);
 
+      if (storedToken) {
+        setToken(storedToken);
+      }
+      const response = await fetch(
+        `${API_BASE_URL}service-provider/get-health-profile?user_id=${sessionData?.user_id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${storedToken}`,
+            Accept: "application/json",
+          },
+        },
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("mos0083 : ", data?.data);
+        setPdfData(data.data);
+
+        if (data.status === "ok") {
+          console.log("Health Profile Data: ", JSON.stringify(data.data));
+        }
+      } else {
+        console.error("Failed to fetch health data:", response.status);
+      }
+    } catch (error) {
+      console.error("Error fetching health data:", error);
+    } finally {
+      setLoading(false); // Update loading state once data is fetched
+      setRefreshing(false); // Set refreshing to false after fetching data
+    }
+  };
 
   const showAddNotesModal = async () => {
     dispatch(setmodalTextOnAppStartup(true));
@@ -189,9 +223,17 @@ const HomeScreen = () => {
     }
   }, [sessionStatus, apiCall]);
 
-  useFocusEffect(useCallback(() => {
-    getDemoSession();
-  }, []))
+  useEffect(() => {
+    if (sessionData?.user_id) {
+      fetchPdf();
+    }
+  }, [sessionData?.user_id]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getDemoSession();
+    }, []),
+  );
 
   const onRefresh = async () => {
     getDemoSession();
@@ -201,46 +243,38 @@ const HomeScreen = () => {
   };
 
   const getDemoSession = async () => {
-    const token2 = await AsyncStorage.getItem('token');
+    const token2 = await AsyncStorage.getItem("token");
     if (token2) {
-
       try {
         const response = await fetch(
           `${API_BASE_URL}service-provider/demo-session-details`,
           {
             headers: { Authorization: `Bearer ${token2}` },
-          })
+          },
+        );
 
         const data = await response.json();
 
-        if (data.message.includes('has expired')) {
+        if (data.message.includes("has expired")) {
           setIsExpired(true);
-          setLoading2(false)
-          return
+          setLoading2(false);
+          return;
         }
-
 
         if (data?.status == 200) {
-
-          setMeetingDetails(data.data)
-          setLoading2(false)
+          setMeetingDetails(data.data);
+          setLoading2(false);
         } else {
-          setLoading2(false)
+          setLoading2(false);
         }
-
       } catch (error) {
         console.log("response error :", error);
-        setLoading2(false)
+        setLoading2(false);
       }
     }
-
-  }
+  };
 
   // console.log("response : ",sessionData);
-
-
-
-
 
   const copyToClipboard = (text) => {
     Clipboard.setString(text);
@@ -264,8 +298,6 @@ const HomeScreen = () => {
     });
   };
 
-
-
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -288,13 +320,23 @@ const HomeScreen = () => {
 
           <CodeCard code={code} copyToClipboard={copyToClipboard} />
           {loading2 ? (
-            <ActivityIndicator style={{ marginTop: 100, marginBottom: 100 }} size="large" color="#00BFFF" />
-          ) :
-            (type == 'freelancer' && status == 'accepted-for-demo' && !isExpired) && (
+            <ActivityIndicator
+              style={{ marginTop: 100, marginBottom: 100 }}
+              size="large"
+              color="#00BFFF"
+            />
+          ) : (
+            type == "freelancer" &&
+            status == "accepted-for-demo" &&
+            !isExpired && (
               <View style={tailwind`mb-4 mx-3 mt-6 items-center`}>
                 <Pressable
                   style={tailwind`w-[100%] h-65 relative items-center justify-center`}
-                  onPress={() => navigation.navigate("DemoSession", { details: meetingDetails })}
+                  onPress={() =>
+                    navigation.navigate("DemoSession", {
+                      details: meetingDetails,
+                    })
+                  }
                 >
                   <Image
                     source={require("../assets/images/demo.jpg")}
@@ -314,9 +356,7 @@ const HomeScreen = () => {
                 </Pressable>
               </View>
             )
-
-          }
-
+          )}
 
           <View>
             <View
@@ -341,22 +381,29 @@ const HomeScreen = () => {
               <View>
                 <SessionCard
                   sessionData={sessionData}
+                  pdfData={pdfData}
                   sessionStatus={sessionStatus}
                   setSessionStatus={setSessionStatus}
                 />
               </View>
             ) : (
-              <Pressable
-                style={[
-                  tailwind`m-5 p-5 rounded-md mb-25`,
-                  { backgroundColor: "#041F37" },
-                ]}
-              >
-                <Text style={tailwind`text-l text-white`}>
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyText}>
                   {translations[language]?.page31?.translations?.button10 ||
                     "No Upcoming Sessions"}
                 </Text>
-              </Pressable>
+              </View>
+              // <Pressable
+              //   style={[
+              //     tailwind`m-5 p-5 rounded-md mb-25`,
+              //     { backgroundColor: "#041F37" },
+              //   ]}
+              // >
+              //   <Text style={tailwind`text-l text-white`}>
+              //     {translations[language]?.page31?.translations?.button10 ||
+              //       "No Upcoming Sessions"}
+              //   </Text>
+              // </Pressable>
             )}
           </View>
 
@@ -387,5 +434,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 0, // Ensure no unintended padding at the top
     marginTop: 0, // Ensure no unintended margin at the top
+  },
+  emptyBox: {
+    margin: 25,
+    padding: 30,
+    borderRadius: 16,
+    backgroundColor: "#0B2A4D",
+    alignItems: "center",
+  },
+  emptyText: {
+    color: "#C0D8F0",
+    fontSize: 15,
   },
 });

@@ -201,6 +201,7 @@ const SignupVerify = ({ route }) => {
                 ["code", JSON.stringify(userData.id)],
                 ["nameAr", userData.service_provider_profile.name_ar],
                 ["type", userData.service_provider_profile.type],
+                ["role", userData.type?.toString()],
                 ["status",userData.status ?? userData.service_provider_profile.status],
               ]);
               await updateTokenOnServer(token);

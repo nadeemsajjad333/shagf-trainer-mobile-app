@@ -1,52 +1,61 @@
-import { StatusBar } from 'expo-status-bar';
-import { Provider } from 'react-redux';
-import { store } from './store';
-import LoginScreen from './screens/LoginScreen';
+import { StatusBar } from "expo-status-bar";
+import { Provider } from "react-redux";
+import { store } from "./store";
+import LoginScreen from "./screens/LoginScreen";
 import {
-  Alert, KeyboardAvoidingView, Platform, View, ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  View,
+  ActivityIndicator,
   Text,
-} from 'react-native';
-import 'react-native-gesture-handler';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import HomeScreen from './screens/HomeScreen';
-import BookingScreen from './screens/BookingScreen';
-import ProfileScreen from './screens/ProfileScreen';
-import SlotsScreen from './screens/SlotsScreen';
-import SummaryScreen from './screens/SummaryScreen';
-import LanguageSelection from './screens/LanguageScreen';
-import { LanguageProvider } from './context/LanguageContext';
-import { useEffect, useState, useRef } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
+} from "react-native";
+import "react-native-gesture-handler";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import HomeScreen from "./screens/HomeScreen";
+import BookingScreen from "./screens/BookingScreen";
+import ProfileScreen from "./screens/ProfileScreen";
+import SlotsScreen from "./screens/SlotsScreen";
+import SummaryScreen from "./screens/SummaryScreen";
+import LanguageSelection from "./screens/LanguageScreen";
+import { LanguageProvider } from "./context/LanguageContext";
+import { useEffect, useState, useRef } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import ForgotPasswordScreen from "./screens/ForgotPasswordScreen";
 // import tw from 'twrnc'; // Import twrnc
-import tw from './utils/Tw';
-import { API_BASE_URL } from './env.json';
-import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
-import MyLanguageScreen from './screens/MyLanguageScreen';
+import tw from "./utils/Tw";
+import { API_BASE_URL } from "./env.json";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import Constants from "expo-constants";
+import MyLanguageScreen from "./screens/MyLanguageScreen";
 import Toast, { BaseToast } from "react-native-toast-message";
-import SignupScreen from './screens/SignupScreen';
-import SignupVerify from './screens/SignupVerify';
-import SignupDocuments from './screens/SignupDocuments';
-import SignupGoals from './screens/SignupGoals';
-import DemoSession from './screens/DemoSession';
-import RecordFitness from './screens/RecordFitness';
-import './utils/location/BackgroundTask';
-import Tracker from './utils/location/Tracker';
+import SignupScreen from "./screens/SignupScreen";
+import SignupVerify from "./screens/SignupVerify";
+import SignupDocuments from "./screens/SignupDocuments";
+import SignupGoals from "./screens/SignupGoals";
+import DemoSession from "./screens/DemoSession";
+import RecordFitness from "./screens/RecordFitness";
+import "./utils/location/BackgroundTask";
+import Tracker from "./utils/location/Tracker";
+import { LeaveRequest } from "./screens/LeaveRequest";
+import { UploadCertificate } from "./screens/UploadCertificate";
+import SummaryDetailsScreen from "./screens/SummaryDetailsScreen";
+import { TeamDetails } from "./screens/TeamDetails";
+import { PackagesDetails } from "./screens/PackagesDetails";
 
 const toastConfig = {
   success: (props) => (
     <BaseToast
       {...props}
-      style={{ borderLeftColor: '#69C779' }}
+      style={{ borderLeftColor: "#69C779" }}
       text2Style={{
-        color: "black"
+        color: "black",
       }}
     />
   ),
-}
+};
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -62,30 +71,34 @@ function handleRegistrationError(errorMessage) {
 }
 
 async function registerForPushNotificationsAsync() {
-  if (Platform.OS === 'android') {
-    Notifications.setNotificationChannelAsync('default', {
-      name: 'default',
+  if (Platform.OS === "android") {
+    Notifications.setNotificationChannelAsync("default", {
+      name: "default",
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#FF231F7C',
+      lightColor: "#FF231F7C",
     });
   }
 
   if (Device.isDevice) {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
+    if (existingStatus !== "granted") {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
-    if (finalStatus !== 'granted') {
-      handleRegistrationError('Permission not granted to get push token for push notification!');
+    if (finalStatus !== "granted") {
+      handleRegistrationError(
+        "Permission not granted to get push token for push notification!",
+      );
       return;
     }
     const projectId =
-      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+      Constants?.expoConfig?.extra?.eas?.projectId ??
+      Constants?.easConfig?.projectId;
     if (!projectId) {
-      handleRegistrationError('Project ID not found');
+      handleRegistrationError("Project ID not found");
     }
     try {
       const pushTokenString = (
@@ -93,59 +106,57 @@ async function registerForPushNotificationsAsync() {
           projectId,
         })
       ).data;
-      console.log(projectId, 'Push Token String: ', pushTokenString);
+      console.log(projectId, "Push Token String: ", pushTokenString);
       return pushTokenString;
     } catch (e) {
       handleRegistrationError(`${e}`);
     }
   } else {
-    handleRegistrationError('Must use physical device for push notifications');
+    handleRegistrationError("Must use physical device for push notifications");
   }
 }
 
 async function saveTokenToAsyncStorage(token) {
   try {
-    await AsyncStorage.setItem('expoPushToken', token);
+    await AsyncStorage.setItem("expoPushToken", token);
   } catch (error) {
-    console.error('Failed to save the push token to AsyncStorage', error);
+    console.error("Failed to save the push token to AsyncStorage", error);
   }
 }
 
 async function getTokenFromAsyncStorage() {
   try {
-    const token = await AsyncStorage.getItem('expoPushToken');
+    const token = await AsyncStorage.getItem("expoPushToken");
     return token;
   } catch (error) {
-    console.error('Failed to get the push token from AsyncStorage', error);
+    console.error("Failed to get the push token from AsyncStorage", error);
     return null;
   }
 }
 
 async function updateTokenOnServer(newToken) {
-  const storedToken = await AsyncStorage.getItem('token');
+  const storedToken = await AsyncStorage.getItem("token");
   try {
     if (storedToken) {
       await fetch(`${API_BASE_URL}service-provider/update-expo-token`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${storedToken}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${storedToken}`,
         },
         body: JSON.stringify({ token: newToken, device: Platform.OS }),
       });
     }
-
   } catch (error) {
-    console.error('Failed to update the token on the server', error);
+    console.error("Failed to update the token on the server", error);
   }
 }
 
-
 export default function App() {
   const Stack = createStackNavigator();
-  const [initialRoute, setInitialRoute] = useState(''); // Default initial route
+  const [initialRoute, setInitialRoute] = useState(""); // Default initial route
 
-  const [expoPushToken, setExpoPushToken] = useState('');
+  const [expoPushToken, setExpoPushToken] = useState("");
   const [notification, setNotification] = useState(undefined);
   const notificationListener = useRef();
   const responseListener = useRef();
@@ -170,19 +181,23 @@ export default function App() {
       }
     };
 
-    managePushToken().catch(error => setExpoPushToken(`${error}`));
+    managePushToken().catch((error) => setExpoPushToken(`${error}`));
 
-    notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
-      setNotification(notification);
-    });
+    notificationListener.current =
+      Notifications.addNotificationReceivedListener((notification) => {
+        setNotification(notification);
+      });
 
-    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-      console.log(response);
-    });
+    responseListener.current =
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        console.log(response);
+      });
 
     return () => {
       if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(notificationListener.current);
+        Notifications.removeNotificationSubscription(
+          notificationListener.current,
+        );
       }
       if (responseListener.current) {
         Notifications.removeNotificationSubscription(responseListener.current);
@@ -192,28 +207,25 @@ export default function App() {
 
   const getTokenAndLanguage = async () => {
     try {
-      const storedToken = await AsyncStorage.getItem('token');
-      const register_step = await AsyncStorage.getItem('register_step');
+      const storedToken = await AsyncStorage.getItem("token");
+      const register_step = await AsyncStorage.getItem("register_step");
 
-      const storedLanguage = await AsyncStorage.getItem('language');
+      const storedLanguage = await AsyncStorage.getItem("language");
       setStoredToken(storedToken);
       setStoredLanguage(storedLanguage);
       if (register_step == 2) {
-        setInitialRoute('SignupDocuments')
-      }
-      else if (register_step == 3) {
-        setInitialRoute('SignupGoals')
-      }
-
-      else if (storedToken && storedLanguage && register_step == 5) {
-        setInitialRoute('HomeScreen');
+        setInitialRoute("SignupDocuments");
+      } else if (register_step == 3) {
+        setInitialRoute("SignupGoals");
+      } else if (storedToken && storedLanguage && register_step == 5) {
+        setInitialRoute("HomeScreen");
       } else if (storedToken == null && register_step == 1) {
-        setInitialRoute('LoginScreen');
+        setInitialRoute("LoginScreen");
       } else {
-        setInitialRoute('LanguageSelection');
+        setInitialRoute("LanguageSelection");
       }
     } catch (error) {
-      console.error('Error reading data from AsyncStorage:', error);
+      console.error("Error reading data from AsyncStorage:", error);
     } finally {
       setIsLoading(false); // Set loading to false after data is fetched
     }
@@ -224,12 +236,14 @@ export default function App() {
     return (
       <View
         style={tw`flex-1 justify-center items-center bg-white`}
-        backgroundColor='#001F3F'
+        backgroundColor="#001F3F"
       >
-        <Text style={tw`text-15px text-white font-medium font-oswald_medium ml-15px mb-12px`}>
-          {'Language is updating. Please wait...'}
+        <Text
+          style={tw`text-15px text-white font-medium font-oswald_medium ml-15px mb-12px`}
+        >
+          {"Language is updating. Please wait..."}
         </Text>
-        <ActivityIndicator size='large' color='#00BFFF' />
+        <ActivityIndicator size="large" color="#00BFFF" />
       </View>
     );
   }
@@ -240,43 +254,133 @@ export default function App() {
         <Tracker />
 
         <NavigationContainer>
-          <View style={[tw``, { flex: 1, backgroundColor: '#041F37' }]}>
+          <View style={[tw``, { flex: 1, backgroundColor: "#041F37" }]}>
             <StatusBar style="light" backgroundColor="#041F37" />
             <KeyboardAvoidingView
               style={tw`flex-1`}
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? -100 : 0}
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              keyboardVerticalOffset={Platform.OS === "ios" ? -100 : 0}
             >
               <Stack.Navigator initialRouteName={initialRoute}>
-                <Stack.Screen name="LanguageSelection" options={{ headerShown: false }} component={LanguageSelection} />
-                <Stack.Screen name="LoginScreen" component={LoginScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="SignupScreen" component={SignupScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="SignupVerify" component={SignupVerify} options={{ headerShown: false }} />
-                <Stack.Screen name="SignupDocuments" component={SignupDocuments} options={{ headerShown: false }} />
-                <Stack.Screen name="SignupGoals" component={SignupGoals} options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="LanguageSelection"
+                  options={{ headerShown: false }}
+                  component={LanguageSelection}
+                />
+                <Stack.Screen
+                  name="LoginScreen"
+                  component={LoginScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SignupScreen"
+                  component={SignupScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SignupVerify"
+                  component={SignupVerify}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SignupDocuments"
+                  component={SignupDocuments}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SignupGoals"
+                  component={SignupGoals}
+                  options={{ headerShown: false }}
+                />
 
+                <Stack.Screen
+                  name="ForgotPasswordScreen"
+                  component={ForgotPasswordScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="HomeScreen"
+                  component={HomeScreen}
+                  options={{
+                    headerShown: false,
+                    gestureEnabled: false,
+                    gestureDirection: "horizontal",
+                  }}
+                />
+                <Stack.Screen
+                  name="BookingScreen"
+                  component={BookingScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="LeaveRequest"
+                  component={LeaveRequest}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="UploadCertificate"
+                  component={UploadCertificate}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="TeamDetails"
+                  component={TeamDetails}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="PackagesDetails"
+                  component={PackagesDetails}
+                  options={{ headerShown: false }}
+                />
 
+                <Stack.Screen
+                  name="DemoSession"
+                  component={DemoSession}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="RecordFitness"
+                  component={RecordFitness}
+                  options={{ headerShown: false }}
+                />
 
-                <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false, gestureEnabled: false, gestureDirection: 'horizontal' }} />
-                <Stack.Screen name="BookingScreen" component={BookingScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="DemoSession" component={DemoSession} options={{ headerShown: false }} />
-                <Stack.Screen name="RecordFitness" component={RecordFitness} options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="ProfileScreen"
+                  component={ProfileScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SummaryScreen"
+                  component={SummaryScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SummaryDetailsScreen"
+                  component={SummaryDetailsScreen}
+                  options={{ headerShown: false }}
+                />
 
-
-                <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="SummaryScreen" component={SummaryScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="SlotsScreen" component={SlotsScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="MyLanguageScreen" options={{ headerShown: false }} component={MyLanguageScreen} />
+                <Stack.Screen
+                  name="SlotsScreen"
+                  component={SlotsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="MyLanguageScreen"
+                  options={{ headerShown: false }}
+                  component={MyLanguageScreen}
+                />
               </Stack.Navigator>
             </KeyboardAvoidingView>
             {/* Toast Component */}
-            <Toast containerStyle={{ zIndex: 9999, }} topOffset={60} config={toastConfig} />
+            <Toast
+              containerStyle={{ zIndex: 9999 }}
+              topOffset={60}
+              config={toastConfig}
+            />
           </View>
         </NavigationContainer>
       </LanguageProvider>
-
     </Provider>
-
   );
 }

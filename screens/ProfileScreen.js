@@ -20,8 +20,6 @@ import Modal from "react-native-modal";
 import CustomerCareModal from "../modals/CustomerCareModal";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 import Nav from "../components/Nav";
-import { useDispatch } from "react-redux";
-import { clearCurrentSession } from "../slices/sessionsSlice";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -35,19 +33,18 @@ const ProfileScreen = () => {
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
-  const dispatch = useDispatch();
+
   const toggleModal = () => setModalVisible(!isModalVisible);
 
   const handleCustomerCare = () => {
     const url = `https://wa.me/message/IIONO2A52IABE1`;
     Linking.openURL(url).catch((err) =>
-      console.error("Couldn't load page", err)
+      console.error("Couldn't load page", err),
     );
   };
 
   const handleLogout = async () => {
     try {
-      dispatch(clearCurrentSession());
       await AsyncStorage.multiRemove([
         "code",
         "token",
@@ -65,45 +62,11 @@ const ProfileScreen = () => {
     }
   };
 
-  // delete
-  const handleDelete = async () => {
-    const token2 = await AsyncStorage.getItem("token");
-    if (token2) {
-      try {
-        const response = await fetch(`${API_BASE_URL}service-provider/delete`, {
-          headers: { Authorization: `Bearer ${token2}` },
-        });
-
-        const data = await response.json();
-        // if (data?.status === "ok") {
-        await AsyncStorage.multiRemove([
-          "code",
-          "token",
-          "name",
-          "expoPushToken",
-          "photo",
-          "nameAr",
-        ]);
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "LoginScreen" }],
-        });
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "LoginScreen" }],
-        });
-        // }
-      } catch (error) {
-        console.log("response error :", error);
-      }
-    }
-  };
-
   const confirmLogout = () => {
     Alert.alert(
       translations[language]?.page31?.translations?.alert5 || "Confirm",
       translations[language]?.page33?.translations?.alert1 ||
-      "Are you sure you want to log out?",
+        "Are you sure you want to log out?",
       [
         {
           text:
@@ -114,27 +77,7 @@ const ProfileScreen = () => {
           text: translations[language]?.page31?.translations?.alert1 || "Ok",
           onPress: handleLogout,
         },
-      ]
-    );
-  };
-
-  const confirmDelete = () => {
-    Alert.alert(
-      translations[language]?.page31?.translations?.alert5 || "Confirm",
-      language == "en"
-        ? "Are you sure you want to permanently delete your account?"
-        : "هل أنت متأكد أنك تريد حذف حسابك نهائيًا؟",
-      [
-        {
-          text:
-            translations[language]?.page31?.translations?.alert2 || "Cancel",
-          style: "cancel",
-        },
-        {
-          text: translations[language]?.page31?.translations?.alert1 || "Ok",
-          onPress: handleDelete,
-        },
-      ]
+      ],
     );
   };
   // console.log("roleAr. :",roleAr);
@@ -154,7 +97,7 @@ const ProfileScreen = () => {
       if (response.ok) {
         const data = await response.json();
         const profilePicResponse = await fetch(
-          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`
+          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`,
         );
         setProfilePicUri(data.data.service_provider_profile?.photo);
         setProfilePicStatus(profilePicResponse.status);
@@ -249,7 +192,14 @@ const ProfileScreen = () => {
                   //   icon: require("../assets/icons/certificate.png"),
                   //   screen: "UploadCertificate",
                   // },
-
+                  {
+                    title:
+                      roleAr === "24"
+                        ? "Team/Profile Details"
+                        : "Profile Details",
+                    icon: require("../assets/icons/certificate.png"),
+                    screen: roleAr === "24" ? "TeamDetails" : "PackagesDetails",
+                  },
                   {
                     title:
                       translations[language]?.page33?.translations?.label3 ||
@@ -264,7 +214,13 @@ const ProfileScreen = () => {
                     icon: require("../assets/icons/language.png"),
                     screen: "MyLanguageScreen",
                   },
-
+                  {
+                    title:
+                      translations[language]?.page33?.translations?.label44 ||
+                      "Leave Request",
+                    icon: require("../assets/icons/leave1.png"),
+                    screen: "LeaveRequest",
+                  },
                   //  {
                   //   title:
                   //     translations[language]?.page33?.translations?.label44||
@@ -291,7 +247,7 @@ const ProfileScreen = () => {
                               text: "Yes",
                               onPress: () => navigation.navigate(item.screen),
                             },
-                          ]
+                          ],
                         );
                       } else {
                         navigation.navigate(item.screen);
@@ -308,14 +264,7 @@ const ProfileScreen = () => {
                         style={styles.cardIcon}
                         resizeMode="contain"
                       />
-                      <Text
-                        style={[
-                          styles.cardText,
-                          { fontSize: language == "en" ? 14 : 12 },
-                        ]}
-                      >
-                        {item.title}
-                      </Text>
+                      <Text style={styles.cardText}>{item.title}</Text>
                     </LinearGradient>
                   </TouchableOpacity>
                 ))}
@@ -327,12 +276,7 @@ const ProfileScreen = () => {
                   style={styles.outlineButton}
                   onPress={toggleModal}
                 >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
+                  <Text style={styles.outlineText}>
                     {translations[language]?.page33?.translations?.button1 ||
                       "Customer Care"}
                   </Text>
@@ -353,12 +297,7 @@ const ProfileScreen = () => {
                   style={[styles.outlineButton]}
                   onPress={confirmLogout}
                 >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
+                  <Text style={[styles.outlineText]}>
                     {translations[language]?.page33?.translations?.button2 ||
                       "Logout"}
                   </Text>
@@ -368,20 +307,6 @@ const ProfileScreen = () => {
           )}
         </ScrollView>
       </LinearGradient>
-
-      {/* Fixed Delete Button at Bottom */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={styles.deleteButtonFixed}
-        onPress={confirmDelete}
-      >
-        <Text
-          style={[styles.deleteText, { fontSize: language == "en" ? 16 : 13 }]}
-        >
-          {language == "en" ? "Delete" : "يمسح"}
-        </Text>
-      </TouchableOpacity>
-
       <Nav />
     </View>
   );
@@ -469,25 +394,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     marginBottom: 12,
   },
-
-  deleteButtonFixed: {
-    position: "absolute",
-    bottom: 80,
-    left: 20,
-    right: 20,
-    borderColor: "#f22500",
-    borderWidth: 1.5,
-    borderRadius: 10,
-    paddingVertical: 14,
-    zIndex: 999,
-  },
-  deleteText: {
-    color: "white",
-    textAlign: "center",
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-
   outlineText: {
     color: "white",
     textAlign: "center",

@@ -1,209 +1,227 @@
-import { StyleSheet, Text, View, TouchableOpacity, Linking, Alert, Pressable } from 'react-native'
-import React, { useContext, useState } from 'react'
-import tailwind from 'twrnc'
-import { Feather } from '@expo/vector-icons';
-import moment from 'moment';
-import UpdateStatusModal from '../modals/UpdateStatusModal';
-import Modal from 'react-native-modal';
-import ParqModal from '../modals/ParqModal';
-import GoalsModal from '../modals/GoalsModal';
-import { LanguageContext } from '../context/LanguageContext';
-import { useNavigation } from '@react-navigation/native';
+import React, { useContext, useState } from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Linking,
+  Alert,
+} from "react-native";
+import { Feather } from "@expo/vector-icons";
+import moment from "moment";
+import Modal from "react-native-modal";
+import tailwind from "twrnc";
+import UpdateStatusModal from "../modals/UpdateStatusModal";
+import ParqModal from "../modals/ParqModal";
+import GoalsModal from "../modals/GoalsModal";
+import { LanguageContext } from "../context/LanguageContext";
+import { useNavigation } from "@react-navigation/native";
 
-const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
-  const { language, translations,tr } = useContext(LanguageContext);
+const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
+  const { language, translations, tr } = useContext(LanguageContext);
   const nav = useNavigation();
-  
+
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
-  const [showCallButton, setShowCallButton] = useState(false);
 
-  const sessionDateTime = sessionData?.date + 'T' + sessionData?.time;
+  const sessionDateTime = `${sessionData?.date}T${sessionData?.time}`;
 
-  const toggleModal = () => {
-    setModalVisible(!isModalVisible);
+  const toggleModal = () => setModalVisible(!isModalVisible);
+  const toggleModal2 = () => setModalVisible2(!isModalVisible2);
+  const toggleModal3 = () => setModalVisible3(!isModalVisible3);
+
+  const calculateTimeDifference = (dateTime) => {
+    const sessionDate = moment(dateTime);
+    const currentTime = moment();
+    return sessionDate.diff(currentTime, "hours");
   };
-
-  const toggleModal2 = () => {
-    setModalVisible2(!isModalVisible2);
-  };
-
-  const toggleModal3 = () => {
-    setModalVisible3(!isModalVisible3);
-  };
-  
 
   const openGoogleMaps = () => {
-    const latitude = sessionData?.user_address?.latitude; // Using optional chaining
-    const longitude = sessionData?.user_address?.longitude; // Using optional chaining
+    const { latitude, longitude } = sessionData?.user_address || {};
     if (latitude && longitude) {
-      const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-      Linking.openURL(url).catch(err => console.error("Couldn't load page", err));
-    } else {
-      console.error("Latitude or longitude is missing");
+      Linking.openURL(
+        `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
+      );
     }
   };
 
   const handleCall = () => {
-    const differenceInHours = calculateTimeDifference(sessionDateTime);
-
-    if (differenceInHours <= sessionData.limit) {
-      const phoneNumberWithoutSpaces = sessionData?.order?.mobile?.replace(/\s/g, ''); // Using optional chaining
-      if (phoneNumberWithoutSpaces) {
-        const phoneUrl = `tel:${phoneNumberWithoutSpaces}`;
-        Linking.openURL(phoneUrl);
-      } else {
-        console.error("Phone number is missing");
-      }
+    const diff = calculateTimeDifference(sessionDateTime);
+    if (diff <= sessionData.limit) {
+      const phone = sessionData?.order?.mobile?.replace(/\s/g, "");
+      Linking.openURL(`tel:${phone}`);
     } else {
       Alert.alert(
-        translations[language]?.page31?.translations?.alert3 || 'Error',
-        translations[language]?.page32?.translations?.error5 || 'You can contact customer within 24 hours of session.',
-        [{
-          text: translations[language]?.page31?.translations?.alert1 || 'Ok',
-        },
-        ]
+        "Error",
+        "You can contact the customer within 24 hours of session.",
       );
     }
   };
 
   const handleChat = () => {
-    const differenceInHours = calculateTimeDifference(sessionDateTime);
-    const whatsappMessage = 'Session Name :' + sessionData?.order?.orderitems[0]?.product?.title + ' \n'
-      + 'Customer Name: ' + sessionData?.order?.name + ' \n'
-      + 'Date: ' + sessionData.date + ' \n'
-      + 'Time: ' + moment(sessionData.time, 'HH:mm:ss').format('hh:mm A') + ' \n';
-    const whatsappMessageUri = encodeURIComponent(whatsappMessage);
+    const diff = calculateTimeDifference(sessionDateTime);
+    const msg =
+      `Session: ${sessionData?.order?.orderitems[0]?.product?.title}\n` +
+      `Customer: ${sessionData?.order?.name}\n` +
+      `Date: ${sessionData.date}\n` +
+      `Time: ${moment(sessionData.time, "HH:mm:ss").format("hh:mm A")}`;
+    const uri = encodeURIComponent(msg);
+    const phone = sessionData?.order?.mobile?.replace(/\s/g, "");
 
-    if (differenceInHours <= sessionData.limit) {
-      const phoneNumberWithoutSpaces = sessionData?.order?.mobile?.replace(/\s/g, ''); // Using optional chaining
-      if (phoneNumberWithoutSpaces) {
-        const phoneUrl = `https://wa.me/${phoneNumberWithoutSpaces}?text=` + whatsappMessageUri;
-        Linking.openURL(phoneUrl).catch(err => console.error("Couldn't load page", err));
-      } else {
-        console.error("Phone number is missing");
-      }
+    if (diff <= sessionData.limit) {
+      Linking.openURL(`https://wa.me/${phone}?text=${uri}`);
     } else {
       Alert.alert(
-        translations[language]?.page31?.translations?.alert3 || 'Error',
-        translations[language]?.page32?.translations?.error5 || 'You can contact customer within 24 hours of session.',
-        [{
-          text: translations[language]?.page31?.translations?.alert1 || 'Ok',
-        },
-        ]
+        "Error",
+        "You can contact the customer within 24 hours of session.",
       );
     }
   };
 
-  
-  const calculateTimeDifference = (sessionDateTime) => {
-    const sessionDate = moment(sessionDateTime);
-    const currentTime = moment();
-    const differenceInHours = sessionDate.diff(currentTime, 'hours');
-    return differenceInHours;
-  };
-
   return (
-    <View style={[tailwind`m-5 p-5 rounded-md`, { backgroundColor: '#041F37' }]}>
-    <View style={[tailwind`flex-row justify-between`, ]}>
+    <View style={styles.cardContainer}>
+      {/* Header */}
+      <View style={styles.headerRow}>
+        <Text style={styles.sessionTitle}>
+          {language === "ar"
+            ? sessionData?.order?.orderitems[0]?.product?.title_ar
+            : sessionData?.order?.orderitems[0]?.product?.title}
+        </Text>
 
-     {sessionData && sessionData?.order?.orderitems[0]?.product?.title && ( // Check if sessionData is not null and product title is available
-        <Text style={tailwind`text-l text-white`}>{language === 'ar' ? sessionData?.order?.orderitems[0]?.product.title_ar : sessionData?.order?.orderitems[0]?.product.title}</Text>
+        {(sessionData?.order?.package_id === 384 ||
+          sessionData?.order?.orderitems[0]?.product_id === 384) && (
+          <TouchableOpacity
+            style={styles.fitnessBtn}
+            onPress={() =>
+              nav.navigate("RecordFitness", { id: sessionData?.order?.user_id })
+            }
+          >
+            <Text style={styles.fitnessBtnText}>{tr[language].btn}</Text>
+          </TouchableOpacity>
         )}
-        { sessionData?.order?.package_id=== 384 &&
-        <TouchableOpacity style={tailwind`text-l text-white px-4 py-2 rounded-md bg-[#114567]`} onPress={()=> nav.navigate('RecordFitness', {id:sessionData?.order.user_id})}>
-          <Text style={tailwind`text-l text-white`}>{tr[language].btn}</Text>
-        </TouchableOpacity>
-        }
-
       </View>
 
-      <View style={tailwind`flex-row justify-between`}>
-        <View>
-        <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label3 || 'Customer Name'}</Text>
-          {sessionData && sessionData?.order?.name && ( // Check if sessionData is not null and name is available
-            <Text style={[tailwind`text-white mt-1 text-l font-bold`, { alignSelf: language === 'ar' ? 'flex-start' : 'flex-start' }]}>{sessionData?.order?.name}</Text>
-            )}
-          <View style={tailwind`flex-row justify-between`}>
-          <TouchableOpacity
-              onPress={toggleModal2}
-            >
-              <Text style={[tailwind`text-white m-1`, styles.link]}>{translations[language]?.page32?.translations?.link2 || 'PARQ'}</Text>
+      {/* User Info */}
+      <View style={styles.rowBetween}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.label}>Customer</Text>
+          <Text style={styles.value}>{sessionData?.order?.name}</Text>
+
+          <View style={styles.linkRow}>
+            <TouchableOpacity onPress={toggleModal2}>
+              <Text style={styles.link}>PARQ</Text>
             </TouchableOpacity>
-            <Modal
-              isVisible={isModalVisible2}
-              onBackdropPress={toggleModal2}
-              style={tailwind`m-0 justify-end`}
-              animationIn="slideInUp"
-              animationOut="slideOutDown"
-            ><ParqModal tModal={toggleModal2} parq={sessionData?.order?.parq} /></Modal>
-
-
             <TouchableOpacity onPress={toggleModal3}>
-               <Text style={[tailwind`text-white m-1`, styles.link]}>{translations[language]?.page32?.translations?.link3 || 'Goals'}</Text>
+              <Text style={styles.link}>Goals</Text>
             </TouchableOpacity>
-            <Modal
-              isVisible={isModalVisible3}
-              onBackdropPress={toggleModal3}
-              style={tailwind`m-0 justify-end`}
-              animationIn="slideInUp"
-              animationOut="slideOutDown"
-            ><GoalsModal tModal={toggleModal3} goals={sessionData?.order?.user?.user_goals} custom_goal={sessionData?.order?.user?.userprofile?.custom_goal} /></Modal>
           </View>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label2 || 'Gender'}</Text>
-          {sessionData && sessionData?.order?.user?.userprofile?.gender && ( // Check if sessionData is not null and gender is available
-            <Text style={tailwind`text-white mt-1 text-l font-bold capitalize`}>{sessionData?.order?.user?.userprofile?.gender}</Text>
-          )}
+
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.label}>Gender</Text>
+          <Text style={styles.value}>
+            {sessionData?.order?.user?.userprofile?.gender}
+          </Text>
         </View>
       </View>
 
-      <View style={tailwind`flex-row justify-between`}>
-      <View>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label5 || 'Date'}</Text>
-          {sessionData && sessionData.date && ( // Check if sessionData is not null and date is available
-            <Text style={tailwind`text-white mt-1 text-l font-bold`}>{sessionData.date}</Text>
-          )}
+      {/* Date & Time */}
+      <View style={styles.rowBetween}>
+        <View>
+          <Text style={styles.label}>Date</Text>
+          <Text style={styles.value}>{sessionData?.date}</Text>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[tailwind`text-white mt-5`, styles.label]}>{translations[language]?.page32?.translations?.label4 || 'Time'}</Text>
-          {sessionData && sessionData.time && ( // Check if sessionData is not null and time is available
-            <Text style={tailwind`text-white mt-1 text-l font-bold`}>{moment(sessionData.time, 'HH:mm:ss').format('hh:mm A')}</Text>
-          )}
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.label}>Time</Text>
+          <Text style={styles.value}>
+            {moment(sessionData?.time, "HH:mm:ss").format("hh:mm A")}
+          </Text>
         </View>
       </View>
 
+      {/* Location */}
       <TouchableOpacity onPress={openGoogleMaps}>
-        <View style={[tailwind`flex-row justify-between p-2 rounded-md mt-5`, styles.card]}>
-          <Feather name="map" size={15} color="#D2D2D2" style={[tailwind`p-2 rounded-md`]} />
-          {sessionData && sessionData.user_address?.address && ( // Check if sessionData is not null and address is available
-            <Text style={[tailwind`text-white flex-wrap`, styles.label]}>{sessionData.user_address.address}</Text>
-          )}
-
-          <Feather name="compass" size={15} color="#D2D2D2" style={[tailwind`p-2 rounded-md`]} />
-
+        <View style={styles.locationBox}>
+          <Feather name="map-pin" size={18} color="#A8C3DC" />
+          <Text numberOfLines={2} style={styles.locationText}>
+            {sessionData?.user_address?.address}
+          </Text>
+          <Feather name="external-link" size={16} color="#A8C3DC" />
         </View>
       </TouchableOpacity>
 
-      <View style={tailwind`flex-row justify-between items-center mt-5`}>
-      <Text style={[tailwind`text-white capitalize`, styles.status]}>{sessionStatus}</Text>
-      <View style={{ alignSelf: 'flex-end' }}>
-          <TouchableOpacity
-            style={tailwind`px-2 py-2 rounded-md border-2 border-white`}
-            onPress={toggleModal}
-          >
-             <Text style={tailwind`text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
-          </TouchableOpacity>
+      {/* Status + Update */}
+      <View style={styles.rowBetween}>
+        <View
+          style={[
+            styles.statusBadge,
+            { backgroundColor: "rgba(51,185,120,0.15)" },
+          ]}
+        >
+          <Text style={styles.statusText}>{sessionStatus}</Text>
         </View>
+        <TouchableOpacity style={styles.updateBtn} onPress={toggleModal}>
+          <Text style={styles.updateBtnText}>Update Status</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Chat & Call Buttons */}
+      <View style={styles.footerRow}>
+        <TouchableOpacity style={styles.footerBtn} onPress={handleChat}>
+          <Feather name="message-circle" size={16} color="#fff" />
+          <Text style={styles.footerBtnText}>Chat</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.footerBtn} onPress={handleCall}>
+          <Feather name="phone" size={16} color="#fff" />
+          <Text style={styles.footerBtnText}>Call</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Modals */}
+
+      <View
+        style={
+          {
+            // backgroundColor: "#06223D",
+            // padding: 20,
+            // borderTopLeftRadius: 25,
+            // borderTopRightRadius: 25,
+          }
+        }
+      >
+        <Modal
+          isVisible={isModalVisible2}
+          onBackdropPress={toggleModal2}
+          style={{ margin: 0, justifyContent: "flex-end" }}
+          animationIn="slideInUp"
+          animationOut="slideOutDown"
+        >
+          <ParqModal tModal={toggleModal2} parq={sessionData?.order?.parq} />
+        </Modal>
+
+        <Modal
+          isVisible={isModalVisible3}
+          onBackdropPress={toggleModal3}
+          style={{ margin: 0, justifyContent: "flex-end" }}
+          animationIn="slideInUp"
+          animationOut="slideOutDown"
+        >
+          <GoalsModal
+            tModal={toggleModal3}
+            goals={sessionData?.order?.user?.user_goals}
+            custom_goal={sessionData?.order?.user?.userprofile?.custom_goal}
+          />
+        </Modal>
+
         <Modal
           isVisible={isModalVisible}
           onBackdropPress={toggleModal}
-          style={tailwind`m-0 justify-end`}
+          style={{ margin: 0, justifyContent: "flex-end" }}
           animationIn="slideInUp"
           animationOut="slideOutDown"
-        ><UpdateStatusModal
+        >
+          <UpdateStatusModal
             sessionId={sessionData?.id}
             setSessionStatus={setSessionStatus}
             tModal={toggleModal}
@@ -211,38 +229,130 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus, }) => {
             sessionStatus={sessionStatus}
           />
         </Modal>
-
       </View>
-
-       <View style={tailwind`flex-row justify-between items-center mt-5 p-5 border-t border-black`}>
-        <TouchableOpacity onPress={handleChat} style={[tailwind`border-black border-1 rounded-md w-16 p-2 pl-2`, styles.card]}>
-          <Text style={tailwind`text-white font-bold text-center`}>{translations[language]?.page32?.translations?.button3 || 'Chat'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleCall} style={[tailwind`border-black border-1 rounded-md w-16 p-2 pl-2`, styles.card]}>
-          <Text style={tailwind`text-white font-bold text-center`}>{translations[language]?.page32?.translations?.button2 || 'Call'}</Text>
-        </TouchableOpacity>
-      </View>
-
     </View>
-  )
-}
+  );
+};
 
-export default SessionCard
+export default SessionCard;
 
 const styles = StyleSheet.create({
-  link: {
-    color: '#359EFF',
-    textDecorationLine: 'underline',
+  cardContainer: {
+    margin: 16,
+    padding: 20,
+    borderRadius: 16,
+    backgroundColor: "rgba(10, 31, 61, 0.8)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  sessionTitle: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "600",
+    flex: 1,
+    flexWrap: "wrap",
+  },
+  fitnessBtn: {
+    backgroundColor: "#00BFFF",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  fitnessBtnText: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 16,
   },
   label: {
-    color: '#B3B3B3',
-    flexShrink: 1,
-    maxWidth: '100%',
+    color: "#9FB3C8",
+    fontSize: 13,
   },
-  card: {
-    backgroundColor: '#0A3356'
+  value: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "500",
+    marginTop: 4,
   },
-  status: {
-    color: 'rgba(51, 185, 120, 0.65)'
-  }
-})
+  linkRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 8,
+  },
+  link: {
+    color: "#4DA6FF",
+    fontSize: 13,
+    textDecorationLine: "underline",
+  },
+  locationBox: {
+    backgroundColor: "#0A3356",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 16,
+  },
+  locationText: {
+    color: "#E0EAF3",
+    flex: 1,
+    fontSize: 13,
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+  },
+  statusText: {
+    color: "#33B978",
+    fontWeight: "600",
+    fontSize: 13,
+    textTransform: "capitalize",
+  },
+  updateBtn: {
+    backgroundColor: "linear-gradient(90deg, #1E90FF, #00BFFF)",
+    backgroundColor: "#0078D7",
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  updateBtnText: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+  footerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.05)",
+    paddingTop: 16,
+  },
+  footerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0E6AAD",
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    gap: 8,
+  },
+  footerBtnText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+});
