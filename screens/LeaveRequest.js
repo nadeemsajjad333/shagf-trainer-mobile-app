@@ -129,87 +129,114 @@ const FormHeader = React.memo(
     submitting,
     loading,
     submitLeave,
+    translations,
+    language,
   }) => (
-    <>
-      {leaveTypes.length > 0 && (
-        <CustomDropdown
-          label="Leave Type"
-          placeholder="Select Leave Type"
-          data={leaveTypes}
-          selectedValue={leaveTypes.find((item) => item.id === type)}
-          onSelect={(item) => setType(item.id)}
-        />
-      )}
+    console.log("FormHeader render", leaveTypes),
+    (
+      <>
+        {leaveTypes.length > 0 && (
+          <CustomDropdown
+            label={
+              translations[language]?.page33?.translations?.label6 ||
+              "Leave Type"
+            }
+            placeholder={
+              translations[language]?.page33?.translations?.placeholder1 ||
+              "Select Leave Type"
+            }
+            data={leaveTypes}
+            selectedValue={leaveTypes.find((item) => item.id === type)}
+            onSelect={(item) => setType(item.id)}
+          />
+        )}
 
-      <TouchableOpacity
-        style={styles.input}
-        onPress={() => setShowStartPicker(true)}
-      >
-        <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
-          {startDate || "Select Start Date"}
-        </Text>
-      </TouchableOpacity>
-      {showStartPicker && (
-        <DateTimePicker
-          value={startDate ? new Date(startDate) : new Date()}
-          mode="date"
-          display="spinner"
-          maximumDate={endDate ? new Date(endDate) : undefined}
-          onChange={(e, date) => {
-            setShowStartPicker(false);
-            if (date) setStartDate(date.toISOString().split("T")[0]);
-          }}
-        />
-      )}
-
-      <TouchableOpacity
-        style={styles.input}
-        onPress={() => setShowEndPicker(true)}
-      >
-        <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
-          {endDate || "Select End Date"}
-        </Text>
-      </TouchableOpacity>
-      {showEndPicker && (
-        <DateTimePicker
-          value={endDate ? new Date(endDate) : new Date()}
-          mode="date"
-          display="spinner"
-          minimumDate={startDate ? new Date(startDate) : undefined}
-          onChange={(e, date) => {
-            setShowEndPicker(false);
-            if (date) setEndDate(date.toISOString().split("T")[0]);
-          }}
-        />
-      )}
-
-      <TextInput
-        style={[styles.input, { height: 90, textAlignVertical: "top" }]}
-        placeholder="Reason for leave"
-        placeholderTextColor="#aaa"
-        value={reason}
-        onChangeText={setReason}
-        multiline
-      />
-
-      <TouchableOpacity
-        onPress={submitLeave}
-        style={styles.submitButton}
-        disabled={loading}
-      >
-        <LinearGradient
-          colors={["#3CD278", "#007A52"]}
-          style={styles.submitGradient}
+        <TouchableOpacity
+          style={styles.input}
+          onPress={() => setShowStartPicker((prev) => !prev)}
         >
-          <Text style={styles.submitText}>
-            {submitting ? "Submitting..." : "Submit Leave"}
+          <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
+            {startDate ||
+              translations[language]?.page33?.translations?.text1 ||
+              "Select Start Date"}
           </Text>
-        </LinearGradient>
-      </TouchableOpacity>
+        </TouchableOpacity>
+        {showStartPicker && (
+          <DateTimePicker
+            value={startDate ? new Date(startDate) : new Date()}
+            mode="date"
+            display="spinner"
+            themeVariant="dark"
+            maximumDate={endDate ? new Date(endDate) : undefined}
+            onChange={(e, date) => {
+              setShowStartPicker((prev) => !prev);
+              if (date) setStartDate(date.toISOString().split("T")[0]);
+            }}
+          />
+        )}
 
-      {/* Leave History */}
-      <Text style={styles.sectionTitle}>My Leave History</Text>
-    </>
+        <TouchableOpacity
+          style={styles.input}
+          onPress={() => setShowEndPicker((prev) => !prev)}
+        >
+          <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
+            {endDate ||
+              translations[language]?.page33?.translations?.text2 ||
+              "Select End Date"}
+          </Text>
+        </TouchableOpacity>
+        {showEndPicker && (
+          <DateTimePicker
+            value={endDate ? new Date(endDate) : new Date()}
+            mode="date"
+            display="spinner"
+            themeVariant="dark"
+            minimumDate={startDate ? new Date(startDate) : undefined}
+            onChange={(e, date) => {
+              setShowEndPicker(false);
+              if (date) setEndDate(date.toISOString().split("T")[0]);
+            }}
+          />
+        )}
+
+        <TextInput
+          style={[styles.input, { height: 90, textAlignVertical: "top" }]}
+          placeholder={
+            translations[language]?.page33?.translations?.placeholder2 ||
+            "Reason for leave"
+          }
+          placeholderTextColor="#aaa"
+          value={reason}
+          onChangeText={setReason}
+          multiline
+        />
+
+        <TouchableOpacity
+          onPress={submitLeave}
+          style={styles.submitButton}
+          disabled={loading}
+        >
+          <LinearGradient
+            colors={["#3CD278", "#007A52"]}
+            style={styles.submitGradient}
+          >
+            <Text style={styles.submitText}>
+              {submitting
+                ? translations[language]?.page33?.translations?.text4 ||
+                  "Submitting..."
+                : translations[language]?.page33?.translations?.text3 ||
+                  "Submit Leave"}
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
+
+        {/* Leave History */}
+        <Text style={styles.sectionTitle}>
+          {translations[language]?.page33?.translations?.title2 ||
+            "My Leave History"}
+        </Text>
+      </>
+    )
   ),
 );
 
@@ -226,7 +253,16 @@ export const LeaveRequest = () => {
   const [submitting, setSubmitting] = useState(false);
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
-  const [leaveTypes, setLeaveTypes] = useState([]);
+  const [leaveTypesRaw, setLeaveTypesRaw] = useState([]);
+  console.log("selected language : ", language);
+
+  const formattedLeaveTypes = useMemo(() => {
+    return leaveTypesRaw.map((item) => ({
+      ...item,
+      name: language === "ar" ? item.name_ar : item.name,
+      value: item.id,
+    }));
+  }, [leaveTypesRaw, language]);
 
   const fetchLeaves = async () => {
     const storedToken = await AsyncStorage.getItem("token");
@@ -243,6 +279,7 @@ export const LeaveRequest = () => {
       );
       const json = await response?.json();
       if (Array.isArray(json.data)) {
+        console.log("employee leaves : ", json.data);
         setLeaves(json.data);
       } else {
         setLeaves([json]);
@@ -273,9 +310,10 @@ export const LeaveRequest = () => {
       // console.log("logged123: ", json);
 
       if (Array.isArray(json.data)) {
-        setLeaveTypes(json.data);
+        console.log("leave types : ", json.data);
+        setLeaveTypesRaw(json.data);
       } else {
-        setLeaveTypes([json]);
+        setLeaveTypesRaw([json]);
       }
     } catch (error) {
       console.error("Error fetching leaves:", error);
@@ -309,7 +347,7 @@ export const LeaveRequest = () => {
             Authorization: `Bearer ${storedToken}`,
           },
           body: JSON.stringify({
-            type: leaveTypes.find((item) => item.id === type).name,
+            type: leaveTypesRaw.find((item) => item.id === type)?.name || "",
             start_date: startDate,
             end_date: endDate,
             reason,
@@ -337,7 +375,7 @@ export const LeaveRequest = () => {
     } finally {
       setSubmitting(false);
     }
-  }, [type, startDate, endDate, reason, leaveTypes]);
+  }, [type, startDate, endDate, reason, leaveTypesRaw]);
 
   const getStatusStyle = useCallback((status) => {
     switch (status?.toLowerCase()) {
@@ -360,17 +398,29 @@ export const LeaveRequest = () => {
       <View style={styles.cardRow}>
         <View style={styles.titleContainer}>
           <Text style={styles.cardTitle} numberOfLines={1} ellipsizeMode="tail">
-            {item.type?.toUpperCase()} Leave
+            {item.type?.toUpperCase()}
           </Text>
         </View>
         <Text style={[styles.statusBadge, getStatusStyle(item.status)]}>
           {item.status}
         </Text>
       </View>
-      <Text style={styles.cardText}>From: {item.start_date}</Text>
-      <Text style={styles.cardText}>To: {item.end_date}</Text>
-      <Text style={styles.cardText}>Days: {item.leave_days}</Text>
-      <Text style={styles.cardReason}>Reason: {item.reason}</Text>
+      <Text style={styles.cardText}>
+        {translations[language]?.page33?.translations?.text5 || "From: "}{" "}
+        {item.start_date}
+      </Text>
+      <Text style={styles.cardText}>
+        {translations[language]?.page33?.translations?.text6 || "To: "}{" "}
+        {item.end_date}
+      </Text>
+      <Text style={styles.cardText}>
+        {translations[language]?.page33?.translations?.text7 || "Days: "}{" "}
+        {item.leave_days}
+      </Text>
+      <Text style={styles.cardReason}>
+        {translations[language]?.page33?.translations?.text8 || "Reason: "}{" "}
+        {item.reason}
+      </Text>
     </LinearGradient>
   ));
 
@@ -391,7 +441,8 @@ export const LeaveRequest = () => {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>
-            {translations[language]?.page30?.translations?.title123 ||
+            {(translations &&
+              translations[language]?.page33?.translations?.title3) ||
               "Leave Request"}
           </Text>
 
@@ -427,7 +478,6 @@ export const LeaveRequest = () => {
           keyboardShouldPersistTaps="always"
         >
           <FormHeader
-            leaveTypes={leaveTypes}
             type={type}
             setType={setType}
             startDate={startDate}
@@ -443,6 +493,9 @@ export const LeaveRequest = () => {
             submitting={submitting}
             loading={loading}
             submitLeave={submitLeave}
+            translations={translations}
+            language={language}
+            leaveTypes={formattedLeaveTypes}
           />
 
           {loading ? (
