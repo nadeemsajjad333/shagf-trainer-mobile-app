@@ -22,7 +22,7 @@
         "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "22"
+      "buildNumber": "23"
     },
     "android": {
       "permissions": [

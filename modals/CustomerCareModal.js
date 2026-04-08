@@ -82,12 +82,14 @@ const CustomerCareModal = ({ tModal, goals, custom_goal }) => {
                     </Text>
                     <View style={tailwind`flex-row justify-between`}>
                         <TouchableOpacity
+                        activeOpacity={0.5}
                             style={tailwind`px-4 py-4 rounded-md border-2 border-white mb-5 w-1/2 mr-2`}
                             onPress={whatsappCustomerCare}
                         >
                             <Text style={tailwind`text-white text-center`}>{translations[language]?.page33?.translations?.button4 || 'Call'}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
+                        activeOpacity={0.5}
                             style={tailwind`px-4 py-4 rounded-md border-2 border-white mb-5 w-1/2`}
                             onPress={callCustomerCare}
                         >

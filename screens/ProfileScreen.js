@@ -89,7 +89,7 @@ const ProfileScreen = () => {
           index: 0,
           routes: [{ name: "LoginScreen" }],
         });
-        // } 
+        // }
       } catch (error) {
         console.log("response error :", error);
       }
@@ -247,6 +247,14 @@ const ProfileScreen = () => {
                   //   screen: "UploadCertificate",
                   // },
 
+                 {
+                    title:
+                      roleAr === "24"
+                        ? "Team/Profile Details"
+                        : "Profile Details",
+                    icon: require("../assets/icons/certificate.png"),
+                    screen: roleAr === "24" ? "TeamDetails" : "PackagesDetails",
+                  },
                   {
                     title:
                       translations[language]?.page33?.translations?.label3 ||
@@ -260,6 +268,13 @@ const ProfileScreen = () => {
                       "Language",
                     icon: require("../assets/icons/language.png"),
                     screen: "MyLanguageScreen",
+                  },
+                  {
+                    title:
+                      translations[language]?.page33?.translations?.label44 ||
+                      "Leave Request",
+                    icon: require("../assets/icons/leave1.png"),
+                    screen: "LeaveRequest",
                   },
 
                   //  {
@@ -279,15 +294,8 @@ const ProfileScreen = () => {
                           "Team Details",
                           "would you like to view team details",
                           [
-                            {
-                              text: "No",
-                              onPress: () =>
-                                navigation.navigate("PackagesDetails"),
-                            },
-                            {
-                              text: "Yes",
-                              onPress: () => navigation.navigate(item.screen),
-                            },
+                            { text: "No", onPress: () => navigation.navigate('PackagesDetails') },
+                            { text: "Yes", onPress: () => navigation.navigate(item.screen) },
                           ]
                         );
                       } else {
@@ -383,6 +391,7 @@ const ProfileScreen = () => {
     </View>
   );
 };
+
 
 export default ProfileScreen;
 
