@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import * as Location from "expo-location";
 import { startTracking, stopTracking } from "./TrackingService";
 import { LanguageContext } from "../../context/LanguageContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getOrSubscribeChannel } from "../pusher";
 
 const Tracker = () => {
   const session = useSelector((s) => s.sessions.currentSession);
@@ -158,65 +160,132 @@ const Tracker = () => {
   };
 
   // Tracker.js
+  // useEffect(() => {
+  //   console.log(
+  //     "[Tracker] ▶ Effect triggered, session:",
+  //     session?.id,
+  //     session?.status,
+  //   );
+  //   if (!session || session.status !== "enroute") {
+  //     stopTracking();
+  //     if (watchRef.current) {
+  //       watchRef.current.remove();
+  //       watchRef.current = null;
+  //     }
+  //     return;
+  //   }
+
+  //   (async () => {
+  //     const ok = await ensurePermissions();
+  //     if (!ok) return;
+
+  //     const rideId = session.data?.id || session.id;
+  //     const channelName = `private-trainer.session.${rideId}`;
+  //     // Subscribe to Pusher channel (required for client events)
+  //     try {
+  //       await getOrSubscribeChannel(channelName);
+  //     } catch (err) {
+  //       console.error("[Tracker] Failed to subscribe to Pusher channel:", err);
+  //     }
+
+  //     startTracking();
+
+  //     // Foreground GPS watcher — only for logging or UI
+  //     // if (!watchRef.current) {
+  //     //     console.log('[Tracker] 👁️ Starting foreground GPS watcher');
+  //     //     watchRef.current = await Location.watchPositionAsync(
+  //     //         {
+  //     //             accuracy: Location.Accuracy.Highest,
+  //     //             timeInterval: 2000,
+  //     //             distanceInterval: 1,
+  //     //         },
+  //     //         loc => {
+  //     //             if (!loc) return;
+  //     //             console.log(`[Tracker] 📍 Live GPS: ${loc.coords.latitude}, ${loc.coords.longitude}`,
+  //     //                 'speed:', loc.coords.speed);
+  //     //         }
+  //     //     );
+  //     // }
+  //   })();
+
+  //   const sub = AppState.addEventListener("change", (state) => {
+  //     if (state === "active") {
+  //       console.log("[Tracker] App foreground → ensure tracking");
+  //       startTracking(); // ensures background task is active
+  //     } else if (state === "background") {
+  //       console.log("[Tracker] App background");
+  //     }
+  //   });
+
+  //   return () => {
+  //     sub.remove();
+  //     // stopTracking();
+  //     if (watchRef.current) {
+  //       watchRef.current.remove();
+  //       watchRef.current = null;
+  //     }
+  //   };
+  // }, [session?.id, session?.status]);
+
+  const isStartingRef = useRef(false);
+
   useEffect(() => {
     console.log(
       "[Tracker] ▶ Effect triggered, session:",
       session?.id,
       session?.status,
     );
+
     if (!session || session.status !== "enroute") {
-      stopTracking();
+      console.log("[Tracker] Not enroute → stopping tracking");
+      stopTracking().catch(console.error);
       if (watchRef.current) {
         watchRef.current.remove();
         watchRef.current = null;
       }
+      isStartingRef.current = false;
       return;
     }
 
+    if (isStartingRef.current) {
+      console.log("[Tracker] Already starting, skipping duplicate call");
+      return;
+    }
+
+    isStartingRef.current = true;
+
     (async () => {
-      const ok = await ensurePermissions();
-      if (!ok) return;
+      try {
+        const ok = await ensurePermissions();
+        if (!ok) return;
 
-      console.log("[Tracker] ▶ Starting background tracking");
-      startTracking(); // only starts background updates
+        const rideId = session.data?.id || session.id;
+        const channelName = `private-trainer.session.${rideId}`;
 
-      // Foreground GPS watcher — only for logging or UI
-      // if (!watchRef.current) {
-      //     console.log('[Tracker] 👁️ Starting foreground GPS watcher');
-      //     watchRef.current = await Location.watchPositionAsync(
-      //         {
-      //             accuracy: Location.Accuracy.Highest,
-      //             timeInterval: 2000,
-      //             distanceInterval: 1,
-      //         },
-      //         loc => {
-      //             if (!loc) return;
-      //             console.log(`[Tracker] 📍 Live GPS: ${loc.coords.latitude}, ${loc.coords.longitude}`,
-      //                 'speed:', loc.coords.speed);
-      //         }
-      //     );
-      // }
+        await getOrSubscribeChannel(channelName);
+        await startTracking();
+      } catch (err) {
+        console.error("[Tracker] Failed to start tracking:", err);
+      } finally {
+        isStartingRef.current = false;
+      }
     })();
 
+    // AppState listener
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
+      if (state === "active" && session?.status === "enroute") {
         console.log("[Tracker] App foreground → ensure tracking");
-        startTracking(); // ensures background task is active
+        startTracking().catch(console.error);
       } else if (state === "background") {
         console.log("[Tracker] App background");
+        startTracking().catch(console.error);
       }
     });
 
     return () => {
       sub.remove();
-      // stopTracking();
-      if (watchRef.current) {
-        watchRef.current.remove();
-        watchRef.current = null;
-      }
     };
   }, [session?.id, session?.status]);
-
   return null;
 };
 

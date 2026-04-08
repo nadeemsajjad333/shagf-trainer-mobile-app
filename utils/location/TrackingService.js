@@ -1,33 +1,48 @@
 // TrackingService.js
-import * as Location from 'expo-location';
-import { TASK_NAME } from './BackgroundTask';
+import * as Location from "expo-location";
+import { TASK_NAME } from "./BackgroundTask";
 
 export const startTracking = async () => {
-  const hasStarted = await Location.hasStartedLocationUpdatesAsync(TASK_NAME);
-  if (hasStarted) {
-    console.log('[Tracking] Already running');
-    return;
-  }
-
-  console.log('[Tracking] ▶ Starting location updates');
-
   try {
+    const hasStarted = await Location.hasStartedLocationUpdatesAsync(TASK_NAME);
+    if (hasStarted) {
+      console.log("[Tracking] Already running");
+      return;
+    }
+
+    console.log("[Tracking] ▶ Starting location updates");
+
     await Location.startLocationUpdatesAsync(TASK_NAME, {
-      accuracy: Location.Accuracy.Highest,
-      distanceInterval: 10,
-      timeInterval: 10000,
+      accuracy: Location.Accuracy.Highest, // Use highest accuracy (GPS)
+      timeInterval: 0, // Request updates as fast as possible
+      distanceInterval: 0, // Request updates on any movement
+      deferredUpdatesInterval: 0, // Do not defer updates at the library level
+      deferredUpdatesDistance: 0, // Do not defer updates based on distance
       showsBackgroundLocationIndicator: true,
       pausesUpdatesAutomatically: false,
       foregroundService: {
-        notificationTitle: 'Tracking your ride',
-        notificationBody: 'Location tracking is active',
-        notificationColor: '#001A3D',
+        notificationTitle: "Tracking your ride",
+        notificationBody: "Location tracking is active",
+        notificationColor: "#001A3D",
       },
     });
 
-    console.log('[Tracking] ✅ Background location updates started');
+    // await Location.startLocationUpdatesAsync(TASK_NAME, {
+    //   accuracy: Location.Accuracy.Highest,
+    //   distanceInterval: 10,
+    //   timeInterval: 10000,
+    //   showsBackgroundLocationIndicator: true,
+    //   pausesUpdatesAutomatically: false,
+    //   foregroundService: {
+    //     notificationTitle: "Tracking your ride",
+    //     notificationBody: "Location tracking is active",
+    //     notificationColor: "#001A3D",
+    //   },
+    // });
+
+    console.log("[Tracking] ✅ Background location updates started");
   } catch (err) {
-    console.log('[Tracking] ❌ Failed to start tracking:', err.message);
+    console.error("[Tracking] ❌ Failed to start tracking:", err.message);
   }
 };
 
@@ -35,11 +50,10 @@ export const stopTracking = async () => {
   const hasStarted = await Location.hasStartedLocationUpdatesAsync(TASK_NAME);
 
   if (!hasStarted) {
-    console.log('[Tracking] Not running');
+    console.log("[Tracking] Not running");
     return;
   }
 
-  console.log('[Tracking] ⛔ Stopping location updates');
+  console.log("[Tracking] ⛔ Stopping location updates");
   await Location.stopLocationUpdatesAsync(TASK_NAME);
 };
-

@@ -133,7 +133,7 @@ const BookingScreen = () => {
 
   useEffect(() => {
     fetchSessionData();
-  }, [endDate, startDate, sessionStatus, apiCall]);
+  }, [endDate, startDate, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true);

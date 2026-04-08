@@ -113,6 +113,7 @@ const HomeScreen = () => {
           },
         },
       );
+      console.log("Next session response status:", response.status);
 
       if (response.ok) {
         const data = await response.json();
@@ -384,6 +385,7 @@ const HomeScreen = () => {
                   pdfData={pdfData}
                   sessionStatus={sessionStatus}
                   setSessionStatus={setSessionStatus}
+                  showEnrouteNote={sessionStatus === "enroute" ? true : false}
                 />
               </View>
             ) : (
