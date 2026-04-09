@@ -29,7 +29,6 @@ const ProfileScreen = () => {
   const [token, setToken] = useState(null);
   const [nameAr, setNameAr] = useState(null);
   const [roleAr, setRoleAr] = useState(null);
-
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
@@ -39,7 +38,7 @@ const ProfileScreen = () => {
   const handleCustomerCare = () => {
     const url = `https://wa.me/message/IIONO2A52IABE1`;
     Linking.openURL(url).catch((err) =>
-      console.error("Couldn't load page", err)
+      console.error("Couldn't load page", err),
     );
   };
 
@@ -111,7 +110,7 @@ const ProfileScreen = () => {
           text: translations[language]?.page31?.translations?.alert1 || "Ok",
           onPress: handleLogout,
         },
-      ]
+      ],
     );
   };
 
@@ -131,7 +130,7 @@ const ProfileScreen = () => {
           text: translations[language]?.page31?.translations?.alert1 || "Ok",
           onPress: handleDelete,
         },
-      ]
+      ],
     );
   };
   // console.log("roleAr. :",roleAr);
@@ -151,7 +150,7 @@ const ProfileScreen = () => {
       if (response.ok) {
         const data = await response.json();
         const profilePicResponse = await fetch(
-          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`
+          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`,
         );
         setProfilePicUri(data.data.service_provider_profile?.photo);
         setProfilePicStatus(profilePicResponse.status);
@@ -247,7 +246,7 @@ const ProfileScreen = () => {
                   //   screen: "UploadCertificate",
                   // },
 
-                 {
+                  {
                     title:
                       roleAr === "24"
                         ? "Team/Profile Details"
@@ -294,9 +293,16 @@ const ProfileScreen = () => {
                           "Team Details",
                           "would you like to view team details",
                           [
-                            { text: "No", onPress: () => navigation.navigate('PackagesDetails') },
-                            { text: "Yes", onPress: () => navigation.navigate(item.screen) },
-                          ]
+                            {
+                              text: "No",
+                              onPress: () =>
+                                navigation.navigate("PackagesDetails"),
+                            },
+                            {
+                              text: "Yes",
+                              onPress: () => navigation.navigate(item.screen),
+                            },
+                          ],
                         );
                       } else {
                         navigation.navigate(item.screen);
@@ -368,30 +374,31 @@ const ProfileScreen = () => {
                       "Logout"}
                   </Text>
                 </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={styles.deleteButton}
+                  onPress={confirmDelete}
+                >
+                  <Text
+                    style={[
+                      styles.deleteText,
+                      { fontSize: language == "en" ? 16 : 13 },
+                    ]}
+                  >
+                    {language == "en" ? "Delete" : "يمسح"}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </>
           )}
         </ScrollView>
       </LinearGradient>
 
-      {/* Fixed Delete Button at Bottom */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={styles.deleteButtonFixed}
-        onPress={confirmDelete}
-      >
-        <Text
-          style={[styles.deleteText, { fontSize: language == "en" ? 16 : 13 }]}
-        >
-          {language == "en" ? "Delete" : "يمسح"}
-        </Text>
-      </TouchableOpacity>
-
       <Nav />
     </View>
   );
 };
-
 
 export default ProfileScreen;
 
@@ -474,6 +481,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 14,
     marginBottom: 12,
+  },
+
+  deleteButton: {
+    borderColor: "#f22500",
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingVertical: 14,
+    marginBottom: 70,
   },
 
   deleteButtonFixed: {

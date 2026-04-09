@@ -64,9 +64,9 @@ const OrderItem = ({ item }) => {
         </View>
         <View style={styles.orderMeta}>
           <Text style={styles.metaNumber}>
-            {item.remaining_sessions ?? item.remaining_sessions === 0
+            {(item.remaining_sessions ?? item.remaining_sessions === 0)
               ? item.remaining_sessions
-              : item.total_sessions ?? "—"}
+              : (item.total_sessions ?? "—")}
           </Text>
           <Text style={styles.metaLabel}>Remaining</Text>
         </View>
@@ -85,8 +85,12 @@ export const PackagesDetails = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [mode, setMode] = useState("date");
 
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(() => {
+    const next30 = new Date();
+    next30.setDate(next30.getDate() + 30);
+    return next30;
+  });
 
   const formatDate = (date) =>
     date ? date?.toISOString().split("T")[0] : null;
@@ -104,16 +108,15 @@ export const PackagesDetails = () => {
   };
 
   const showStartDatepicker = () => {
-    setMode('date');
+    setMode("date");
+    setShowStartDatePicker((prev) => !prev);
     setShowEndDatePicker(false);
-    setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
-    setMode('date');
+    setMode("date");
+    setShowEndDatePicker((prev) => !prev);
     setShowStartDatePicker(false);
-    setShowEndDatePicker(true);
-
   };
 
   const fetchSummary = async () => {
@@ -123,11 +126,11 @@ export const PackagesDetails = () => {
       if (token) {
         const res = await fetch(
           `${API_BASE_URL}service-provider/client-detail?date=${formatDate(
-            startDate
+            startDate,
           )}&end_date=${formatDate(endDate)}`,
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         );
         const json = await res.json();
         setData(json);
@@ -168,7 +171,7 @@ export const PackagesDetails = () => {
         >
           {/* Header */}
           <View
-            style={tailwind`flex-row justify-between items-center px-5 pt-12`}
+            style={tailwind`flex-row justify-between items-center px-5 pt-16`}
           >
             <TouchableOpacity
               onPress={() => navigation.goBack()}
@@ -245,20 +248,20 @@ export const PackagesDetails = () => {
                   value={startDate ?? new Date()}
                   mode={mode}
                   display="spinner"
-                  themeVariant="dark" 
+                  themeVariant="dark"
                   onChange={onStartDateChange}
                   style={styles.pickerStyle}
                 />
               </View>
             )}
-            
+
             {showEndDatePicker && (
               <DateTimePicker
                 testID="dateTimePickerEnd"
                 value={endDate ?? new Date()}
                 mode={mode}
                 display="spinner"
-                themeVariant="dark" 
+                themeVariant="dark"
                 style={styles.pickerStyle}
                 onChange={onEndDateChange}
               />
@@ -389,7 +392,7 @@ export const PackagesDetails = () => {
               {Array.isArray(data.orders) && data.orders.length > 0 ? (
                 <FlatList
                   data={data.orders}
-                  keyExtractor={(i) => `${i.id}`}
+                  keyExtractor={(item, index) => `${item.id || index}`}
                   renderItem={({ item }) => <OrderItem item={item} />}
                   scrollEnabled={false} // FlatList inside ScrollView; make it expand
                 />
@@ -430,7 +433,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: "#E6F5FF",
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: "700",
     marginTop: 12,
     marginBottom: 8,
@@ -441,11 +444,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-// #0A2740", "#001A3D
+  // #0A2740", "#001A3D
   pickerWrapper: {
     backgroundColor: "#082848", // ✅ Primary background
     borderWidth: 2,
-    marginTop:20,
+    marginTop: 20,
     borderColor: "#0056b3", // Slightly darker border
     borderRadius: 12,
     padding: 8,

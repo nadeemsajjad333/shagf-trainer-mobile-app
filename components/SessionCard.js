@@ -41,7 +41,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
     const { latitude, longitude } = sessionData?.user_address || {};
     if (latitude && longitude) {
       Linking.openURL(
-        `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+        `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
       );
     }
   };
@@ -54,7 +54,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
     } else {
       Alert.alert(
         "Error",
-        "You can contact the customer within 24 hours of session."
+        "You can contact the customer within 24 hours of session.",
       );
     }
   };
@@ -74,7 +74,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
     } else {
       Alert.alert(
         "Error",
-        "You can contact the customer within 24 hours of session."
+        "You can contact the customer within 24 hours of session.",
       );
     }
   };
@@ -181,12 +181,14 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       {/* Modals */}
 
       <View
-        style={{
-          // backgroundColor: "#06223D",
-          // padding: 20,
-          // borderTopLeftRadius: 25,
-          // borderTopRightRadius: 25,
-        }}
+        style={
+          {
+            // backgroundColor: "#06223D",
+            // padding: 20,
+            // borderTopLeftRadius: 25,
+            // borderTopRightRadius: 25,
+          }
+        }
       >
         <Modal
           isVisible={isModalVisible2}

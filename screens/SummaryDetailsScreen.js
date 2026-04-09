@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  FlatList,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
@@ -21,7 +22,6 @@ import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 
 const SummaryDetailsScreen = ({ route }) => {
   const { id, statusParam } = route.params;
-  console.log("Received ID in SummaryDetailsScreen:", id);
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
 
@@ -38,6 +38,12 @@ const SummaryDetailsScreen = ({ route }) => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+
   const onStartDateChange = (event, selectedDate) => {
     const currentDate = selectedDate || startDate;
     setShowStartDatePicker(false);
@@ -50,50 +56,95 @@ const SummaryDetailsScreen = ({ route }) => {
     setEndDate(currentDate);
   };
 
+  const showStartDatepicker = () => {
+    setMode("date");
+    setShowStartDatePicker((prev) => !prev);
+    setShowEndDatePicker(false);
+  };
+
+  const showEndDatepicker = () => {
+    setMode("date");
+    setShowEndDatePicker((prev) => !prev);
+    setShowStartDatePicker(false);
+  };
+
   const formatDate = (date) => (date ? date.toISOString().split("T")[0] : null);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (loadMore = false) => {
+    if (loadMore) {
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+    } else {
+      setSummaryData([]);
+      setLoading(true);
+      setPage(1);
+      setHasMore(true);
+    }
+
     try {
       const storedToken = await AsyncStorage.getItem("token");
       if (!storedToken) return;
 
-      // Helper to fetch one status
-      const fetchForStatus = async (status) => {
-        const url = `${API_BASE_URL}service-provider/session-detail?status=${status}&date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`;
-        const response = await fetch(url, {
-          headers: { Authorization: `Bearer ${storedToken}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          return data.status === "ok" ? data.data : [];
-        }
-        return [];
-      };
+      const limit = 10;
+      const nextPage = loadMore ? page + 1 : 1;
 
-      let allData = [];
+      // Build query string with multiple status[] parameters
+      const params = new URLSearchParams();
+      params.append("date", formatDate(startDate));
+      params.append("end_date", formatDate(endDate));
+      params.append("page", nextPage);
+      params.append("per_page", limit);
+
       if (Array.isArray(statusParam)) {
-        // Fetch for each status and combine
-        const results = await Promise.all(statusParam.map(fetchForStatus));
-        allData = results.flat();
+        statusParam.forEach((status) => params.append("status[]", status));
       } else {
-        // Single status
-        const url = `${API_BASE_URL}service-provider/session-detail?status=${statusParam}&date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`;
-        const response = await fetch(url, {
-          headers: { Authorization: `Bearer ${storedToken}` },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          allData = data.status === "ok" ? data.data : [];
-        }
+        params.append("status", statusParam);
       }
 
-      setSummaryData(allData);
-      console.log("Total sessions fetched:", allData.length);
+      const url = `${API_BASE_URL}service-provider/session-detail?${params.toString()}`;
+
+      console.log("Fetching summary data with URL:", url);
+
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${storedToken}` },
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const data = await response.json();
+
+      if (data.status === "ok") {
+        const sessions = data.data || [];
+        const pagination = data.pagination || {};
+
+        if (loadMore) {
+          setSummaryData((prev) => [...prev, ...sessions]);
+          setPage(nextPage);
+        } else {
+          setSummaryData(sessions);
+        }
+
+        const hasMorePages = pagination.last_page
+          ? nextPage < pagination.last_page
+          : sessions.length === limit;
+        setHasMore(hasMorePages);
+      } else {
+        throw new Error(data.message || "API error");
+      }
     } catch (error) {
       console.error("Error fetching summary data:", error);
+      setHasMore(false);
+      if (loadMore) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
     } finally {
-      setLoading(false);
+      if (loadMore) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      } else {
+        setLoading(false);
+      }
       setRefreshing(false);
     }
   };
@@ -124,13 +175,66 @@ const SummaryDetailsScreen = ({ route }) => {
     }
   };
 
+  const renderItem = ({ item }) => {
+    const customer = item.customer?.userprofile || {};
+    const trainer = item.service_provider_profile || {};
+    const imageUri = trainer.photo
+      ? `${IMAGE_BASE_URL}/${trainer.photo}`
+      : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+    return (
+      <View key={item.id} style={styles.card}>
+        <LinearGradient
+          colors={["#0F3557", "#001A3D"]}
+          style={styles.cardInner}
+        >
+          <View style={tailwind`flex-row items-center`}>
+            <Image source={{ uri: imageUri }} style={styles.trainerImage} />
+            <View style={tailwind`ml-3 flex-1`}>
+              <Text style={styles.trainerName}>
+                {trainer.name || "Trainer"}
+              </Text>
+              <Text style={styles.dateText}>
+                📅 {item.date} | 🕒 {item.time}
+              </Text>
+              <Text style={styles.addressText}>
+                📍 {customer.address || "Address not available"}
+              </Text>
+            </View>
+          </View>
+
+          <View style={tailwind`flex-row justify-between mt-3`}>
+            <View style={{ borderRadius: 8, overflow: "hidden" }}>
+              <Text
+                style={[
+                  styles.statusBadge,
+                  {
+                    backgroundColor: getStatusColor(item.status),
+                  },
+                ]}
+              >
+                {item.status.toUpperCase()}
+              </Text>
+            </View>
+            <Text style={styles.priceText}>
+              💰 {item.order?.total_price || "0"} SAR
+            </Text>
+          </View>
+        </LinearGradient>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <LinearGradient
         colors={["#0A2740", "#001A3D"]}
         style={[tailwind`h-full pt-14`, styles.gradient]}
       >
-        <ScrollView
+        <FlatList
+          keyExtractor={(item, index) =>
+            `session-${item.id ?? "no-id"}-${index}`
+          }
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -141,138 +245,122 @@ const SummaryDetailsScreen = ({ route }) => {
               progressBackgroundColor="#001F3F"
             />
           }
-        >
-          {/* Header */}
-          <View style={tailwind`flex-row justify-between items-center px-5`}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={styles.iconContainer}
-            >
-              <Feather
-                name={language === "ar" ? "arrow-right" : "arrow-left"}
-                size={22}
-                color="white"
-              />
-            </TouchableOpacity>
-            <Text style={styles.titleText}>
-              {translations[language]?.page33?.translations?.label22 ||
-                "Session Details"}
-            </Text>
-            <View style={{ width: 40 }} />
-          </View>
-
-          {/* Date Filters */}
-          <View style={tailwind`mt-8 mx-5`}>
-            <View style={tailwind`flex-row justify-between`}>
-              {/* Start Date */}
-              <TouchableOpacity
-                onPress={() => setShowStartDatePicker(true)}
-                style={tailwind`w-[48%]`}
+          ListHeaderComponent={
+            <>
+              {/* Header */}
+              <View
+                style={tailwind`flex-row justify-between items-center px-5`}
               >
-                <Text style={styles.labelText}>Date From</Text>
-                <View style={styles.inputContainer}>
-                  <Feather name="calendar" size={18} color="#7AAFD9" />
-                  <Text style={styles.inputText}>{formatDate(startDate)}</Text>
+                <TouchableOpacity
+                  onPress={() => navigation.goBack()}
+                  style={styles.iconContainer}
+                >
+                  <Feather
+                    name={language === "ar" ? "arrow-right" : "arrow-left"}
+                    size={22}
+                    color="white"
+                  />
+                </TouchableOpacity>
+                <Text style={styles.titleText}>
+                  {translations[language]?.page33?.translations?.label22 ||
+                    "Session Details"}
+                </Text>
+                <View style={{ width: 40 }} />
+              </View>
+
+              {/* Date Filters */}
+              <View style={tailwind`mt-8 mx-5`}>
+                <View style={tailwind`flex-row justify-between`}>
+                  {/* Start Date */}
+                  <TouchableOpacity
+                    onPress={showStartDatepicker}
+                    style={tailwind`w-[48%]`}
+                  >
+                    <Text style={styles.labelText}>Date From</Text>
+                    <View style={styles.inputContainer}>
+                      <Feather name="calendar" size={18} color="#7AAFD9" />
+                      <Text style={styles.inputText}>
+                        {formatDate(startDate)}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* End Date */}
+                  <TouchableOpacity
+                    onPress={showEndDatepicker}
+                    style={tailwind`w-[48%]`}
+                  >
+                    <Text style={styles.labelText}>Date To</Text>
+                    <View style={styles.inputContainer}>
+                      <Feather name="calendar" size={18} color="#7AAFD9" />
+                      <Text style={styles.inputText}>
+                        {formatDate(endDate)}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-              </TouchableOpacity>
 
-              {/* End Date */}
-              <TouchableOpacity
-                onPress={() => setShowEndDatePicker(true)}
-                style={tailwind`w-[48%]`}
-              >
-                <Text style={styles.labelText}>Date To</Text>
-                <View style={styles.inputContainer}>
-                  <Feather name="calendar" size={18} color="#7AAFD9" />
-                  <Text style={styles.inputText}>{formatDate(endDate)}</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+                {showStartDatePicker && (
+                  <DateTimePicker
+                    testID="startPicker"
+                    value={startDate ?? new Date()}
+                    mode={mode}
+                    is24Hour={true}
+                    display="spinner"
+                    themeVariant="dark"
+                    maximumDate={endDate}
+                    onChange={onStartDateChange}
+                  />
+                )}
+                {showEndDatePicker && (
+                  <DateTimePicker
+                    testID="endPicker"
+                    value={endDate ?? new Date()}
+                    mode={mode}
+                    is24Hour={true}
+                    display="spinner"
+                    themeVariant="dark"
+                    minimumDate={startDate}
+                    onChange={onEndDateChange}
+                  />
+                )}
+              </View>
 
-            {showStartDatePicker && (
-              <DateTimePicker
-                value={startDate ?? new Date()}
-                mode="date"
-                is24Hour={true}
-                display="default"
-                onChange={onStartDateChange}
-              />
-            )}
-            {showEndDatePicker && (
-              <DateTimePicker
-                value={endDate ?? new Date()}
-                mode="date"
-                is24Hour={true}
-                display="default"
-                onChange={onEndDateChange}
-              />
-            )}
-          </View>
-
-          {/* Sessions List */}
-          <View style={tailwind`mt-8 px-4 pb-28`}>
-            {loading ? (
+              <View style={{ height: 26 }} />
+            </>
+          }
+          data={summaryData}
+          renderItem={renderItem}
+          ListEmptyComponent={
+            loading ? (
               <ActivityIndicator
                 size="large"
                 color="#00BFFF"
                 style={tailwind`my-10`}
               />
-            ) : summaryData.length === 0 ? (
+            ) : (
               <Text style={tailwind`text-center text-gray-400 mt-10`}>
                 No sessions found for this date.
               </Text>
-            ) : (
-              summaryData.map((item) => {
-                const customer = item.customer?.userprofile || {};
-                const trainer = item.service_provider_profile || {};
-                const imageUri = trainer.photo
-                  ? `${IMAGE_BASE_URL}/${trainer.photo}`
-                  : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-
-                return (
-                  <View key={item.id} style={styles.card}>
-                    <LinearGradient
-                      colors={["#0F3557", "#001A3D"]}
-                      style={styles.cardInner}
-                    >
-                      <View style={tailwind`flex-row items-center`}>
-                        <Image
-                          source={{ uri: imageUri }}
-                          style={styles.trainerImage}
-                        />
-                        <View style={tailwind`ml-3 flex-1`}>
-                          <Text style={styles.trainerName}>
-                            {trainer.name || "Trainer"}
-                          </Text>
-                          <Text style={styles.dateText}>
-                            📅 {item.date} | 🕒 {item.time}
-                          </Text>
-                          <Text style={styles.addressText}>
-                            📍 {customer.address || "Address not available"}
-                          </Text>
-                        </View>
-                      </View>
-
-                      <View style={tailwind`flex-row justify-between mt-3`}>
-                        <Text
-                          style={[
-                            styles.statusBadge,
-                            { backgroundColor: getStatusColor(item.status) },
-                          ]}
-                        >
-                          {item.status.toUpperCase()}
-                        </Text>
-                        <Text style={styles.priceText}>
-                          💰 {item.order?.total_price || "0"} SAR
-                        </Text>
-                      </View>
-                    </LinearGradient>
-                  </View>
-                );
-              })
-            )}
-          </View>
-        </ScrollView>
+            )
+          }
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator
+                size="small"
+                color="#00BFFF"
+                style={{ marginVertical: 20 }}
+              />
+            ) : null
+          }
+          onEndReached={() => {
+            if (!loadingMoreRef.current && hasMore && !loading) {
+              fetchData(true);
+            }
+          }}
+          onEndReachedThreshold={0.3}
+          contentContainerStyle={{ paddingBottom: 120 }}
+        ></FlatList>
       </LinearGradient>
 
       <Nav />
@@ -324,6 +412,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 6,
     elevation: 4,
+    marginHorizontal: 20,
   },
   cardInner: {
     padding: 14,

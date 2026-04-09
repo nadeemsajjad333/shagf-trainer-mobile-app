@@ -51,14 +51,18 @@ const SummaryScreen = () => {
 
   const showStartDatepicker = () => {
     setMode("date");
+    // Toggle visibility
+    setShowStartDatePicker((prev) => !prev);
+    // Ensure the other picker is hidden
     setShowEndDatePicker(false);
-    setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
     setMode("date");
+    // Toggle visibility
+    setShowEndDatePicker((prev) => !prev);
+    // Ensure the other picker is hidden
     setShowStartDatePicker(false);
-    setShowEndDatePicker(true);
   };
 
   const formatDate = (date) =>
@@ -242,21 +246,21 @@ const SummaryScreen = () => {
                       translations[language]?.page34?.translations?.label3 ||
                       "Total Confirmed",
                     value: summaryData?.confirmed ?? 0,
-                    status: "confirmed",
+                    status: ["confirmed"],
                   },
                   {
                     title:
                       translations[language]?.page34?.translations?.label5 ||
                       "Total Rejected",
                     value: summaryData?.rejected ?? 0,
-                    status: "rejected",
+                    status: ["rejected"],
                   },
                   {
                     title:
                       translations[language]?.page34?.translations?.label4 ||
                       "Total Cancelled",
                     value: summaryData?.cancelled ?? 0,
-                    status: "cancelled",
+                    status: ["cancelled"],
                   },
                 ].map((item, index) => (
                   <Pressable

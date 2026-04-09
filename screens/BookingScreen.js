@@ -1,8 +1,14 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
+  FlatList,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,22 +17,19 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import tailwind from "twrnc";
 import Nav from "../components/Nav";
 import SessionCard from "../components/SessionCard";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { LanguageContext } from "../context/LanguageContext";
-import { useDispatch, useSelector } from "react-redux";
-import { setApiCall } from "../slices/navSlice";
+import { useSelector } from "react-redux";
 import { API_BASE_URL } from "../env.json";
 
 const BookingScreen = () => {
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
   const apiCall = useSelector((state) => state.login.apiCall);
-  const dispatch = useDispatch();
 
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
@@ -45,6 +48,8 @@ const BookingScreen = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  const loadingMoreRef = useRef(false);
+
   const formatDate = (date) => date.toISOString().split("T")[0];
 
   const onStartDateChange = (event, selectedDate) => {
@@ -61,18 +66,25 @@ const BookingScreen = () => {
 
   const showStartDatepicker = () => {
     setMode("date");
+    setShowStartDatePicker((prev) => !prev);
     setShowEndDatePicker(false);
-    setShowStartDatePicker(true);
   };
 
   const showEndDatepicker = () => {
     setMode("date");
+    setShowEndDatePicker((prev) => !prev);
     setShowStartDatePicker(false);
-    setShowEndDatePicker(true);
   };
 
   const fetchSessionData = async (loadMore = false) => {
+    console.log("Fetching sessions with params:", {
+      startDate: formatDate(startDate),
+      endDate: formatDate(endDate),
+      page: loadMore ? page + 1 : 1,
+    });
+    // Block concurrent load‑more calls
     if (loadMore) {
+      loadingMoreRef.current = true;
       setLoadingMore(true);
     } else {
       setSessionData([]);
@@ -83,55 +95,88 @@ const BookingScreen = () => {
 
     try {
       const token = await AsyncStorage.getItem("token");
-      if (token) {
-        const limit = 10;
-        const nextPage = loadMore ? page + 1 : 1;
-        const url = `${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}&page=${nextPage}&per_page=${limit}`;
-        console.log("Fetching:", url);
-        const response = await fetch(url, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await response.json();
-        if (data.status === "ok") {
-          const sessions = data.data.data || data.data;
-          console.log("Fetched sessions:", sessions.length);
-          const pagination = data.data;
+      if (!token) return;
 
-          if (loadMore) {
-            setSessionData((prev) => [...prev, ...sessions]);
-            setPage(nextPage);
-          } else {
-            setSessionData(sessions);
-          }
+      const limit = 10;
+      const nextPage = loadMore ? page + 1 : 1;
+      const url = `${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}&page=${nextPage}&per_page=${limit}`;
 
-          // Check if more pages exist
-          const hasMorePages =
-            pagination.last_page && nextPage < pagination.last_page;
-          setHasMore(hasMorePages);
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      // Check if response is OK and is JSON
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.status === "ok") {
+        // Adjust based on your actual API structure
+        const sessions = data.data.data || data.data;
+        const pagination = data.pagination || {};
+
+        if (loadMore) {
+          setSessionData((prev) => [...prev, ...sessions]);
+          setPage(nextPage);
+        } else {
+          setSessionData(sessions);
         }
+
+        const hasMorePages = pagination.last_page
+          ? nextPage < pagination.last_page
+          : sessions.length === limit;
+        setHasMore(hasMorePages);
+      } else {
+        throw new Error(data.message || "API error");
       }
     } catch (error) {
       console.error("Error fetching sessions:", error);
+      // Stop all further pagination attempts
+      setHasMore(false);
+      if (loadMore) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (loadMore) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      } else {
+        setLoading(false);
+      }
       setRefreshing(false);
     }
   };
 
   useEffect(() => {
     fetchSessionData();
-  }, [endDate, startDate, sessionStatus, apiCall]);
+  }, [endDate, startDate, apiCall]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchSessionData();
   };
 
+  const renderItem = useCallback(
+    ({ item }) => (
+      <SessionCard
+        sessionData={item}
+        sessionStatus={item.status}
+        setSessionStatus={setSessionStatus}
+      />
+    ),
+    [],
+  );
+
   return (
     <View style={styles.container}>
       <LinearGradient colors={["#114567", "#001A3D"]} style={styles.gradient}>
-        <ScrollView
+        <FlatList
+          data={sessionData}
+          keyExtractor={(item, index) => `${item.id || index}`}
+          renderItem={renderItem}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -141,145 +186,141 @@ const BookingScreen = () => {
               progressBackgroundColor="#001F3F"
             />
           }
-        >
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity
-              // onPress={() => navigation.navigate('HomeScreen')}
-              onPress={() => navigation.goBack()}
-              style={styles.backButton}
-            >
-              <Feather
-                name={language === "ar" ? "arrow-right" : "arrow-left"}
-                size={22}
-                color="white"
+          ListHeaderComponent={
+            <>
+              {/* Header */}
+              <View style={styles.header}>
+                <TouchableOpacity
+                  // onPress={() => navigation.navigate('HomeScreen')}
+                  onPress={() => navigation.goBack()}
+                  style={styles.backButton}
+                >
+                  <Feather
+                    name={language === "ar" ? "arrow-right" : "arrow-left"}
+                    size={22}
+                    color="white"
+                  />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>
+                  {translations[language]?.page32?.translations?.title3 ||
+                    "Sessions"}
+                </Text>
+                <View style={{ width: 32 }} />
+              </View>
+
+              {/* Filter Card */}
+              <View style={styles.filterCard}>
+                <Text style={styles.sectionTitle}>Filter by Date</Text>
+                <View style={styles.dateRow}>
+                  {/* Date From */}
+                  <TouchableOpacity
+                    onPress={showStartDatepicker}
+                    style={styles.dateInputWrapper}
+                  >
+                    <Feather
+                      name="calendar"
+                      size={20}
+                      color="#6B7D8E"
+                      style={styles.icon}
+                    />
+                    <TextInput
+                      style={styles.dateInput}
+                      placeholder="From Date"
+                      placeholderTextColor="#8BA6C0"
+                      value={formatDate(startDate)}
+                      onPress={showStartDatepicker}
+                      editable={false}
+                    />
+                  </TouchableOpacity>
+
+                  {/* Date To */}
+                  <TouchableOpacity
+                    onPress={showEndDatepicker}
+                    style={[styles.dateInputWrapper]}
+                  >
+                    <Feather
+                      name="calendar"
+                      size={20}
+                      color="#6B7D8E"
+                      style={styles.icon}
+                    />
+                    <TextInput
+                      style={styles.dateInput}
+                      placeholder="To Date"
+                      placeholderTextColor="#8BA6C0"
+                      value={formatDate(endDate)}
+                      editable={false}
+                      onPress={showEndDatepicker}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {showStartDatePicker && (
+                  <DateTimePicker
+                    testID="dateTimePickerStart"
+                    value={startDate}
+                    mode={mode}
+                    display="spinner"
+                    themeVariant="dark"
+                    maximumDate={endDate}
+                    onChange={onStartDateChange}
+                  />
+                )}
+
+                {showEndDatePicker && (
+                  <DateTimePicker
+                    testID="dateTimePickerEnd"
+                    value={endDate}
+                    display="spinner"
+                    themeVariant="dark"
+                    mode={mode}
+                    minimumDate={startDate}
+                    // display="default"
+                    onChange={onEndDateChange}
+                  />
+                )}
+              </View>
+
+              {/* Sessions Section */}
+              <View style={styles.sessionHeader}>
+                <Text style={styles.sessionTitle}>
+                  {translations[language]?.page32?.translations?.title3 ||
+                    "Sessions"}
+                </Text>
+              </View>
+            </>
+          }
+          ListEmptyComponent={
+            loading ? (
+              <ActivityIndicator
+                size="large"
+                color="#00BFFF"
+                style={{ marginTop: 50 }}
               />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>
-              {translations[language]?.page32?.translations?.title3 ||
-                "Sessions"}
-            </Text>
-            <View style={{ width: 32 }} />
-          </View>
-
-          {/* Filter Card */}
-          <View style={styles.filterCard}>
-            <Text style={styles.sectionTitle}>Filter by Date</Text>
-            <View style={styles.dateRow}>
-              {/* Date From */}
-              <TouchableOpacity
-                onPress={showStartDatepicker}
-                style={styles.dateInputWrapper}
-              >
-                <Feather
-                  name="calendar"
-                  size={20}
-                  color="#6B7D8E"
-                  style={styles.icon}
-                />
-                <TextInput
-                  style={styles.dateInput}
-                  placeholder="From Date"
-                  placeholderTextColor="#8BA6C0"
-                  value={formatDate(startDate)}
-                  onPress={showStartDatepicker}
-                  editable={false}
-                />
-              </TouchableOpacity>
-
-              {/* Date To */}
-              <TouchableOpacity
-                onPress={showEndDatepicker}
-                style={[styles.dateInputWrapper]}
-              >
-                <Feather
-                  name="calendar"
-                  size={20}
-                  color="#6B7D8E"
-                  style={styles.icon}
-                />
-                <TextInput
-                  style={styles.dateInput}
-                  placeholder="To Date"
-                  placeholderTextColor="#8BA6C0"
-                  value={formatDate(endDate)}
-                  editable={false}
-                  onPress={showEndDatepicker}
-                />
-              </TouchableOpacity>
-            </View>
-
-            {showStartDatePicker && (
-              <DateTimePicker
-                testID="dateTimePickerStart"
-                value={startDate}
-                mode={mode}
-                display="spinner"
-                themeVariant="dark"
-                maximumDate={endDate}
-                onChange={onStartDateChange}
+            ) : (
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyText}>No sessions available</Text>
+              </View>
+            )
+          }
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator
+                size="small"
+                color="#00BFFF"
+                style={{ marginVertical: 20 }}
               />
-            )}
-
-            {showEndDatePicker && (
-              <DateTimePicker
-                testID="dateTimePickerEnd"
-                value={endDate}
-                display="spinner"
-                themeVariant="dark"
-                mode={mode}
-                minimumDate={startDate}
-                // display="default"
-                onChange={onEndDateChange}
-              />
-            )}
-          </View>
-
-          {/* Sessions Section */}
-          <View style={styles.sessionHeader}>
-            <Text style={styles.sessionTitle}>
-              {translations[language]?.page32?.translations?.title3 ||
-                "Sessions"}
-            </Text>
-          </View>
-
-          {loading ? (
-            <ActivityIndicator
-              size="large"
-              color="white"
-              style={tailwind`mt-10`}
-            />
-          ) : sessionData && sessionData.length > 0 ? (
-            sessionData.map((session, index) => (
-              <SessionCard
-                key={index}
-                sessionData={session}
-                sessionStatus={session.status}
-                setSessionStatus={setSessionStatus}
-              />
-            ))
-          ) : (
-            <View style={styles.emptyBox}>
-              <Text style={styles.emptyText}>No sessions available</Text>
-            </View>
-          )}
-
-          {!loading && hasMore && (
-            <TouchableOpacity
-              onPress={() => fetchSessionData(true)}
-              disabled={loadingMore}
-              style={styles.loadMoreButton}
-            >
-              {loadingMore ? (
-                <ActivityIndicator color="#00BFFF" size="small" />
-              ) : (
-                <Text style={styles.loadMoreText}>Load More</Text>
-              )}
-            </TouchableOpacity>
-          )}
-
-          <View style={{ height: 120 }} />
-        </ScrollView>
+            ) : null
+          }
+          onEndReached={() => {
+            if (!loadingMoreRef.current && hasMore && !loading) {
+              fetchSessionData(true);
+            }
+          }}
+          onEndReachedThreshold={0.3}
+          contentContainerStyle={{ paddingBottom: 120 }}
+          showsVerticalScrollIndicator={false}
+        ></FlatList>
       </LinearGradient>
       <Nav />
     </View>
