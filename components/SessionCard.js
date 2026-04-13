@@ -53,8 +53,9 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       Linking.openURL(`tel:${phone}`);
     } else {
       Alert.alert(
-        "Error",
-        "You can contact the customer within 24 hours of session.",
+        translations[language]?.page32?.translations?.alert6 || "Error",
+        translations[language]?.page32?.translations?.alert61 ||
+          "You can contact the customer within 24 hours of session.",
       );
     }
   };
@@ -62,10 +63,10 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const handleChat = () => {
     const diff = calculateTimeDifference(sessionDateTime);
     const msg =
-      `Session: ${sessionData?.order?.orderitems[0]?.product?.title}\n` +
-      `Customer: ${sessionData?.order?.name}\n` +
-      `Date: ${sessionData.date}\n` +
-      `Time: ${moment(sessionData.time, "HH:mm:ss").format("hh:mm A")}`;
+      `${translations[language]?.page32?.translations?.label12 || "Session:"} ${sessionData?.order?.orderitems[0]?.product?.title}\n` +
+      `${translations[language]?.page32?.translations?.label13 || "Customer:"} ${sessionData?.order?.name}\n` +
+      `${translations[language]?.page32?.translations?.label14 || "Date:"} ${sessionData.date}\n` +
+      `${translations[language]?.page32?.translations?.label15 || "Time:"} ${moment(sessionData.time, "HH:mm:ss").format("hh:mm A")}`;
     const uri = encodeURIComponent(msg);
     const phone = sessionData?.order?.mobile?.replace(/\s/g, "");
 
@@ -73,8 +74,9 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       Linking.openURL(`https://wa.me/${phone}?text=${uri}`);
     } else {
       Alert.alert(
-        "Error",
-        "You can contact the customer within 24 hours of session.",
+        translations[language]?.page32?.translations?.alert6 || "Error",
+        translations[language]?.page32?.translations?.alert61 ||
+          "You can contact the customer within 24 hours of session.",
       );
     }
   };
@@ -105,15 +107,24 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       {/* User Info */}
       <View style={styles.rowBetween}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Customer</Text>
-          <Text style={styles.value}>{sessionData?.order?.name}</Text>
+          <Text style={[styles.label]}>
+            {translations[language]?.page32?.translations?.label3 ||
+              "Customer Name"}
+          </Text>
+          {sessionData && sessionData?.order?.name && (
+            <Text style={styles.value}>{sessionData?.order?.name}</Text>
+          )}
 
           <View style={styles.linkRow}>
             <TouchableOpacity onPress={toggleModal2}>
-              <Text style={styles.link}>PARQ</Text>
+              <Text style={styles.link}>
+                {translations[language]?.page32?.translations?.link2 || "PARQ"}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={toggleModal3}>
-              <Text style={styles.link}>Goals</Text>
+              <Text style={styles.link}>
+                {translations[language]?.page32?.translations?.link3 || "Goals"}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

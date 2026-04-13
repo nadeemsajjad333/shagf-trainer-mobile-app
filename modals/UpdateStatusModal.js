@@ -1,21 +1,40 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, Alert } from 'react-native';
-import Modal from 'react-native-modal';
-import tailwind from 'twrnc';
-import { Feather } from '@expo/vector-icons';
-import { Picker } from '@react-native-picker/picker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LanguageContext } from '../context/LanguageContext';
-import * as Location from 'expo-location';
-import { useDispatch } from 'react-redux';
-import { setApiCall, setIsModalVisible, setmodalTextOnAppStartup } from '../slices/navSlice';
-import { API_BASE_URL } from '../env.json';
-import Theme from '../utils/Theme';
+import React, { useContext, useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Platform,
+  Alert,
+} from "react-native";
+import Modal from "react-native-modal";
+import tailwind from "twrnc";
+import { Feather } from "@expo/vector-icons";
+import { Picker } from "@react-native-picker/picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { LanguageContext } from "../context/LanguageContext";
+import * as Location from "expo-location";
+import { useDispatch } from "react-redux";
+import {
+  setApiCall,
+  setIsModalVisible,
+  setmodalTextOnAppStartup,
+} from "../slices/navSlice";
+import { API_BASE_URL } from "../env.json";
+import Theme from "../utils/Theme";
 
-const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, sessionStatus}) => {
-  const { language, translations, updateSessionState } = useContext(LanguageContext);
+const UpdateStatusModal = ({
+  sessionId,
+  setSessionStatus,
+  tModal,
+  sessionData,
+  sessionStatus,
+}) => {
+  const { language, translations, updateSessionState } =
+    useContext(LanguageContext);
 
-  const [selectedValue, setSelectedValue] = useState('');
+  const [selectedValue, setSelectedValue] = useState("");
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
 
@@ -38,8 +57,8 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
   useEffect(() => {
     (async () => {
       let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setErrorMsg('Permission to access location was denied');
+      if (status !== "granted") {
+        setErrorMsg("Permission to access location was denied");
         return;
       }
 
@@ -48,6 +67,19 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
     })();
   }, []);
 
+  const getCurrentLocation = async () => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      throw new Error("Location permission denied");
+    }
+
+    let loc = await Location.getCurrentPositionAsync({});
+    return {
+      latitude: loc.coords.latitude,
+      longitude: loc.coords.longitude,
+    };
+  };
+
   const toggleModal = () => {
     tModal();
   };
@@ -55,41 +87,54 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
   const updateSessionStatus = async () => {
     try {
       setLoading(true);
-      const token = await AsyncStorage.getItem('token');
+      const token = await AsyncStorage.getItem("token");
       if (!token) {
-        throw new Error('Token not found');
+        throw new Error("Token not found");
       }
-      if (selectedValue === '' || null) {
+      if (selectedValue === "" || null) {
         // throw new Error('Please select session Status!');
         setLoading(false);
         Alert.alert(
-           translations[language]?.page31?.translations?.alert3 || 'Error',
-           translations[language]?.page31?.translations?.button12 || 'Please select the session status!',
-          [{
-              text: translations[language]?.page31?.translations?.alert1 || 'Ok',
-              onPress: () => {  }
+          translations[language]?.page31?.translations?.alert3 || "Error",
+          translations[language]?.page31?.translations?.button12 ||
+            "Please select the session status!",
+          [
+            {
+              text:
+                translations[language]?.page31?.translations?.alert1 || "Ok",
+              onPress: () => {},
             },
-          ]);
-          return;
+          ],
+        );
+        return;
       }
+
+      const currentLocation = await getCurrentLocation();
+
       const response = await fetch(
         `${API_BASE_URL}service-provider/update-session-status`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ session_id: sessionId, status: selectedValue, language: language, latlong: location })
-        });
+          body: JSON.stringify({
+            session_id: sessionId,
+            status: selectedValue,
+            language: language,
+            latlong: currentLocation,
+          }),
+        },
+      );
 
       if (!response.ok) {
-        throw new Error('Server response not ok');
+        throw new Error("Server response not ok");
       }
 
       const data = await response.json();
-      if (data.status === 'ok') {
-        dispatch(setApiCall(selectedValue))
+      if (data.status === "ok") {
+        dispatch(setApiCall(selectedValue));
         setSessionStatus(selectedValue);
         setLoading(false);
         toggleModal(); // Close the modal
@@ -106,19 +151,22 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
             date: sessionData?.date || null,
             time: sessionData?.time || null,
           });
-          dispatch(setmodalTextOnAppStartup(false))
+          dispatch(setmodalTextOnAppStartup(false));
           console.log("Session data setup on update status to complete.");
           HandleAddNotesModalVisibility();
         }
       } else {
-        setLoading(false)
+        setLoading(false);
         Alert.alert(
-          translations[language]?.page31?.translations?.alert3 || 'Error',
+          translations[language]?.page31?.translations?.alert3 || "Error",
           data.message,
-          [{
-              text: translations[language]?.page31?.translations?.alert1 || 'Ok',
+          [
+            {
+              text:
+                translations[language]?.page31?.translations?.alert1 || "Ok",
             },
-          ]);
+          ],
+        );
       }
     } catch (error) {
       console.error(error);
@@ -155,29 +203,68 @@ const UpdateStatusModal = ({ sessionId, setSessionStatus, tModal, sessionData, s
       <View style={[tailwind`p-5 rounded-t-xl`, styles.modal]}>
         <View style={tailwind`flex-row justify-between`}>
           <View></View>
-          <Text style={tailwind`text-lg font-bold text-white text-center mb-4`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
-          <TouchableOpacity onPress={toggleModal}><Feather name="x" size={24} color="#B3B3B3" /></TouchableOpacity>
+          <Text style={tailwind`text-lg font-bold text-white text-center mb-4`}>
+            {translations[language]?.page32?.translations?.button1 ||
+              "Update Status"}
+          </Text>
+          <TouchableOpacity onPress={toggleModal}>
+            <Feather name="x" size={24} color="#B3B3B3" />
+          </TouchableOpacity>
         </View>
-
 
         <Picker
           selectedValue={selectedValue}
           onValueChange={(itemValue, itemIndex) => setSelectedValue(itemValue)}
-          style={[tailwind`px-4 py-3 text-white rounded-md border-2 mt-1`, styles.input, Platform.OS === 'ios' && styles.iosPicker]}
+          style={[
+            tailwind`px-4 py-3 text-white rounded-md border-2 mt-1`,
+            styles.input,
+            Platform.OS === "ios" && styles.iosPicker,
+          ]}
           itemStyle={styles.pickerItem}
           dropdownIconColor="#fff" // Sets the color of the dropdown icon
         >
-          <Picker.Item label={translations[language]?.page32?.translations?.placeholder1 || 'Select an option'} value="" />
-          <Picker.Item value="enroute" label={translations[language]?.page32?.translations?.option1 || "Enroute"} />
-          <Picker.Item value="arrived" label={translations[language]?.page32?.translations?.option2 || "Arrived"} />
-          <Picker.Item value="completed" label={translations[language]?.page32?.translations?.option3 || "Completed"} />
+          <Picker.Item
+            label={
+              translations[language]?.page32?.translations?.placeholder1 ||
+              "Select an option"
+            }
+            value=""
+          />
+          <Picker.Item
+            value="enroute"
+            label={
+              translations[language]?.page32?.translations?.option1 || "Enroute"
+            }
+          />
+          <Picker.Item
+            value="arrived"
+            label={
+              translations[language]?.page32?.translations?.option2 || "Arrived"
+            }
+          />
+          <Picker.Item
+            value="completed"
+            label={
+              translations[language]?.page32?.translations?.option3 ||
+              "Completed"
+            }
+          />
         </Picker>
 
-        <TouchableOpacity onPress={updateSessionStatus} style={[tailwind`px-4 py-4 rounded-md border-2 border-white m-5`, styles.button]}>
+        <TouchableOpacity
+          onPress={updateSessionStatus}
+          style={[
+            tailwind`px-4 py-4 rounded-md border-2 border-white m-5`,
+            styles.button,
+          ]}
+        >
           {loading ? (
             <ActivityIndicator size="small" color={Theme.COLORS.WHITE} />
           ) : (
-            <Text style={tailwind`text-white text-center`}>{translations[language]?.page32?.translations?.button1 || 'Update Status'}</Text>
+            <Text style={tailwind`text-white text-center`}>
+              {translations[language]?.page32?.translations?.button1 ||
+                "Update Status"}
+            </Text>
           )}
         </TouchableOpacity>
       </View>
@@ -189,16 +276,16 @@ export default UpdateStatusModal;
 
 const styles = StyleSheet.create({
   modal: {
-    backgroundColor: '#0A3356'
+    backgroundColor: "#0A3356",
   },
   input: {
-    borderColor: '#0E6AAD',
-    backgroundColor: '#041F37'
+    borderColor: "#0E6AAD",
+    backgroundColor: "#041F37",
   },
   iosPicker: {
-    color: 'white',
+    color: "white",
   },
   pickerItem: {
-    color: 'white', // Picker item text color
-  }
+    color: "white", // Picker item text color
+  },
 });
