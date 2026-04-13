@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -18,6 +19,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { LanguageContext } from "../context/LanguageContext";
 import { API_BASE_URL } from "../env.json";
+import { RoleContext } from "../context/RoleContext";
 
 const SummaryScreen = () => {
   const navigation = useNavigation();
@@ -36,6 +38,8 @@ const SummaryScreen = () => {
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  const { role } = useContext(RoleContext);
 
   const onStartDateChange = (event, selectedDate) => {
     const currentDate = selectedDate || startDate;
@@ -73,18 +77,19 @@ const SummaryScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem("token");
       if (storedToken) {
-        const endpoint = `${API_BASE_URL}service-provider/summary?date=${formatDate(
-          startDate,
-        )}&end_date=${formatDate(endDate)}`;
-        console.log("API Endpoint for Summary:", endpoint);
+        const endpoint =
+          role === "teacher"
+            ? "teacher/summaryteacher"
+            : "service-provider/summary";
         const response = await fetch(
-          `${API_BASE_URL}service-provider/summary?date=${formatDate(
-            startDate,
-          )}&end_date=${formatDate(endDate)}`,
+          `${API_BASE_URL}${endpoint}?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`,
           {
-            headers: { Authorization: `Bearer ${storedToken}` },
+            headers: {
+              Authorization: `Bearer ${storedToken}`,
+            },
           },
         );
+
         if (response.ok) {
           const data = await response.json();
           if (data.status === "ok") {

@@ -15,12 +15,16 @@ import CustomInput from "../components/CustomInput";
 import CustomButton from "../components/CustomButton";
 import moment from "moment";
 import { useDispatch, useSelector } from "react-redux";
-import { setmodalTextOnAppStartup, toggleModalVisibility } from "../slices/navSlice";
+import {
+  setmodalTextOnAppStartup,
+  toggleModalVisibility,
+} from "../slices/navSlice";
 import * as Location from "expo-location";
 import { API_BASE_URL } from "../env.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { RoleContext } from "../context/RoleContext";
 
-const AddNotesModal = ({showSuccessAlert}) => {
+const AddNotesModal = ({ showSuccessAlert }) => {
   const { language, translations, sessionState } = useContext(LanguageContext);
   const [loading, setLoading] = useState(false);
   const [notes, setNotes] = useState("");
@@ -29,8 +33,11 @@ const AddNotesModal = ({showSuccessAlert}) => {
   const [errorMsg, setErrorMsg] = useState(null);
   const [location, setLocation] = useState(null);
   const [isDisabled, setIsDisabled] = useState(false);
-  const modalTextOnAppStartup = useSelector((state) => state.login.modalTextOnAppStartup)
+  const modalTextOnAppStartup = useSelector(
+    (state) => state.login.modalTextOnAppStartup,
+  );
   const dispatch = useDispatch();
+  const { role } = useContext(RoleContext);
 
   useEffect(() => {
     (async () => {
@@ -52,30 +59,31 @@ const AddNotesModal = ({showSuccessAlert}) => {
       // we can replace the below line with redux variable for faster performance
       const storedSessionId = await AsyncStorage.getItem("completedSessionId");
       if (!token) {
-        toggleModal()
+        toggleModal();
         throw new Error("Token not found");
       }
       if (!storedSessionId) {
-        toggleModal()
+        toggleModal();
         throw new Error("Completed SessionId not found");
       }
       console.log("trianer notes: ", notes);
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/spUpdateSessionnotes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            session_id: storedSessionId,
-            note: notes,
-            language: language,
-            latlong: location,
-          }),
-        }
-      );
+      const endpoint =
+        role === "teacher"
+          ? "teacher/spUpdateSessionnotesteacher"
+          : "service-provider/spUpdateSessionnotes";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          session_id: storedSessionId,
+          note: notes,
+          language: language,
+          latlong: location,
+        }),
+      });
 
       if (!response.ok) {
         setIsDisabled(false);
@@ -87,8 +95,8 @@ const AddNotesModal = ({showSuccessAlert}) => {
         toggleModal(); // Close the modal
         console.log("Notes Added successfully: ", data.data?.note);
         setNotes("");
-        showSuccessAlert()
-        dispatch(setmodalTextOnAppStartup(false))
+        showSuccessAlert();
+        dispatch(setmodalTextOnAppStartup(false));
         removeData();
         setLoader(false);
       } else {
@@ -100,11 +108,11 @@ const AddNotesModal = ({showSuccessAlert}) => {
               text:
                 translations[language]?.page31?.translations?.alert1 || "Ok",
               onPress: () => {
-                setLoader(false)
-                setIsDisabled(false)
-              }
+                setLoader(false);
+                setIsDisabled(false);
+              },
             },
-          ]
+          ],
         );
       }
       setLoading(false);
@@ -128,14 +136,16 @@ const AddNotesModal = ({showSuccessAlert}) => {
       Alert.alert(
         translations[language]?.page32?.translations?.button7 || "Add Notes",
         translations[language]?.page32?.translations?.button12 ||
-        "Please write notes about the provided session",
+          "Please write notes about the provided session",
         [
           {
             text:
               translations[language]?.page32?.translations?.button13 || "OK",
-            onPress: () => { setIsDisabled(false) }
+            onPress: () => {
+              setIsDisabled(false);
+            },
           },
-        ]
+        ],
       );
       setLoader(false);
     } else {
@@ -168,8 +178,11 @@ const AddNotesModal = ({showSuccessAlert}) => {
       <GradientWrapper replaceStyle={[styles.contentWrap]}>
         {/* Header */}
         <Text style={styles.title}>
-          {modalTextOnAppStartup ? translations[language]?.page31?.translations?.button13 || "Notes on Previous Session" : translations[language]?.page32?.translations?.button5 ||
-            "Notes On Session Completion"}
+          {modalTextOnAppStartup
+            ? translations[language]?.page31?.translations?.button13 ||
+              "Notes on Previous Session"
+            : translations[language]?.page32?.translations?.button5 ||
+              "Notes On Session Completion"}
         </Text>
 
         {/* Close button */}
@@ -213,9 +226,12 @@ const AddNotesModal = ({showSuccessAlert}) => {
         </Text>
         {/* Add Notes */}
         <CustomInput
-          placeholder={ modalTextOnAppStartup ?  translations[language]?.page31?.translations?.button14 || "Write your previous session notes here..." :
-            translations[language]?.page32?.translations?.button9 ||
-            "Write your session notes here..."
+          placeholder={
+            modalTextOnAppStartup
+              ? translations[language]?.page31?.translations?.button14 ||
+                "Write your previous session notes here..."
+              : translations[language]?.page32?.translations?.button9 ||
+                "Write your session notes here..."
           }
           name="notes"
           textInputProps={{

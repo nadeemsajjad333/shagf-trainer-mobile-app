@@ -19,11 +19,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { LanguageContext } from "../context/LanguageContext";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
+import { RoleContext } from "../context/RoleContext";
 
 const SummaryDetailsScreen = ({ route }) => {
   const { id, statusParam } = route.params;
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
+  const { role } = useContext(RoleContext);
 
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
@@ -101,7 +103,14 @@ const SummaryDetailsScreen = ({ route }) => {
         params.append("status", statusParam);
       }
 
-      const url = `${API_BASE_URL}service-provider/session-detail?${params.toString()}`;
+      const endpoint =
+        role === "teacher"
+          ? "teacher/session-detail-teacher"
+          : "service-provider/session-detail";
+
+      console.log("fetching summary data with params: ", params.toString());
+
+      const url = `${API_BASE_URL}${endpoint}?${params.toString()}`;
 
       console.log("Fetching summary data with URL:", url);
 
@@ -112,6 +121,8 @@ const SummaryDetailsScreen = ({ route }) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
+
+      console.log("Summary data response: ", JSON.stringify(data, null, 2));
 
       if (data.status === "ok") {
         const sessions = data.data || [];

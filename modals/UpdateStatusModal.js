@@ -23,6 +23,7 @@ import {
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Theme from "../utils/Theme";
+import { RoleContext } from "../context/RoleContext";
 
 const UpdateStatusModal = ({
   sessionId,
@@ -40,6 +41,8 @@ const UpdateStatusModal = ({
 
   const [location, setLocation] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+
+  const { role } = useContext(RoleContext);
 
   useEffect(() => {
     // Define the list of valid picker values
@@ -111,22 +114,23 @@ const UpdateStatusModal = ({
 
       const currentLocation = await getCurrentLocation();
 
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/update-session-status`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            status: selectedValue,
-            language: language,
-            latlong: currentLocation,
-          }),
+      const endpoint =
+        role === "teacher"
+          ? "teacher/update-session-status-teacher"
+          : "service-provider/update-session-status";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({
+          session_id: sessionId,
+          status: selectedValue,
+          language: language,
+          latlong: currentLocation,
+        }),
+      });
 
       if (!response.ok) {
         throw new Error("Server response not ok");

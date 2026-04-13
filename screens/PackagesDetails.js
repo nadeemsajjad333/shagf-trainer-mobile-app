@@ -20,6 +20,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../env.json";
 import Nav from "../components/Nav";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { RoleContext } from "../context/RoleContext";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width * 0.41; // two columns with spacing
@@ -85,6 +86,8 @@ export const PackagesDetails = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [mode, setMode] = useState("date");
 
+  const { role } = useContext(RoleContext);
+
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
     const next30 = new Date();
@@ -124,14 +127,19 @@ export const PackagesDetails = () => {
     try {
       const token = await AsyncStorage.getItem("token");
       if (token) {
+        const endpoint =
+          role === "teacher"
+            ? "teacher/client-detail-teacher"
+            : "service-provider/client-detail";
         const res = await fetch(
-          `${API_BASE_URL}service-provider/client-detail?date=${formatDate(
+          `${API_BASE_URL}${endpoint}?date=${formatDate(
             startDate,
           )}&end_date=${formatDate(endDate)}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
         );
+        console.log("fetch summary response status: ", res.status);
         const json = await res.json();
         setData(json);
       }
@@ -157,7 +165,7 @@ export const PackagesDetails = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={["#0A2740", "#001A3D"]} style={styles.gradient}>
+      <LinearGradient colors={["#114567", "#001A3D"]} style={styles.gradient}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={

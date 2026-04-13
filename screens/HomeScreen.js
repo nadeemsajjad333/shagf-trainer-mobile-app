@@ -20,7 +20,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import CodeCard from "../components/CodeCard";
 import HeaderHome from "../components/HeaderHome";
-import { LanguageContext } from "../context/LanguageContext";
 import AddNotesModal from "../modals/AddNotesModal";
 import { useDispatch, useSelector } from "react-redux";
 import Modal from "react-native-modal";
@@ -32,6 +31,8 @@ import {
 } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Toast from "react-native-toast-message";
+import { RoleContext } from "../context/RoleContext";
+import { LanguageContext } from "../context/LanguageContext";
 
 const HomeScreen = () => {
   const navigation = useNavigation();
@@ -56,6 +57,8 @@ const HomeScreen = () => {
   const [sessionData, setSessionData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(sessionData?.status || "");
+
+  const { role } = useContext(RoleContext);
   const isModalVisible = useSelector(selectIsModalVisible);
   const apiCall = useSelector((state) => state.login.apiCall);
   const dispatch = useDispatch();
@@ -104,14 +107,16 @@ const HomeScreen = () => {
         setNameAr(storedNameAr);
       }
 
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/next-session`,
-        {
-          headers: {
-            Authorization: `Bearer ${storedToken}`,
-          },
+      const endpoint =
+        role === "teacher"
+          ? "teacher/next-session-teacher"
+          : "service-provider/next-session";
+
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
         },
-      );
+      });
 
       if (response.ok) {
         const data = await response.json();
@@ -235,22 +240,25 @@ const HomeScreen = () => {
     const token2 = await AsyncStorage.getItem("token");
     if (token2) {
       try {
-        const response = await fetch(
-          `${API_BASE_URL}service-provider/demo-session-details`,
-          {
-            headers: { Authorization: `Bearer ${token2}` },
-          },
-        );
+        const endpoint =
+          role === "teacher"
+            ? "teacher/demo-session-details-teacher"
+            : "service-provider/demo-session-details";
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          headers: { Authorization: `Bearer ${token2}` },
+        });
 
         const data = await response.json();
 
         if (data.message.includes("has expired")) {
+          console.log("demo session expired");
           setIsExpired(true);
           setLoading2(false);
           return;
         }
 
         if (data?.status == 200) {
+          console.log("Demo session details: ", JSON.stringify(data.data));
           setMeetingDetails(data.data);
           setLoading2(false);
         } else {

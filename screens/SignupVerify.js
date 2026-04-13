@@ -18,12 +18,14 @@ import { API_BASE_URL } from "../env.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MainButton, MyHeader } from "../components/Button";
 import { LanguageContext } from "../context/LanguageContext";
+import { RoleContext } from "../context/RoleContext";
 
 const SignupVerify = ({ route }) => {
   const { details } = route.params;
-    const { language, translations } = useContext(LanguageContext);
-    const [expoPushToken, setExpoPushToken] = useState("");
-  
+  const { language, translations } = useContext(LanguageContext);
+  const [expoPushToken, setExpoPushToken] = useState("");
+
+  const { role } = useContext(RoleContext);
 
   const [focusedInput, setfocusedInput] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -38,7 +40,6 @@ const SignupVerify = ({ route }) => {
   const nav = useNavigation();
   let intervalRef = useRef(null);
 
-   
   useEffect(() => {
     const checkLogin = async () => {
       const storedToken = await AsyncStorage.getItem("token");
@@ -54,7 +55,6 @@ const SignupVerify = ({ route }) => {
     checkLogin();
   }, []);
 
-
   const handleChange = (text, index) => {
     if (text.length > 1) {
       text = text.slice(-1); // only keep last character
@@ -69,8 +69,6 @@ const SignupVerify = ({ route }) => {
       inputs.current[index + 1]?.focus();
     }
   };
-
-
 
   useEffect(() => {
     if (otp.every((val) => val.length === 1)) {
@@ -98,19 +96,20 @@ const SignupVerify = ({ route }) => {
 
   const resendOtp = async () => {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/register-trainer-resend`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            mobileno: details.mobile,
-            country_code_id: details.code,
-          }),
-        }
-      );
+      const endpoint =
+        role === "teacher"
+          ? "teacher/register-teacher-resend"
+          : "service-provider/register-trainer-resend";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          mobileno: details.mobile,
+          country_code_id: details.code,
+        }),
+      });
       const data = await response.json();
 
       if (!response.ok) {
@@ -136,17 +135,18 @@ const SignupVerify = ({ route }) => {
     if (!expoPushToken) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/update-expo-token`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${AuthToken}`,
-          },
-          body: JSON.stringify({ token: expoPushToken, device: Platform.OS }),
-        }
-      );
+      const endpoint =
+        role === "teacher"
+          ? "teacher/update-expo-token-teacher"
+          : "service-provider/update-expo-token";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${AuthToken}`,
+        },
+        body: JSON.stringify({ token: expoPushToken, device: Platform.OS }),
+      });
 
       if (!response.ok) {
         console.error("Failed to update token on server:", response.status);
@@ -168,23 +168,29 @@ const SignupVerify = ({ route }) => {
       try {
         setLoading(true);
         const endpoint =
-          details.type == "login" ? "verify-otp" : "register-trainer-1";
-        const response = await fetch(
-          `${API_BASE_URL}service-provider/${endpoint}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(fields),
-          }
-        );
+          details.type == "login"
+            ? role === "teacher"
+              ? "teacher/verify-otp-teacher"
+              : "service-provider/verify-otp"
+            : role === "teacher"
+              ? "teacher/register-teacher-1"
+              : "service-provider/register-trainer-1";
+
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(fields),
+        });
 
         const data = await response.json();
         setLoading(false);
-        
+
         const { token, data: userData } = data;
-        
+
+        console.log("here is the userdata", userData, token);
+
         if (data.status == "notok") {
           return Alert.alert("Alert", data.message);
         }
@@ -194,15 +200,20 @@ const SignupVerify = ({ route }) => {
               data.data.status == "active" ||
               data.data.status == "accepted-for-demo"
             ) {
+              const profile =
+                role === "teacher"
+                  ? userData.teacher
+                  : userData.service_provider_profile;
+
               await AsyncStorage.multiSet([
                 ["token", token],
-                ["name", userData.service_provider_profile.name],
-                ["photo", userData?.service_provider_profile.photo ?? ""],
+                ["name", profile?.name ?? ""],
+                ["photo", profile?.photo ?? ""],
                 ["code", JSON.stringify(userData.id)],
-                ["nameAr", userData.service_provider_profile.name_ar],
-                ["type", userData.service_provider_profile.type],
-                ["role", userData.type?.toString()],
-                ["status",userData.status ?? userData.service_provider_profile.status],
+                ["nameAr", profile?.name_ar ?? ""],
+                ["type", profile?.type || ""],
+                ["status", userData?.status ?? profile?.status],
+                ["role", role],
               ]);
               await updateTokenOnServer(token);
 
@@ -210,7 +221,7 @@ const SignupVerify = ({ route }) => {
                 CommonActions.reset({
                   index: 0,
                   routes: [{ name: "HomeScreen" }],
-                })
+                }),
               );
             } else {
               // unverified
@@ -218,15 +229,14 @@ const SignupVerify = ({ route }) => {
               //   nav.replace("SignupVerify", {
               //     details: { code: "3", mobile: mobileno },
               //   });
-              // } else 
-              
+              // } else
+
               await AsyncStorage.setItem(
                 "register_step",
-                data.data?.registration_step
+                data.data?.registration_step,
               );
               await AsyncStorage.setItem("token", token);
               if (data.data?.registration_step == 2) {
-                
                 nav.replace("SignupDocuments");
               } else if (data.data?.registration_step == 3) {
                 nav.replace("SignupGoals");
@@ -235,7 +245,7 @@ const SignupVerify = ({ route }) => {
           } else if (details.type == "signup") {
             await AsyncStorage.setItem(
               "register_step",
-              data.data?.registration_step?.toString()
+              data.data?.registration_step?.toString(),
             );
             await AsyncStorage.setItem("token", data?.token);
             nav.replace("SignupDocuments");
@@ -246,7 +256,7 @@ const SignupVerify = ({ route }) => {
       } catch (error) {
         setLoading(false);
         console.log("error otp ; ", error);
-        Alert.alert("Error",'Something went wrong');
+        Alert.alert("Error", "Something went wrong");
       }
     }
   };
@@ -276,7 +286,12 @@ const SignupVerify = ({ route }) => {
         edges={["left", "right", "bottom", "top"]}
       >
         <View style={styles.container}>
-          <MyHeader back txt={translations[language]?.page62.translations.titl2 ?? 'Verify OTP'} />
+          <MyHeader
+            back
+            txt={
+              translations[language]?.page62.translations.titl2 ?? "Verify OTP"
+            }
+          />
           <View style={styles.imgContainer}>
             <Image
               source={require("../assets/icons/need_help_banner.png")}
@@ -284,7 +299,10 @@ const SignupVerify = ({ route }) => {
             />
           </View>
 
-          <Text style={styles.title}>{translations[language]?.page62.translations.button0 ?? "Verification"}</Text>
+          <Text style={styles.title}>
+            {translations[language]?.page62.translations.button0 ??
+              "Verification"}
+          </Text>
           <View style={styles.inputContainer}>
             {otp.map((value, index) => (
               <TextInput
@@ -305,7 +323,9 @@ const SignupVerify = ({ route }) => {
           </View>
           <Pressable onPress={pressTime}>
             <Text style={tailwind`text-white text-left mb-5 mt--4 '}`}>
-              {translations[language]?.page62.translations.otp ?? "Didn't Receive OTP? request again"}{remainingTime}
+              {translations[language]?.page62.translations.otp ??
+                "Didn't Receive OTP? request again"}
+              {remainingTime}
             </Text>
           </Pressable>
         </View>
@@ -313,7 +333,9 @@ const SignupVerify = ({ route }) => {
       {!isKeyboardVisible && (
         <MainButton
           loading={loading}
-          txt={translations[language]?.page62?.translations?.verify_btn ?? 'Verify'}
+          txt={
+            translations[language]?.page62?.translations?.verify_btn ?? "Verify"
+          }
           onPress={VerifyOtp}
           //  onPress={()=>nav.navigate('SignupDocuments')}
         />

@@ -20,6 +20,7 @@ import Modal from "react-native-modal";
 import CustomerCareModal from "../modals/CustomerCareModal";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 import Nav from "../components/Nav";
+import { RoleContext } from "../context/RoleContext";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -29,18 +30,21 @@ const ProfileScreen = () => {
   const [token, setToken] = useState(null);
   const [nameAr, setNameAr] = useState(null);
   const [roleAr, setRoleAr] = useState(null);
+
+  const { role } = useContext(RoleContext);
+
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
 
   const toggleModal = () => setModalVisible(!isModalVisible);
 
-  const handleCustomerCare = () => {
-    const url = `https://wa.me/message/IIONO2A52IABE1`;
-    Linking.openURL(url).catch((err) =>
-      console.error("Couldn't load page", err),
-    );
-  };
+  // const handleCustomerCare = () => {
+  //   const url = `https://wa.me/message/IIONO2A52IABE1`;
+  //   Linking.openURL(url).catch((err) =>
+  //     console.error("Couldn't load page", err),
+  //   );
+  // };
 
   const handleLogout = async () => {
     try {
@@ -54,7 +58,7 @@ const ProfileScreen = () => {
       ]);
       navigation.reset({
         index: 0,
-        routes: [{ name: "LoginScreen" }],
+        routes: [{ name: "RoleSelection" }],
       });
     } catch (error) {
       console.error("Failed to log out:", error);
@@ -66,7 +70,11 @@ const ProfileScreen = () => {
     const token2 = await AsyncStorage.getItem("token");
     if (token2) {
       try {
-        const response = await fetch(`${API_BASE_URL}service-provider/delete`, {
+        const endpoint =
+          role === "teacher"
+            ? "teacher/delete-teacher"
+            : "service-provider/delete";
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
           headers: { Authorization: `Bearer ${token2}` },
         });
 
@@ -82,11 +90,11 @@ const ProfileScreen = () => {
         ]);
         navigation.reset({
           index: 0,
-          routes: [{ name: "LoginScreen" }],
+          routes: [{ name: "RoleSelection" }],
         });
         navigation.reset({
           index: 0,
-          routes: [{ name: "LoginScreen" }],
+          routes: [{ name: "RoleSelection" }],
         });
         // }
       } catch (error) {
@@ -143,16 +151,38 @@ const ProfileScreen = () => {
       if (storedNameAr) setNameAr(storedNameAr);
       if (roleType) setRoleAr(roleType);
 
-      const response = await fetch(`${API_BASE_URL}service-provider/profile`, {
+      console.log(
+        "here are the stored token storedNameAr and roleTypeAr",
+        storedToken,
+        storedNameAr,
+        roleType,
+      );
+
+      const endpoint =
+        role === "teacher"
+          ? "teacher/teacherprofile"
+          : "service-provider/profile";
+
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         headers: { Authorization: `Bearer ${storedToken}` },
       });
 
+      console.log("response from the trainer profile", response);
+
       if (response.ok) {
         const data = await response.json();
+
+        console.log("here is the data", data);
         const profilePicResponse = await fetch(
-          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`,
+          role === "teacher"
+            ? `${IMAGE_BASE_URL}${data.data.teacher?.photo}`
+            : `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`,
         );
-        setProfilePicUri(data.data.service_provider_profile?.photo);
+        setProfilePicUri(
+          role === "teacher"
+            ? data.data.teacher?.photo
+            : data.data.service_provider_profile?.photo,
+        );
         setProfilePicStatus(profilePicResponse.status);
 
         if (data.status === "ok") {
@@ -207,7 +237,9 @@ const ProfileScreen = () => {
                 <Text style={styles.nameText}>
                   {language === "ar"
                     ? nameAr
-                    : sessionData?.service_provider_profile?.name}
+                    : role === "teacher"
+                      ? sessionData?.teacher?.name
+                      : sessionData?.service_provider_profile?.name}
                 </Text>
 
                 <View style={styles.infoContainer}>

@@ -11,6 +11,7 @@ import {
   Animated,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import tailwind from "twrnc";
 import { Feather } from "@expo/vector-icons";
 import Nav from "../components/Nav";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -18,12 +19,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { LanguageContext } from "../context/LanguageContext";
 import { API_BASE_URL } from "../env.json";
-import tailwind from "twrnc";
+import { RoleContext } from "../context/RoleContext";
 
 const SlotsScreen = () => {
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
-
+  const { role } = useContext(RoleContext);
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
     const next30Days = new Date();
@@ -80,18 +81,26 @@ const SlotsScreen = () => {
     try {
       const storedToken = await AsyncStorage.getItem("token");
       if (storedToken) {
+        const endpoint =
+          role === "teacher"
+            ? "teacher/slots-teacher"
+            : "service-provider/slots";
         const response = await fetch(
-          `${API_BASE_URL}service-provider/slots?date=${formatDate(
-            startDate
+          `${API_BASE_URL}${endpoint}?date=${formatDate(
+            startDate,
           )}&end_date=${formatDate(endDate)}`,
-          { headers: { Authorization: `Bearer ${storedToken}` } }
+          { headers: { Authorization: `Bearer ${storedToken}` } },
         );
         if (response.ok) {
           const data = await response.json();
           if (data.status === "ok") {
             setSlotData(data.data || []);
           }
+        } else {
+          console.error("Failed to fetch slot data:", response.statusText);
         }
+      } else {
+        console.error("No token found");
       }
     } catch (error) {
       console.error("Error fetching slot data:", error);
@@ -200,7 +209,9 @@ const SlotsScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={["#00BFFF"]}
+              colors={["#00BFFF"]} // Customize loading indicator color
+              tintColor={"#00BFFF"} // Customize loading indicator color
+              progressBackgroundColor="#001F3F" // Deep navy blue background
             />
           }
           contentContainerStyle={{ paddingBottom: 130 }}

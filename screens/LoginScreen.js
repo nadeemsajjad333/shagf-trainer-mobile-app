@@ -22,6 +22,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LanguageContext } from "../context/LanguageContext";
 import { API_BASE_URL } from "../env.json";
 import { MainButton } from "../components/Button";
+import { RoleContext } from "../context/RoleContext";
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -34,12 +35,13 @@ const LoginScreen = () => {
   const scrollViewRef = useRef(null);
   const login_Type = "otp";
   const { language, translations } = useContext(LanguageContext);
+  const { role } = useContext(RoleContext);
+
+  console.log("role", role);
 
   // const loginType = language[selectedLanguage?.code ?? 'en']?.page43?.translations?.tr_login ?? 'otp';
   // const login_Type = translations[language]?.page31?.translations.login_Type;
 
-  
-  
   useEffect(() => {
     const checkLogin = async () => {
       const storedToken = await AsyncStorage.getItem("token");
@@ -55,8 +57,13 @@ const LoginScreen = () => {
     checkLogin();
   }, []);
 
-  const handleLogin = async () => {
+  if (!role) {
+    Alert.alert("Error", "Please select a role first");
+    navigation.navigate("RoleSelection");
+    return;
+  }
 
+  const handleLogin = async () => {
     if (login_Type == "pass") {
       if (!mobileno || !password) {
         Alert.alert(
@@ -68,22 +75,21 @@ const LoginScreen = () => {
               text:
                 translations[language]?.page31?.translations?.alert1 || "Ok",
             },
-          ]
+          ],
         );
         return;
       }
     }
-    if(login_Type == "otp" && !mobileno){
-       Alert.alert(
+    if (login_Type == "otp" && !mobileno) {
+      Alert.alert(
         translations[language]?.page31?.translations?.alert3 || "Error",
         translations[language]?.page62?.translations?.enter ||
           "Please enter your valid phone number",
         [
           {
-            text:
-              translations[language]?.page31?.translations?.alert1 || "Ok",
+            text: translations[language]?.page31?.translations?.alert1 || "Ok",
           },
-        ]
+        ],
       );
       return;
     }
@@ -93,7 +99,10 @@ const LoginScreen = () => {
     const b = { mobileno, language, country_code_id: 3 };
 
     try {
-      const response = await fetch(`${API_BASE_URL}service-provider/login`, {
+      const endpoint =
+        role === "teacher" ? "teacher/teacher-login" : "service-provider/login";
+      console.log("endpoint called during login: ", endpoint);
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -102,31 +111,31 @@ const LoginScreen = () => {
       });
 
       const data = await response.json();
-      console.log('logged : ',data);
-      
+      console.log("logged : ", data);
 
-      if(login_Type== "otp") {
-        if(data.status=='ok'){
-          return navigation.navigate('SignupVerify',{details: {code:'3',mobile:mobileno,type:'login'}});
+      if (login_Type == "otp") {
+        if (data.status == "ok") {
+          return navigation.navigate("SignupVerify", {
+            details: { code: "3", mobile: mobileno, type: "login" },
+          });
         } else {
-          Alert.alert(translations[language]?.page31?.translations?.alert3 || "Error", data.message);
+          Alert.alert(
+            translations[language]?.page31?.translations?.alert3 || "Error",
+            data.message,
+          );
         }
       }
-
-     
 
       // if (response.ok && data.status === "ok") {
       //   const { token, data: userData } = data;
       //   await updateTokenOnServer(token);
 
-
       //   if (
       //     data.data.status == "active" ||
       //     data.data.status == "accepted-for-demo"
       //   ) {
-          
 
-      //   } else 
+      //   } else
       // if (data.data?.registration_step != null) {
       //     if (data.data?.registration_step != 1) {
       //       console.log(data.data.registration_step !== null, "logged in : ");
@@ -166,14 +175,16 @@ const LoginScreen = () => {
         translations[language]?.page31?.translations?.alert3 || "Error",
         translations[language]?.page31?.translations?.alert6 ||
           "Network error. Please check your connection and try again.",
-        [{ text: translations[language]?.page31?.translations?.alert1 || "Ok" }]
+        [
+          {
+            text: translations[language]?.page31?.translations?.alert1 || "Ok",
+          },
+        ],
       );
     } finally {
       setLoading(false);
     }
   };
-
-
 
   const handleFocus = (inputPosition) => {
     // scrollViewRef.current?.scrollTo({ y: inputPosition, animated: true });
@@ -189,10 +200,10 @@ const LoginScreen = () => {
     scrollViewRef.current?.scrollTo({ x: 0, y: 0, animated: true });
   };
 
-  let navigateToLanguageSelection = async () => {
-    await AsyncStorage.getItem("language"); // Retrieve the item
-    await AsyncStorage.removeItem("language");
-    navigation.navigate("LanguageSelection");
+  let navigateToRoleSelection = async () => {
+    // await AsyncStorage.getItem("language"); // Retrieve the item
+    // await AsyncStorage.removeItem("language");
+    navigation.navigate("RoleSelection");
   };
 
   return (
@@ -203,7 +214,7 @@ const LoginScreen = () => {
       >
         <ScrollView ref={scrollViewRef} keyboardShouldPersistTaps="handled">
           <TouchableOpacity
-            onPress={() => navigateToLanguageSelection()}
+            onPress={() => navigateToRoleSelection()}
             style={tailwind`absolute top-10 left-5 z-10 pt-15`}
           >
             <Ionicons
@@ -214,8 +225,11 @@ const LoginScreen = () => {
           </TouchableOpacity>
           <LoginLogoContainer />
           <Text style={tailwind`text-center m-3 text-3xl font-bold text-white`}>
-            {translations[language]?.page31?.translations?.title1 ||
-              "Trainer Login"}
+            {role === "teacher"
+              ? translations[language]?.page31?.translations?.title2 ||
+                "Teacher Login"
+              : translations[language]?.page31?.translations?.title1 ||
+                "Trainer Login"}
           </Text>
 
           <View style={tailwind`relative mb-1`}>
@@ -305,9 +319,7 @@ const LoginScreen = () => {
           )}
 
           <MainButton
-            txt={
-              translations[language]?.page62.translations.button2 ?? "Login"
-            }
+            txt={translations[language]?.page62.translations.button2 ?? "Login"}
             onPress={loading ? null : handleLogin}
             loading={loading}
           />

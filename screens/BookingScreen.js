@@ -9,27 +9,35 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  Image,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import tailwind from "twrnc";
 import { Feather } from "@expo/vector-icons";
-import Nav from "../components/Nav";
 import SessionCard from "../components/SessionCard";
+import Nav from "../components/Nav";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { LanguageContext } from "../context/LanguageContext";
-import { useSelector } from "react-redux";
 import { API_BASE_URL } from "../env.json";
+import { useDispatch, useSelector } from "react-redux";
+import { State } from "react-native-gesture-handler";
+import { setApiCall } from "../slices/navSlice";
+import { RoleContext } from "../context/RoleContext";
 
 const BookingScreen = () => {
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
   const apiCall = useSelector((state) => state.login.apiCall);
+
+  const { role } = useContext(RoleContext);
 
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
@@ -51,6 +59,7 @@ const BookingScreen = () => {
   const loadingMoreRef = useRef(false);
 
   const formatDate = (date) => date.toISOString().split("T")[0];
+  const dispatch = useDispatch();
 
   const onStartDateChange = (event, selectedDate) => {
     const currentDate = selectedDate || startDate;
@@ -97,9 +106,16 @@ const BookingScreen = () => {
       const token = await AsyncStorage.getItem("token");
       if (!token) return;
 
+      const endpoint =
+        role === "teacher"
+          ? "teacher/sessions-teacher"
+          : "service-provider/sessions";
+
+      console.log("endpoint for fetching sessions: ", endpoint);
+
       const limit = 10;
       const nextPage = loadMore ? page + 1 : 1;
-      const url = `${API_BASE_URL}service-provider/sessions?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}&page=${nextPage}&per_page=${limit}`;
+      const url = `${API_BASE_URL}${endpoint}?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}&page=${nextPage}&per_page=${limit}`;
 
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
@@ -117,17 +133,19 @@ const BookingScreen = () => {
         const sessions = data.data.data || data.data;
         const pagination = data.pagination || {};
 
+        console.log("Fetched sessions pagination:", pagination);
+        const more =
+          pagination.current_page < pagination.last_page &&
+          pagination.next_page_url !== null;
+
+        setHasMore(more);
+
         if (loadMore) {
           setSessionData((prev) => [...prev, ...sessions]);
           setPage(nextPage);
         } else {
           setSessionData(sessions);
         }
-
-        const hasMorePages = pagination.last_page
-          ? nextPage < pagination.last_page
-          : sessions.length === limit;
-        setHasMore(hasMorePages);
       } else {
         throw new Error(data.message || "API error");
       }

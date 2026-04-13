@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
-  FlatList,
   ActivityIndicator,
   ScrollView,
   Alert,
@@ -24,6 +23,7 @@ import { LanguageContext } from "../context/LanguageContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import CustomDropdown from "../components/CustomDropDown";
+import { RoleContext } from "../context/RoleContext";
 
 // Modern Styles - defined before components
 const styles = StyleSheet.create({
@@ -254,6 +254,7 @@ export const LeaveRequest = () => {
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [leaveTypesRaw, setLeaveTypesRaw] = useState([]);
+  const { role } = useContext(RoleContext);
   console.log("selected language : ", language);
 
   const formattedLeaveTypes = useMemo(() => {
@@ -269,14 +270,15 @@ export const LeaveRequest = () => {
 
     try {
       setLoading(true);
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/employee-viewrequest`,
-        {
-          headers: {
-            Authorization: `Bearer ${storedToken}`,
-          },
+      const endpoint =
+        role === "teacher"
+          ? "teacher/employee-viewrequest-teacher"
+          : "service-provider/employee-viewrequest";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
         },
-      );
+      });
       const json = await response?.json();
       if (Array.isArray(json.data)) {
         console.log("employee leaves : ", json.data);
@@ -298,14 +300,15 @@ export const LeaveRequest = () => {
 
     try {
       setLoading(true);
-      const response = await fetch(
-        `${API_BASE_URL}service-provider/viewleavetype`,
-        {
-          headers: {
-            Authorization: `Bearer ${storedToken}`,
-          },
+      const endpoint =
+        role === "teacher"
+          ? "teacher/viewleavetypeteacher"
+          : "service-provider/viewleavetype";
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
         },
-      );
+      });
       const json = await response?.json();
       // console.log("logged123: ", json);
 
@@ -338,26 +341,24 @@ export const LeaveRequest = () => {
 
     try {
       setSubmitting(true);
-      const res = await fetch(
-        `${API_BASE_URL}service-provider/employee-request`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${storedToken}`,
-          },
-          body: JSON.stringify({
-            type: leaveTypesRaw.find((item) => item.id === type)?.name || "",
-            start_date: startDate,
-            end_date: endDate,
-            reason,
-          }),
+      const endpoint =
+        role === "teacher"
+          ? "teacher/employee-request-teacher"
+          : "service-provider/employee-request";
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${storedToken}`,
         },
-      );
+        body: JSON.stringify({
+          type: leaveTypesRaw.find((item) => item.id === type)?.name || "",
+          start_date: startDate,
+          end_date: endDate,
+          reason,
+        }),
+      });
       const data = await res.json();
-      console.log("leave success : ", data);
-
-      console.log("Leave submission response:", { status: res.status, data });
       if (res.ok) {
         Alert.alert("Success", "Leave request submitted successfully");
         fetchLeaves();
@@ -370,7 +371,7 @@ export const LeaveRequest = () => {
         Alert.alert("Error", data.message || "Failed to submit leave");
       }
     } catch (err) {
-      console.error(err);
+      console.error("error submitting leave:", err);
       Alert.alert("Error", "Something went wrong");
     } finally {
       setSubmitting(false);

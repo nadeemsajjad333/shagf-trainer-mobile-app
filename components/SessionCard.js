@@ -20,7 +20,8 @@ import { useNavigation } from "@react-navigation/native";
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const { language, translations, tr } = useContext(LanguageContext);
   const nav = useNavigation();
-
+  console.log("session data", JSON.stringify(sessionData));
+  console.log("language: ", language);
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
@@ -84,8 +85,8 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   return (
     <View style={styles.cardContainer}>
       {/* Header */}
-      <View style={styles.headerRow}>
-        <Text style={styles.sessionTitle}>
+      <View style={[styles.headerRow]}>
+        <Text style={[styles.sessionTitle]}>
           {language === "ar"
             ? sessionData?.order?.orderitems[0]?.product?.title_ar
             : sessionData?.order?.orderitems[0]?.product?.title}
@@ -106,7 +107,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
 
       {/* User Info */}
       <View style={styles.rowBetween}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, alignItems: "flex-start" }}>
           <Text style={[styles.label]}>
             {translations[language]?.page32?.translations?.label3 ||
               "Customer Name"}
@@ -130,7 +131,9 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
         </View>
 
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={styles.label}>Gender</Text>
+          <Text style={styles.label}>
+            {translations[language]?.page32?.translations?.label2 || "Gender"}
+          </Text>
           <Text style={styles.value}>
             {sessionData?.order?.user?.userprofile?.gender}
           </Text>
@@ -140,11 +143,17 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       {/* Date & Time */}
       <View style={styles.rowBetween}>
         <View>
-          <Text style={styles.label}>Date</Text>
+          <Text style={styles.label}>
+            {" "}
+            {translations[language]?.page32?.translations?.label5 || "Date"}
+          </Text>
           <Text style={styles.value}>{sessionData?.date}</Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={styles.label}>Time</Text>
+          <Text style={styles.label}>
+            {" "}
+            {translations[language]?.page32?.translations?.label4 || "Time:"}
+          </Text>
           <Text style={styles.value}>
             {moment(sessionData?.time, "HH:mm:ss").format("hh:mm A")}
           </Text>
@@ -155,37 +164,54 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
       <TouchableOpacity onPress={openGoogleMaps}>
         <View style={styles.locationBox}>
           <Feather name="map-pin" size={18} color="#A8C3DC" />
-          <Text numberOfLines={2} style={styles.locationText}>
-            {sessionData?.user_address?.address}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={2} style={styles.locationText}>
+              {sessionData?.user_address?.address}
+            </Text>
+          </View>
           <Feather name="external-link" size={16} color="#A8C3DC" />
         </View>
       </TouchableOpacity>
 
       {/* Status + Update */}
       <View style={styles.rowBetween}>
-        <View
-          style={[
-            styles.statusBadge,
-            { backgroundColor: "rgba(51,185,120,0.15)" },
-          ]}
-        >
-          <Text style={styles.statusText}>{sessionStatus}</Text>
+        <View style={{ justifyContent: "center" }}>
+          <View style={styles.statusBadge}>
+            <Text style={styles.statusText}>{sessionStatus}</Text>
+          </View>
         </View>
         <TouchableOpacity style={styles.updateBtn} onPress={toggleModal}>
-          <Text style={styles.updateBtnText}>Update Status</Text>
+          <Text style={styles.updateBtnText}>
+            {translations[language]?.page32?.translations?.button1 ||
+              "Update Status"}
+          </Text>
         </TouchableOpacity>
       </View>
 
       {/* Chat & Call Buttons */}
       <View style={styles.footerRow}>
         <TouchableOpacity style={styles.footerBtn} onPress={handleChat}>
-          <Feather name="message-circle" size={16} color="#fff" />
-          <Text style={styles.footerBtnText}>Chat</Text>
+          <Feather
+            name="message-circle"
+            size={16}
+            color="#fff"
+            style={{ marginRight: 4 }}
+          />
+          <Text style={styles.footerBtnText}>
+            {translations[language]?.page32?.translations?.button3 || "Chat"}
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.footerBtn} onPress={handleCall}>
-          <Feather name="phone" size={16} color="#fff" />
-          <Text style={styles.footerBtnText}>Call</Text>
+          <Feather
+            name="phone"
+            size={16}
+            color="#fff"
+            style={{ marginRight: 6 }}
+          />
+          <Text style={styles.footerBtnText}>
+            {" "}
+            {translations[language]?.page32?.translations?.button2 || "Call"}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -285,6 +311,8 @@ const styles = StyleSheet.create({
   rowBetween: {
     flexDirection: "row",
     justifyContent: "space-between",
+    // alignItems: "center,
+    width: "100%",
     marginTop: 16,
   },
   label: {
@@ -300,7 +328,7 @@ const styles = StyleSheet.create({
   linkRow: {
     flexDirection: "row",
     gap: 10,
-    marginTop: 8,
+    // marginTop: 8,
   },
   link: {
     color: "#4DA6FF",
@@ -320,12 +348,14 @@ const styles = StyleSheet.create({
     color: "#E0EAF3",
     flex: 1,
     fontSize: 13,
+    flexShrink: 1, // ✅ VERY IMPORTANT
   },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
     alignSelf: "flex-start",
+    backgroundColor: "rgba(51,185,120,0.15)",
   },
   statusText: {
     color: "#33B978",
@@ -354,12 +384,12 @@ const styles = StyleSheet.create({
   },
   footerBtn: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "center", // ✅ vertical center
+    justifyContent: "center", // ✅ horizontal center
     backgroundColor: "#0E6AAD",
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 20,
-    gap: 8,
   },
   footerBtnText: {
     color: "#fff",

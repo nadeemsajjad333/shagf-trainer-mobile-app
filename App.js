@@ -42,6 +42,8 @@ import { UploadCertificate } from "./screens/UploadCertificate";
 import SummaryDetailsScreen from "./screens/SummaryDetailsScreen";
 import { TeamDetails } from "./screens/TeamDetails";
 import { PackagesDetails } from "./screens/PackagesDetails";
+import { RoleProvider } from "./context/RoleContext";
+import RoleSelection from "./screens/RoleSelectionScreen";
 
 const toastConfig = {
   success: (props) => (
@@ -49,7 +51,8 @@ const toastConfig = {
       {...props}
       style={{ borderLeftColor: "#69C779" }}
       text2Style={{
-        color: "black",
+        color: "red",
+        fontFamily: "oswald_medium",
       }}
     />
   ),
@@ -134,9 +137,15 @@ async function getTokenFromAsyncStorage() {
 
 async function updateTokenOnServer(newToken) {
   const storedToken = await AsyncStorage.getItem("token");
+  const storedRole = await AsyncStorage.getItem("role");
+
   try {
+    const endpoint =
+      storedRole === "teacher"
+        ? "teacher/update-expo-token-teacher"
+        : "service-provider/update-expo-token";
     if (storedToken) {
-      await fetch(`${API_BASE_URL}service-provider/update-expo-token`, {
+      await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -220,7 +229,7 @@ export default function App() {
       } else if (storedToken == null && register_step == 1) {
         setInitialRoute("LoginScreen");
       } else {
-        setInitialRoute("LanguageSelection");
+        setInitialRoute("RoleSelection");
       }
     } catch (error) {
       console.error("Error reading data from AsyncStorage:", error);
@@ -248,135 +257,141 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <LanguageProvider>
-        <NavigationContainer>
-          <View style={[tw``, { flex: 1, backgroundColor: "#041F37" }]}>
-            <StatusBar style="light" backgroundColor="#041F37" />
-            <KeyboardAvoidingView
-              style={tw`flex-1`}
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
-              keyboardVerticalOffset={Platform.OS === "ios" ? -100 : 0}
-            >
-              <Stack.Navigator initialRouteName={initialRoute}>
-                <Stack.Screen
-                  name="LanguageSelection"
-                  options={{ headerShown: false }}
-                  component={LanguageSelection}
-                />
-                <Stack.Screen
-                  name="LoginScreen"
-                  component={LoginScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SignupScreen"
-                  component={SignupScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SignupVerify"
-                  component={SignupVerify}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SignupDocuments"
-                  component={SignupDocuments}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SignupGoals"
-                  component={SignupGoals}
-                  options={{ headerShown: false }}
-                />
+      <RoleProvider>
+        <LanguageProvider>
+          <NavigationContainer>
+            <View style={[tw``, { flex: 1, backgroundColor: "#041F37" }]}>
+              <StatusBar style="light" backgroundColor="#041F37" />
+              <KeyboardAvoidingView
+                style={tw`flex-1`}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
+                keyboardVerticalOffset={Platform.OS === "ios" ? -100 : 0}
+              >
+                <Stack.Navigator initialRouteName={initialRoute}>
+                  <Stack.Screen
+                    name="RoleSelection"
+                    options={{ headerShown: false }}
+                    component={RoleSelection}
+                  />
+                  <Stack.Screen
+                    name="LanguageSelection"
+                    options={{ headerShown: false }}
+                    component={LanguageSelection}
+                  />
+                  <Stack.Screen
+                    name="LoginScreen"
+                    component={LoginScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SignupScreen"
+                    component={SignupScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SignupVerify"
+                    component={SignupVerify}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SignupDocuments"
+                    component={SignupDocuments}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SignupGoals"
+                    component={SignupGoals}
+                    options={{ headerShown: false }}
+                  />
 
-                <Stack.Screen
-                  name="ForgotPasswordScreen"
-                  component={ForgotPasswordScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="HomeScreen"
-                  component={HomeScreen}
-                  options={{
-                    headerShown: false,
-                    gestureEnabled: false,
-                    gestureDirection: "horizontal",
-                  }}
-                />
-                <Stack.Screen
-                  name="BookingScreen"
-                  component={BookingScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="LeaveRequest"
-                  component={LeaveRequest}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="UploadCertificate"
-                  component={UploadCertificate}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="TeamDetails"
-                  component={TeamDetails}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="PackagesDetails"
-                  component={PackagesDetails}
-                  options={{ headerShown: false }}
-                />
+                  <Stack.Screen
+                    name="ForgotPasswordScreen"
+                    component={ForgotPasswordScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="HomeScreen"
+                    component={HomeScreen}
+                    options={{
+                      headerShown: false,
+                      gestureEnabled: false,
+                      gestureDirection: "horizontal",
+                    }}
+                  />
+                  <Stack.Screen
+                    name="BookingScreen"
+                    component={BookingScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="LeaveRequest"
+                    component={LeaveRequest}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="UploadCertificate"
+                    component={UploadCertificate}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="TeamDetails"
+                    component={TeamDetails}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="PackagesDetails"
+                    component={PackagesDetails}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="DemoSession"
+                    component={DemoSession}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="RecordFitness"
+                    component={RecordFitness}
+                    options={{ headerShown: false }}
+                  />
 
-                <Stack.Screen
-                  name="DemoSession"
-                  component={DemoSession}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="RecordFitness"
-                  component={RecordFitness}
-                  options={{ headerShown: false }}
-                />
+                  <Stack.Screen
+                    name="ProfileScreen"
+                    component={ProfileScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SummaryScreen"
+                    component={SummaryScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SummaryDetailsScreen"
+                    component={SummaryDetailsScreen}
+                    options={{ headerShown: false }}
+                  />
 
-                <Stack.Screen
-                  name="ProfileScreen"
-                  component={ProfileScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SummaryScreen"
-                  component={SummaryScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SummaryDetailsScreen"
-                  component={SummaryDetailsScreen}
-                  options={{ headerShown: false }}
-                />
-
-                <Stack.Screen
-                  name="SlotsScreen"
-                  component={SlotsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="MyLanguageScreen"
-                  options={{ headerShown: false }}
-                  component={MyLanguageScreen}
-                />
-              </Stack.Navigator>
-            </KeyboardAvoidingView>
-            {/* Toast Component */}
-            <Toast
-              containerStyle={{ zIndex: 9999 }}
-              topOffset={60}
-              config={toastConfig}
-            />
-          </View>
-        </NavigationContainer>
-      </LanguageProvider>
+                  <Stack.Screen
+                    name="SlotsScreen"
+                    component={SlotsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="MyLanguageScreen"
+                    options={{ headerShown: false }}
+                    component={MyLanguageScreen}
+                  />
+                </Stack.Navigator>
+              </KeyboardAvoidingView>
+              {/* Toast Component */}
+              <Toast
+                containerStyle={{ zIndex: 9999 }}
+                topOffset={60}
+                config={toastConfig}
+              />
+            </View>
+          </NavigationContainer>
+        </LanguageProvider>
+      </RoleProvider>
     </Provider>
   );
 }

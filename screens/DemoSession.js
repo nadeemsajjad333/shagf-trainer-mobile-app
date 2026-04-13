@@ -28,6 +28,7 @@ import * as Calendar from "expo-calendar";
 
 import moment from "moment";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { RoleContext } from "../context/RoleContext";
 
 const DemoSession = ({ route }) => {
   const navigation = useNavigation();
@@ -40,8 +41,10 @@ const DemoSession = ({ route }) => {
   const { width } = Dimensions.get("window");
   const { details } = route.params;
 
+  const { role } = useContext(RoleContext);
+
   const isPast = moment().isAfter(
-    moment(details?.start_date_time, "YYYY-MM-DD HH:mm:ss")
+    moment(details?.start_date_time, "YYYY-MM-DD HH:mm:ss"),
   );
 
   const [startTime, setStartTime] = useState(null); // 9:00 AM
@@ -89,23 +92,25 @@ const DemoSession = ({ route }) => {
       };
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}service-provider/book-demo-session`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-          }
-        );
+        const endpoint =
+          role === "teacher"
+            ? "teacher/book-demo-session-teacher"
+            : "service-provider/book-demo-session";
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
         const data = await response.json();
         if (data.status == 200) {
-          Alert.alert("Session Scheduled", data.message,[
-            {text:'ok', onPress:() => navigation.goBack()}]);
+          Alert.alert("Session Scheduled", data.message, [
+            { text: "ok", onPress: () => navigation.goBack() },
+          ]);
         } else {
-          Alert.alert("Error",data.message ?? 'Something went wrong' );
+          Alert.alert("Error", data.message ?? "Something went wrong");
         }
         console.log(" Meeting Created1 : ", data);
         setloader(false);
@@ -182,7 +187,7 @@ const DemoSession = ({ route }) => {
       if (status !== "granted") {
         Alert.alert(
           "Permission denied",
-          "Calendar access is required to add this event."
+          "Calendar access is required to add this event.",
         );
         return;
       }
@@ -198,7 +203,7 @@ const DemoSession = ({ route }) => {
       // Convert start and end times using moment-timezone
       const startDate = moment(
         details.start_date_time,
-        "YYYY-MM-DD HH:mm:ss"
+        "YYYY-MM-DD HH:mm:ss",
       ).toDate();
       const endDate = moment(startDate)
         .add(details.duration, "minutes")
@@ -221,10 +226,9 @@ const DemoSession = ({ route }) => {
       console.error("Error adding to calendar:", error);
       Alert.alert("Error", "Could not add event to calendar.");
     }
-  };  
+  };
 
-
-return (
+  return (
     <View>
       <LinearGradient
         colors={["#114567", "#001A3D"]}
@@ -298,8 +302,10 @@ return (
                   {/* Meeting Title */}
                   <View style={styles.titleSection}>
                     <Icon name="video-call" size={32} color="#33B978" />
-                    <Text style={styles.meetingTitle}>{translations[language]?.page62?.translations?.training ||
-                  "Demo Session"}</Text>
+                    <Text style={styles.meetingTitle}>
+                      {translations[language]?.page62?.translations?.training ||
+                        "Demo Session"}
+                    </Text>
                   </View>
 
                   {/* Meeting Details Grid */}
@@ -325,7 +331,10 @@ return (
                             size={20}
                             color="#33B978"
                           />
-                          <Text style={styles.detailLabel}>{translations[language]?.page62?.translations?.date || "Date"} </Text>
+                          <Text style={styles.detailLabel}>
+                            {translations[language]?.page62?.translations
+                              ?.date || "Date"}{" "}
+                          </Text>
                         </View>
                         <Text style={styles.detailValue}>
                           {formatDate(details.start_date)}
@@ -341,7 +350,10 @@ return (
                       >
                         <View style={styles.detailHeader}>
                           <Icon name="access-time" size={20} color="#33B978" />
-                          <Text style={styles.detailLabel}>{translations[language]?.page62?.translations?.time || "Time"} </Text>
+                          <Text style={styles.detailLabel}>
+                            {translations[language]?.page62?.translations
+                              ?.time || "Time"}{" "}
+                          </Text>
                         </View>
                         <Text style={styles.detailValue}>
                           {formatTime(details.start_time)}
@@ -403,8 +415,10 @@ return (
                       onPress={handleJoinMeeting}
                     >
                       <Icon name="videocam" size={20} color="#FFFFFF" />
-                      <Text style={styles.joinButtonText}>{translations[language]?.page62?.translations?.join ||
-                  "Join"}</Text>
+                      <Text style={styles.joinButtonText}>
+                        {translations[language]?.page62?.translations?.join ||
+                          "Join"}
+                      </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -413,7 +427,8 @@ return (
                     >
                       <Icon name="event" size={20} color="#33B978" />
                       <Text style={styles.secondaryButtonText}>
-                      {translations[language]?.page62?.translations?.add_to || "Add to Calendar"}  
+                        {translations[language]?.page62?.translations?.add_to ||
+                          "Add to Calendar"}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -525,7 +540,7 @@ return (
               <DateTimePicker
                 value={startTime || new Date()}
                 mode="time"
-                style={{backgroundColor:'white',alignSelf:'flex-end'}}
+                style={{ backgroundColor: "white", alignSelf: "flex-end" }}
                 is24Hour={false}
                 display={Platform.OS === "ios" ? "calendar" : "default"}
                 onChange={(event, selectedTime) => {
@@ -537,21 +552,20 @@ return (
 
             {/* start time Picker */}
             {showStartDatePicker && (
-              <View style={{marginVertical:0}}>
-              <DateTimePicker
-                testID="dateTimePicker"
-                value={startDate || new Date()}
-                mode={mode}
-                is24Hour={true}
-                style={{backgroundColor:'white',alignSelf:'flex-end'}}
-                // display="default"
-                
-                display={Platform.OS === "ios" ? "calendar" : "default"}
-                design="material"
-                onChange={onStartDateChange}
-              />
-              </View>
+              <View style={{ marginVertical: 0 }}>
+                <DateTimePicker
+                  testID="dateTimePicker"
+                  value={startDate || new Date()}
+                  mode={mode}
+                  is24Hour={true}
+                  style={{ backgroundColor: "white", alignSelf: "flex-end" }}
+                  // display="default"
 
+                  display={Platform.OS === "ios" ? "calendar" : "default"}
+                  design="material"
+                  onChange={onStartDateChange}
+                />
+              </View>
             )}
           </View>
         </ScrollView>
