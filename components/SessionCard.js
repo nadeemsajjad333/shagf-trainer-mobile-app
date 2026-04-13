@@ -183,6 +183,12 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           <Feather name="message-circle" size={16} color="#fff" />
           <Text style={styles.footerBtnText}>Chat</Text>
         </TouchableOpacity>
+         <TouchableOpacity style={styles.footerBtn} onPress={()=>{
+          nav.navigate("ChatScreen")
+         }}>
+          <Feather name="message-circle" size={16} color="#fff" />
+          <Text style={styles.footerBtnText}>In App Chat</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={styles.footerBtn} onPress={handleCall}>
           <Feather name="phone" size={16} color="#fff" />
           <Text style={styles.footerBtnText}>Call</Text>

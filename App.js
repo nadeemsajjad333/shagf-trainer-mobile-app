@@ -42,7 +42,7 @@ import { UploadCertificate } from "./screens/UploadCertificate";
 import SummaryDetailsScreen from "./screens/SummaryDetailsScreen";
 import { TeamDetails } from "./screens/TeamDetails";
 import { PackagesDetails } from "./screens/PackagesDetails";
-
+import ChatScreen from './screens/ChatScreen';
 const toastConfig = {
   success: (props) => (
     <BaseToast
@@ -366,6 +366,7 @@ export default function App() {
                   options={{ headerShown: false }}
                   component={MyLanguageScreen}
                 />
+                <Stack.Screen name="ChatScreen" component={ChatScreen} options={{ headerShown: false }} />
               </Stack.Navigator>
             </KeyboardAvoidingView>
             {/* Toast Component */}
