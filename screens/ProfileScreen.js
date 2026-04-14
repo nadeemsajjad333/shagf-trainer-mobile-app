@@ -89,7 +89,7 @@ const ProfileScreen = () => {
           index: 0,
           routes: [{ name: "LoginScreen" }],
         });
-        // } 
+        // }
       } catch (error) {
         console.log("response error :", error);
       }
@@ -181,7 +181,10 @@ const ProfileScreen = () => {
         colors={["#114567", "#001A3D"]}
         style={tailwind`h-full w-full`}
       >
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={{ marginBottom: 70 }}
+        >
           <View style={tailwind`items-center mt-16`}>
             <Text style={tailwind`text-white text-xl font-bold`}>
               {translations[language]?.page32?.translations?.nav3 || "Account"}
@@ -335,19 +338,9 @@ const ProfileScreen = () => {
                   </Text>
                 </TouchableOpacity>
 
-                <Modal
-                  isVisible={isModalVisible}
-                  onBackdropPress={toggleModal}
-                  style={tailwind`m-0 justify-end`}
-                  animationIn="slideInUp"
-                  animationOut="slideOutDown"
-                >
-                  <CustomerCareModal tModal={toggleModal} />
-                </Modal>
-
                 <TouchableOpacity
                   activeOpacity={0.5}
-                  style={[styles.outlineButton]}
+                  style={[styles.outlineButton, { marginTop: 5 }]}
                   onPress={confirmLogout}
                 >
                   <Text
@@ -360,24 +353,36 @@ const ProfileScreen = () => {
                       "Logout"}
                   </Text>
                 </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={styles.deleteButtonFixed}
+                  onPress={confirmDelete}
+                >
+                  <Text
+                    style={[
+                      styles.deleteText,
+                      { fontSize: language == "en" ? 16 : 13 },
+                    ]}
+                  >
+                    {language == "en" ? "Delete" : "يمسح"}
+                  </Text>
+                </TouchableOpacity>
+
+                <Modal
+                  isVisible={isModalVisible}
+                  onBackdropPress={toggleModal}
+                  style={tailwind`m-0 justify-end`}
+                  animationIn="slideInUp"
+                  animationOut="slideOutDown"
+                >
+                  <CustomerCareModal tModal={toggleModal} />
+                </Modal>
               </View>
             </>
           )}
         </ScrollView>
       </LinearGradient>
-
-      {/* Fixed Delete Button at Bottom */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={styles.deleteButtonFixed}
-        onPress={confirmDelete}
-      >
-        <Text
-          style={[styles.deleteText, { fontSize: language == "en" ? 16 : 13 }]}
-        >
-          {language == "en" ? "Delete" : "يمسح"}
-        </Text>
-      </TouchableOpacity>
 
       <Nav />
     </View>
@@ -468,15 +473,22 @@ const styles = StyleSheet.create({
   },
 
   deleteButtonFixed: {
-    position: "absolute",
-    bottom: 80,
-    left: 20,
-    right: 20,
+    // position: "absolute",
+    // bottom: 80,
+    // left: 20,
+    // right: 20,
     borderColor: "#f22500",
-    borderWidth: 1.5,
+    marginTop: 20,
+    // borderWidth: 1.5,
+    // borderRadius: 10,
+    // paddingVertical: 14,
+    // zIndex: 999,
+
+    borderWidth: 2,
+    // borderColor: "white",
     borderRadius: 10,
     paddingVertical: 14,
-    zIndex: 999,
+    marginBottom: 12,
   },
   deleteText: {
     color: "white",
