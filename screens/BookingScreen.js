@@ -126,7 +126,14 @@ const BookingScreen = () => {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        console.error("JSON Parse Error. Server response:", responseText);
+        throw new Error("Invalid JSON response from server");
+      }
 
       if (data.status === "ok") {
         // Adjust based on your actual API structure
@@ -146,6 +153,9 @@ const BookingScreen = () => {
         } else {
           setSessionData(sessions);
         }
+      } else if (data.message === "No sessions") {
+        if (!loadMore) setSessionData([]);
+        setHasMore(false);
       } else {
         throw new Error(data.message || "API error");
       }
