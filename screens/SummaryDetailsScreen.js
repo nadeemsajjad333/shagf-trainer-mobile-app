@@ -27,12 +27,18 @@ const SummaryDetailsScreen = ({ route }) => {
   const { language, translations } = useContext(LanguageContext);
   const { role } = useContext(RoleContext);
 
-  const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(() => {
-    const next30 = new Date();
-    next30.setDate(next30.getDate() + 30);
-    return next30;
-  });
+  const [startDate, setStartDate] = useState(
+    route.params?.startDate ? new Date(route.params.startDate) : new Date(),
+  );
+  const [endDate, setEndDate] = useState(
+    route.params?.endDate
+      ? new Date(route.params.endDate)
+      : () => {
+          const next30 = new Date();
+          next30.setDate(next30.getDate() + 30);
+          return next30;
+        },
+  );  
   const [loading, setLoading] = useState(true);
   const [summaryData, setSummaryData] = useState([]);
   const [mode, setMode] = useState("date");
@@ -97,10 +103,12 @@ const SummaryDetailsScreen = ({ route }) => {
       params.append("page", nextPage);
       params.append("per_page", limit);
 
-      if (Array.isArray(statusParam)) {
-        statusParam.forEach((status) => params.append("status[]", status));
-      } else {
-        params.append("status", statusParam);
+      if (statusParam) {
+        if (Array.isArray(statusParam)) {
+          statusParam.forEach((status) => params.append("status[]", status));
+        } else {
+          params.append("status", statusParam);
+        }
       }
 
       const endpoint =
@@ -120,7 +128,14 @@ const SummaryDetailsScreen = ({ route }) => {
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        console.error("JSON Parse Error. Server response:", responseText);
+        throw new Error("Invalid JSON response from server");
+      }
 
       console.log("Summary data response: ", JSON.stringify(data, null, 2));
 
@@ -139,6 +154,9 @@ const SummaryDetailsScreen = ({ route }) => {
           ? nextPage < pagination.last_page
           : sessions.length === limit;
         setHasMore(hasMorePages);
+      } else if (data.message === "No data found") {
+        if (!loadMore) setSummaryData([]);
+        setHasMore(false);
       } else {
         throw new Error(data.message || "API error");
       }
@@ -242,7 +260,86 @@ const SummaryDetailsScreen = ({ route }) => {
         colors={["#0A2740", "#001A3D"]}
         style={[tailwind`h-full pt-14`, styles.gradient]}
       >
+        {/* Fixed Header Section */}
+        <View style={tailwind`mb-4`}>
+          {/* Header */}
+          <View style={tailwind`flex-row justify-between items-center px-5`}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={styles.iconContainer}
+            >
+              <Feather
+                name={language === "ar" ? "arrow-right" : "arrow-left"}
+                size={22}
+                color="white"
+              />
+            </TouchableOpacity>
+            <Text style={styles.titleText}>
+              {translations[language]?.page33?.translations?.label22 ||
+                "Session Details"}
+            </Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {/* Date Filters */}
+          <View style={tailwind`mt-8 mx-5`}>
+            <View style={tailwind`flex-row justify-between`}>
+              {/* Start Date */}
+              <TouchableOpacity
+                onPress={showStartDatepicker}
+                style={tailwind`w-[48%]`}
+              >
+                <Text style={styles.labelText}>Date From</Text>
+                <View style={styles.inputContainer}>
+                  <Feather name="calendar" size={18} color="#7AAFD9" />
+                  <Text style={styles.inputText}>
+                    {formatDate(startDate)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              {/* End Date */}
+              <TouchableOpacity
+                onPress={showEndDatepicker}
+                style={tailwind`w-[48%]`}
+              >
+                <Text style={styles.labelText}>Date To</Text>
+                <View style={styles.inputContainer}>
+                  <Feather name="calendar" size={18} color="#7AAFD9" />
+                  <Text style={styles.inputText}>{formatDate(endDate)}</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            {showStartDatePicker && (
+              <DateTimePicker
+                testID="startPicker"
+                value={startDate ?? new Date()}
+                mode={mode}
+                is24Hour={true}
+                display="spinner"
+                themeVariant="dark"
+                maximumDate={endDate}
+                onChange={onStartDateChange}
+              />
+            )}
+            {showEndDatePicker && (
+              <DateTimePicker
+                testID="endPicker"
+                value={endDate ?? new Date()}
+                mode={mode}
+                is24Hour={true}
+                display="spinner"
+                themeVariant="dark"
+                minimumDate={startDate}
+                onChange={onEndDateChange}
+              />
+            )}
+          </View>
+        </View>
+
         <FlatList
+          style={{ flex: 1 }}
           keyExtractor={(item, index) =>
             `session-${item.id ?? "no-id"}-${index}`
           }
@@ -255,90 +352,6 @@ const SummaryDetailsScreen = ({ route }) => {
               tintColor={"#00BFFF"}
               progressBackgroundColor="#001F3F"
             />
-          }
-          ListHeaderComponent={
-            <>
-              {/* Header */}
-              <View
-                style={tailwind`flex-row justify-between items-center px-5`}
-              >
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={styles.iconContainer}
-                >
-                  <Feather
-                    name={language === "ar" ? "arrow-right" : "arrow-left"}
-                    size={22}
-                    color="white"
-                  />
-                </TouchableOpacity>
-                <Text style={styles.titleText}>
-                  {translations[language]?.page33?.translations?.label22 ||
-                    "Session Details"}
-                </Text>
-                <View style={{ width: 40 }} />
-              </View>
-
-              {/* Date Filters */}
-              <View style={tailwind`mt-8 mx-5`}>
-                <View style={tailwind`flex-row justify-between`}>
-                  {/* Start Date */}
-                  <TouchableOpacity
-                    onPress={showStartDatepicker}
-                    style={tailwind`w-[48%]`}
-                  >
-                    <Text style={styles.labelText}>Date From</Text>
-                    <View style={styles.inputContainer}>
-                      <Feather name="calendar" size={18} color="#7AAFD9" />
-                      <Text style={styles.inputText}>
-                        {formatDate(startDate)}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  {/* End Date */}
-                  <TouchableOpacity
-                    onPress={showEndDatepicker}
-                    style={tailwind`w-[48%]`}
-                  >
-                    <Text style={styles.labelText}>Date To</Text>
-                    <View style={styles.inputContainer}>
-                      <Feather name="calendar" size={18} color="#7AAFD9" />
-                      <Text style={styles.inputText}>
-                        {formatDate(endDate)}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-
-                {showStartDatePicker && (
-                  <DateTimePicker
-                    testID="startPicker"
-                    value={startDate ?? new Date()}
-                    mode={mode}
-                    is24Hour={true}
-                    display="spinner"
-                    themeVariant="dark"
-                    maximumDate={endDate}
-                    onChange={onStartDateChange}
-                  />
-                )}
-                {showEndDatePicker && (
-                  <DateTimePicker
-                    testID="endPicker"
-                    value={endDate ?? new Date()}
-                    mode={mode}
-                    is24Hour={true}
-                    display="spinner"
-                    themeVariant="dark"
-                    minimumDate={startDate}
-                    onChange={onEndDateChange}
-                  />
-                )}
-              </View>
-
-              <View style={{ height: 26 }} />
-            </>
           }
           data={summaryData}
           renderItem={renderItem}

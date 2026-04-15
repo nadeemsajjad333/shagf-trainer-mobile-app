@@ -43,12 +43,12 @@ const Tracker = () => {
                       "Open Settings",
                     onPress: () => Linking.openSettings(),
                   },
-                  // {
-                  //   text:
-                  //     translations[language]?.page32?.translations?.alert23 ||
-                  //     "Cancel",
-                  //   style: "cancel",
-                  // },
+                  {
+                    text:
+                      translations[language]?.page32?.translations?.alert23 ||
+                      "Cancel",
+                    style: "cancel",
+                  },
                 ],
           );
           return false;
@@ -94,12 +94,12 @@ const Tracker = () => {
                   "Open Settings",
                 onPress: () => Linking.openSettings(),
               },
-              // {
-              //   text:
-              //     translations[language]?.page32?.translations?.alert23 ||
-              //     "Cancel",
-              //   style: "cancel",
-              // },
+              {
+                text:
+                  translations[language]?.page32?.translations?.alert23 ||
+                  "Cancel",
+                style: "cancel",
+              },
             ],
           );
           return false;
@@ -128,12 +128,12 @@ const Tracker = () => {
                     "android.settings.LOCATION_SOURCE_SETTINGS",
                   ),
               },
-              // {
-              //   text:
-              //     translations[language]?.page32?.translations?.alert23 ||
-              //     "Cancel",
-              //   style: "cancel",
-              // },
+              {
+                text:
+                  translations[language]?.page32?.translations?.alert23 ||
+                  "Cancel",
+                style: "cancel",
+              },
             ],
           );
         } else {
@@ -158,74 +158,6 @@ const Tracker = () => {
       return false;
     }
   };
-
-  // Tracker.js
-  // useEffect(() => {
-  //   console.log(
-  //     "[Tracker] ▶ Effect triggered, session:",
-  //     session?.id,
-  //     session?.status,
-  //   );
-  //   if (!session || session.status !== "enroute") {
-  //     stopTracking();
-  //     if (watchRef.current) {
-  //       watchRef.current.remove();
-  //       watchRef.current = null;
-  //     }
-  //     return;
-  //   }
-
-  //   (async () => {
-  //     const ok = await ensurePermissions();
-  //     if (!ok) return;
-
-  //     const rideId = session.data?.id || session.id;
-  //     const channelName = `private-trainer.session.${rideId}`;
-  //     // Subscribe to Pusher channel (required for client events)
-  //     try {
-  //       await getOrSubscribeChannel(channelName);
-  //     } catch (err) {
-  //       console.error("[Tracker] Failed to subscribe to Pusher channel:", err);
-  //     }
-
-  //     startTracking();
-
-  //     // Foreground GPS watcher — only for logging or UI
-  //     // if (!watchRef.current) {
-  //     //     console.log('[Tracker] 👁️ Starting foreground GPS watcher');
-  //     //     watchRef.current = await Location.watchPositionAsync(
-  //     //         {
-  //     //             accuracy: Location.Accuracy.Highest,
-  //     //             timeInterval: 2000,
-  //     //             distanceInterval: 1,
-  //     //         },
-  //     //         loc => {
-  //     //             if (!loc) return;
-  //     //             console.log(`[Tracker] 📍 Live GPS: ${loc.coords.latitude}, ${loc.coords.longitude}`,
-  //     //                 'speed:', loc.coords.speed);
-  //     //         }
-  //     //     );
-  //     // }
-  //   })();
-
-  //   const sub = AppState.addEventListener("change", (state) => {
-  //     if (state === "active") {
-  //       console.log("[Tracker] App foreground → ensure tracking");
-  //       startTracking(); // ensures background task is active
-  //     } else if (state === "background") {
-  //       console.log("[Tracker] App background");
-  //     }
-  //   });
-
-  //   return () => {
-  //     sub.remove();
-  //     // stopTracking();
-  //     if (watchRef.current) {
-  //       watchRef.current.remove();
-  //       watchRef.current = null;
-  //     }
-  //   };
-  // }, [session?.id, session?.status]);
 
   const isStartingRef = useRef(false);
 
@@ -275,7 +207,8 @@ const Tracker = () => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active" && session?.status === "enroute") {
         console.log("[Tracker] App foreground → ensure tracking");
-        startTracking().catch(console.error);
+        const ok = ensurePermissions();
+        if (ok) startTracking().catch(console.error);
       } else if (state === "background") {
         console.log("[Tracker] App background");
         startTracking().catch(console.error);

@@ -275,17 +275,27 @@ const SummaryScreen = () => {
                       navigation.navigate("SummaryDetailsScreen", {
                         id: index,
                         statusParam: item.status,
+                        startDate: startDate.toISOString(),
+                        endDate: endDate.toISOString(),
                       });
                     }}
                   >
-                    <LinearGradient
+                   <LinearGradient
                       colors={["#07345C", "#0E2A4D"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={styles.cardInner}
                     >
-                      <Text style={styles.cardTitle}>{item.title}</Text>
-                      <Text style={styles.cardValue}>{item.value}</Text>
+                      {/* Grouping Title and Value */}
+                      <View style={{ alignItems: 'center' }}>
+                        <Text style={styles.cardTitle}>{item.title}</Text>
+                        <Text style={styles.cardValue}>{item.value}</Text>
+                      </View>
+
+                      {/* View Details as a "Footer" action */}
+                      <Text style={styles.cardTxt}>
+                        {(translations[language]?.page34?.translations?.label6 || "View Details6")} →
+                      </Text>
                     </LinearGradient>
                   </Pressable>
                 ))}
@@ -341,27 +351,52 @@ const styles = StyleSheet.create({
     margin: 8,
     borderRadius: 16,
     shadowColor: "#00BFFF",
-    shadowOpacity: 0.15,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 6,
-    elevation: 5,
+    // shadowOpacity: 0.15,
+    // shadowOffset: { width: 0, height: 3 },
+    // shadowRadius: 6,
+    // elevation: 5,
   },
-  cardInner: {
+ 
+ 
+
+cardInner: {
     flex: 1,
     borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
     padding: 15,
+    alignItems: "center",
+    justifyContent: "space-between", // Pushes content to top/bottom
+  },
+  cardTxt: {
+    color: "#00BFFF", // Brighter blue to highlight it's a link
+    fontSize: 12,
+    fontWeight: "600",
+    textAlign: "center",
+    marginTop: 5,
+    // textTransform: "uppercase",
   },
   cardTitle: {
     color: "#A9C7E3",
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: "600",
     textAlign: "center",
+    textTransform: "uppercase", // Makes the label look more like a header
+    letterSpacing: 0.5,
   },
   cardValue: {
     color: "white",
-    fontSize: 36,
-    fontWeight: "700",
-    marginTop: 8,
+    fontSize: 32, // Slightly smaller to ensure it doesn't overflow on small cards
+    fontWeight: "800",
+    marginVertical: 4,
   },
+  // cardTxt: {
+  //   color: "#00BFFF", // Use your brand blue to make it look interactive
+  //   fontSize: 10,
+  //   fontWeight: "700",
+  //   textAlign: "center",
+  //   backgroundColor: "rgba(0, 191, 255, 0.1)", // Light tint background
+  //   paddingVertical: 4,
+  //   paddingHorizontal: 10,
+  //   borderRadius: 20,
+  //   overflow: "hidden",
+  // },
 });

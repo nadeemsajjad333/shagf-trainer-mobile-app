@@ -13,14 +13,15 @@ export const startTracking = async () => {
     console.log("[Tracking] ▶ Starting location updates");
 
     await Location.startLocationUpdatesAsync(TASK_NAME, {
-      accuracy: Location.Accuracy.Highest, // Use highest accuracy (GPS)
-      timeInterval: 0, // Request updates as fast as possible
-      distanceInterval: 0, // Request updates on any movement
+      accuracy: Location.Accuracy.High, // Use highest accuracy (GPS)
+      timeInterval: 500, // Request updates as fast as possible
+      distanceInterval: 100, // Request updates on any movement
       deferredUpdatesInterval: 0, // Do not defer updates at the library level
       deferredUpdatesDistance: 0, // Do not defer updates based on distance
       showsBackgroundLocationIndicator: true,
       pausesUpdatesAutomatically: false,
       foregroundService: {
+        killServiceOnDestroy: false,
         notificationTitle: "Tracking your ride",
         notificationBody: "Location tracking is active",
         notificationColor: "#001A3D",

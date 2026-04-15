@@ -124,6 +124,20 @@ export const publishClientEvent = async (
       });
     }
 
+    // if (requireCustomerPresent) {
+    //   if (!channel.members) {
+    //     console.warn("[Pusher] Not a presence channel");
+    //   } else {
+    //     console.log("channel.members.count:", channel);
+    //     // members.count includes the trainer (current user)
+    //     const hasCustomer = channel.members.count > 1;
+    //     if (!hasCustomer) {
+    //       console.log("[Pusher] Customer not present, skipping event");
+    //       return;
+    //     }
+    //     console.log("[Pusher] Customer present, proceeding");
+    //   }
+    // }
     const payload =
       typeof data === "object" && data !== null ? JSON.stringify(data) : data;
 

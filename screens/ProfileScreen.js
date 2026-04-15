@@ -206,11 +206,17 @@ const ProfileScreen = () => {
         colors={["#114567", "#001A3D"]}
         style={tailwind`h-full w-full`}
       >
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={tailwind`items-center mt-16`}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+          <View
+            style={tailwind`flex-row justify-between items-center mt-16 px-6`}
+          >
+            <View style={tailwind`w-6`} />
             <Text style={tailwind`text-white text-xl font-bold`}>
               {translations[language]?.page32?.translations?.nav3 || "Account"}
             </Text>
+            <TouchableOpacity onPress={confirmLogout}>
+              <Feather name="log-out" size={24} color="#FF6B6B" />
+            </TouchableOpacity>
           </View>
 
           {loading ? (
@@ -358,67 +364,52 @@ const ProfileScreen = () => {
                 ))}
               </View>
 
-              <View style={styles.footerContainer}>
-                <TouchableOpacity
-                  activeOpacity={0.5}
-                  style={styles.outlineButton}
-                  onPress={toggleModal}
-                >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {translations[language]?.page33?.translations?.button1 ||
-                      "Customer Care"}
-                  </Text>
-                </TouchableOpacity>
-
-                <Modal
-                  isVisible={isModalVisible}
-                  onBackdropPress={toggleModal}
-                  style={tailwind`m-0 justify-end`}
-                  animationIn="slideInUp"
-                  animationOut="slideOutDown"
-                >
-                  <CustomerCareModal tModal={toggleModal} />
-                </Modal>
-
-                <TouchableOpacity
-                  activeOpacity={0.5}
-                  style={[styles.outlineButton]}
-                  onPress={confirmLogout}
-                >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {translations[language]?.page33?.translations?.button2 ||
-                      "Logout"}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={styles.deleteButton}
-                  onPress={confirmDelete}
-                >
-                  <Text
-                    style={[
-                      styles.deleteText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {language == "en" ? "Delete" : "يمسح"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
             </>
           )}
         </ScrollView>
+
+        <View style={styles.footerContainer}>
+          <TouchableOpacity
+            activeOpacity={0.5}
+            style={styles.outlineButton}
+            onPress={toggleModal}
+          >
+            <Text
+              style={[
+                styles.outlineText,
+                { fontSize: language == "en" ? 16 : 13 },
+              ]}
+            >
+              {translations[language]?.page33?.translations?.button1 ||
+                "Customer Care"}
+            </Text>
+          </TouchableOpacity>
+
+          <Modal
+            isVisible={isModalVisible}
+            onBackdropPress={toggleModal}
+            style={tailwind`m-0 justify-end`}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+          >
+            <CustomerCareModal tModal={toggleModal} />
+          </Modal>
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.deleteButton}
+            onPress={confirmDelete}
+          >
+            <Text
+              style={[
+                styles.deleteText,
+                { fontSize: language == "en" ? 16 : 13 },
+              ]}
+            >
+              {language == "en" ? "Delete" : "يمسح"}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
 
       <Nav />
@@ -475,10 +466,10 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
   card: {
-    width: "38%",
+    width: "40%",
     height: 90,
     borderRadius: 16,
-    marginVertical: 8,
+    marginVertical: 5,
     overflow: "hidden",
     elevation: 3,
   },
@@ -514,7 +505,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: 10,
     paddingVertical: 14,
-    marginBottom: 70,
+    marginBottom: 50,
   },
 
   deleteButtonFixed: {
