@@ -167,12 +167,8 @@ const ProfileScreen = () => {
         headers: { Authorization: `Bearer ${storedToken}` },
       });
 
-      console.log("response from the trainer profile", response);
-
       if (response.ok) {
         const data = await response.json();
-
-        console.log("here is the data", data);
         const profilePicResponse = await fetch(
           role === "teacher"
             ? `${IMAGE_BASE_URL}${data.data.teacher?.photo}`
@@ -277,7 +273,6 @@ const ProfileScreen = () => {
                   //   icon: require("../assets/icons/certificate.png"),
                   //   screen: "UploadCertificate",
                   // },
-
                   {
                     title:
                       roleAr === "24"
@@ -307,7 +302,6 @@ const ProfileScreen = () => {
                     icon: require("../assets/icons/leave1.png"),
                     screen: "LeaveRequest",
                   },
-
                   //  {
                   //   title:
                   //     translations[language]?.page33?.translations?.label44||

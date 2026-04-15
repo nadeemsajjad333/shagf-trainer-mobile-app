@@ -17,11 +17,13 @@ const HeaderHome = ({ name, nameAr }) => {
         const fetchPhoto = async () => {
             try {
                 const uri = await AsyncStorage.getItem('photo');
+                console.log('AsyncStorage photo uri:', uri);
                 if (uri) {
                     setPhotoUri(uri);
 
                 }
 
+                console.log('Fetching image from URL:', `${IMAGE_BASE_URL}${uri}`);
                 const response = await fetch(`${IMAGE_BASE_URL}${uri}`, {
                     method: 'GET',
                     headers: {

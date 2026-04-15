@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -16,15 +16,22 @@ import ParqModal from "../modals/ParqModal";
 import GoalsModal from "../modals/GoalsModal";
 import { LanguageContext } from "../context/LanguageContext";
 import { useNavigation } from "@react-navigation/native";
+import { useKeepAwake } from "expo-keep-awake";
 
-const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
+const SessionCard = ({
+  sessionData,
+  sessionStatus,
+  setSessionStatus,
+  showEnrouteNote,
+}) => {
   const { language, translations, tr } = useContext(LanguageContext);
   const nav = useNavigation();
-  console.log("session data", JSON.stringify(sessionData));
-  console.log("language: ", language);
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
+
+  // Keep screen awake when en route for seamless tracking
+  useKeepAwake(showEnrouteNote ? "session-tracking" : false);
 
   const sessionDateTime = `${sessionData?.date}T${sessionData?.time}`;
 
@@ -187,6 +194,32 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Enroute Note */}
+      {showEnrouteNote && (
+        <View
+          style={[
+            styles.enrouteNote,
+            {
+              backgroundColor: "rgba(7, 42, 68, 0.6)",
+              borderWidth: 1,
+              borderColor: "rgba(14, 106, 173, 0.4)",
+              borderLeftColor: "rgba(56, 189, 248, 0.6)",
+            },
+          ]}
+        >
+          <Feather
+            name="info"
+            size={16}
+            color="rgba(56, 189, 248, 0.7)"
+            style={styles.noteIcon}
+          />
+          <Text style={styles.noteText}>
+            {translations[language]?.page32?.translations?.text1 ||
+              "You are en route. Keep the app in foreground for seamless live tracking."}
+          </Text>
+        </View>
+      )}
 
       {/* Chat & Call Buttons */}
       <View style={styles.footerRow}>
@@ -395,5 +428,22 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
     fontSize: 14,
+  },
+  enrouteNote: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 16,
+  },
+  noteIcon: {
+    marginRight: 8,
+    marginTop: 2,
+  },
+  noteText: {
+    color: "rgba(214, 234, 248, 0.95)",
+    fontSize: 13,
+    lineHeight: 18,
+    flex: 1,
   },
 });

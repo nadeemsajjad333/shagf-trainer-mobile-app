@@ -104,12 +104,6 @@ export const LanguageProvider = ({ children }) => {
           `${API_BASE_URL}service-provider/languages`,
         );
         const data = await response.json();
-
-        // console.log('language rootLeveL data: ',JSON.stringify(data, null, 2));
-        console.log(
-          "language data.data: ",
-          JSON.stringify(data.data.en.page31),
-        );
         setTranslations(data.data);
       } catch (error) {
         console.error("Error fetching language data:", error);
