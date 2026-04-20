@@ -53,7 +53,7 @@ const MyLanguageScreen = () => {
           >
             <Text style={styles.sectionTitle}>
               🌐{" "}
-              {translations[language]?.page30?.translations?.subtitle ||
+              {translations[language]?.page33?.translations?.subtitle ||
                 "Select App Language"}
             </Text>
 

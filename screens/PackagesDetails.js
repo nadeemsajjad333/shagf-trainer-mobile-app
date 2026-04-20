@@ -47,7 +47,8 @@ const StatCard = ({
   );
 };
 
-const OrderItem = ({ item }) => {
+const OrderItem = ({ item, translations, language }) => {
+  console.log("Rendering OrderItem with data:", item);
   return (
     <View style={styles.orderCard}>
       <View style={tailwind`flex-row justify-between items-start`}>
@@ -56,12 +57,20 @@ const OrderItem = ({ item }) => {
             {item.order_id || item.invoice || `Order #${item.id}`}
           </Text>
           <Text style={styles.orderSub}>
-            {item.payment_option ? item.payment_option : "—"} •{" "}
-            {item.total_sessions ? `${item.total_sessions} sessions` : "—"}
+            {item.order_data?.payment_option
+              ? item.order_data?.payment_option
+              : "—"}{" "}
+            •{" "}
+            {item.order_data?.total_sessions
+              ? `${item.order_data?.total_sessions} sessions`
+              : "—"}
           </Text>
-          <Text numberOfLines={1} ellipsizeMode="tail" style={styles.orderAddr}>
-            {item.address_other_details || item.store_name || "No address"}
-          </Text>
+          {/* <Text numberOfLines={1} ellipsizeMode="tail" style={styles.orderAddr}>
+            {item.address_other_details ||
+              item.store_name ||
+              translations?.[language]?.page33?.translations?.labelNoAddress1 ||
+              "No address"}
+          </Text> */}
         </View>
         <View style={styles.orderMeta}>
           <Text style={styles.metaNumber}>
@@ -69,7 +78,10 @@ const OrderItem = ({ item }) => {
               ? item.remaining_sessions
               : (item.total_sessions ?? "—")}
           </Text>
-          <Text style={styles.metaLabel}>Remaining</Text>
+          <Text style={styles.metaLabel}>
+            {translations?.[language]?.page33?.translations?.labelRemaining ||
+              "Remaining"}
+          </Text>
         </View>
       </View>
     </View>
@@ -131,6 +143,8 @@ export const PackagesDetails = () => {
           role === "teacher"
             ? "teacher/client-detail-teacher"
             : "service-provider/client-detail";
+
+        console.log("endpoint for fetching summary: ", endpoint);
         const res = await fetch(
           `${API_BASE_URL}${endpoint}?date=${formatDate(
             startDate,
@@ -203,7 +217,8 @@ export const PackagesDetails = () => {
           {/* Filter Card */}
           <View style={styles.filterCard}>
             <Text style={[styles.sectionTitle, { marginBottom: 14 }]}>
-              Filter by Date
+              {translations[language]?.page33?.translations?.label6 ||
+                "Filter by Date"}
             </Text>
             <View style={styles.dateRow}>
               {/* Date From */}
@@ -340,54 +355,90 @@ export const PackagesDetails = () => {
                   <Text style={styles.smallStatNum}>
                     {safe("scheduled_sessions")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Scheduled</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelScheduled || "Scheduled"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("confirmed_sessions")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Confirmed</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelConfirmed || "Confirmed"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("completed_sessions")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Completed</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelCompleted || "Completed"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("cancelled_sessions")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Cancelled</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelCancelled || "Cancelled"}
+                  </Text>
                 </View>
               </View>
 
               {/* Packages row */}
-              <Text style={styles.sectionTitle}>Packages</Text>
+              <Text style={styles.sectionTitle}>
+                {" "}
+                {translations[language]?.page33?.translations?.label7 ||
+                  "Packages"}
+              </Text>
               <View style={tailwind`flex-row justify-between mt-2`}>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("active_packages")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Active</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelActive || "Active"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("inactive_packages")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Inactive</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations
+                      ?.labelInactive || "Inactive"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("paid_packages")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Paid</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations?.labelPaid ||
+                      "Paid"}
+                  </Text>
                 </View>
                 <View style={styles.smallStat}>
                   <Text style={styles.smallStatNum}>
                     {safe("free_packages")}
                   </Text>
-                  <Text style={styles.smallStatLabel}>Free</Text>
+                  <Text style={styles.smallStatLabel}>
+                    {" "}
+                    {translations[language]?.page33?.translations?.labelFree ||
+                      "Free"}
+                  </Text>
                 </View>
               </View>
 
@@ -401,12 +452,21 @@ export const PackagesDetails = () => {
                 <FlatList
                   data={data.orders}
                   keyExtractor={(item, index) => `${item.id || index}`}
-                  renderItem={({ item }) => <OrderItem item={item} />}
+                  renderItem={({ item }) => (
+                    <OrderItem
+                      item={item}
+                      translations={translations}
+                      language={language}
+                    />
+                  )}
                   scrollEnabled={false} // FlatList inside ScrollView; make it expand
                 />
               ) : (
                 <View style={styles.empty}>
-                  <Text style={styles.emptyText}>No orders found</Text>
+                  <Text style={styles.emptyText}>
+                    {translations[language]?.page33?.translations
+                      ?.labelNoOrders || "No orders found"}
+                  </Text>
                 </View>
               )}
             </View>

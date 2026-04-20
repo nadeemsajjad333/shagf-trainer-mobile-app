@@ -37,7 +37,7 @@ const LoginScreen = () => {
   const { language, translations } = useContext(LanguageContext);
   const { role } = useContext(RoleContext);
 
-  console.log("role", role);
+  // console.log("role", role);
 
   // const loginType = language[selectedLanguage?.code ?? 'en']?.page43?.translations?.tr_login ?? 'otp';
   // const login_Type = translations[language]?.page31?.translations.login_Type;

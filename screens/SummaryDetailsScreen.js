@@ -25,6 +25,10 @@ const SummaryDetailsScreen = ({ route }) => {
   const { id, statusParam } = route.params;
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
+  console.log(
+    "here is the selected language in summary details screen: ",
+    language,
+  );
   const { role } = useContext(RoleContext);
 
   const [startDate, setStartDate] = useState(
@@ -38,14 +42,13 @@ const SummaryDetailsScreen = ({ route }) => {
           next30.setDate(next30.getDate() + 30);
           return next30;
         },
-  );  
+  );
   const [loading, setLoading] = useState(true);
   const [summaryData, setSummaryData] = useState([]);
   const [mode, setMode] = useState("date");
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-
   // Pagination states
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -116,12 +119,7 @@ const SummaryDetailsScreen = ({ route }) => {
           ? "teacher/session-detail-teacher"
           : "service-provider/session-detail";
 
-      console.log("fetching summary data with params: ", params.toString());
-
       const url = `${API_BASE_URL}${endpoint}?${params.toString()}`;
-
-      console.log("Fetching summary data with URL:", url);
-
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${storedToken}` },
       });
@@ -133,11 +131,11 @@ const SummaryDetailsScreen = ({ route }) => {
       try {
         data = JSON.parse(responseText);
       } catch (e) {
-        console.error("JSON Parse Error. Server response:", responseText);
+        // console.error("JSON Parse Error. Server response:", responseText);
         throw new Error("Invalid JSON response from server");
       }
 
-      console.log("Summary data response: ", JSON.stringify(data, null, 2));
+      // console.log("Summary data response: ", JSON.stringify(data, null, 2));
 
       if (data.status === "ok") {
         const sessions = data.data || [];
@@ -206,7 +204,11 @@ const SummaryDetailsScreen = ({ route }) => {
 
   const renderItem = ({ item }) => {
     const customer = item.customer?.userprofile || {};
-    const trainer = item.service_provider_profile || {};
+    const trainer =
+      role === "teacher"
+        ? item.teacherdetail.teacher || {}
+        : item.service_provider_profile || {};
+
     const imageUri = trainer.photo
       ? `${IMAGE_BASE_URL}/${trainer.photo}`
       : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
@@ -221,14 +223,16 @@ const SummaryDetailsScreen = ({ route }) => {
             <Image source={{ uri: imageUri }} style={styles.trainerImage} />
             <View style={tailwind`ml-3 flex-1`}>
               <Text style={styles.trainerName}>
-                {trainer.name || "Trainer"}
+                {language === "en"
+                  ? trainer.name
+                  : trainer.name_ar || "Trainer"}
               </Text>
               <Text style={styles.dateText}>
                 📅 {item.date} | 🕒 {item.time}
               </Text>
-              <Text style={styles.addressText}>
+              {/* <Text style={styles.addressText}>
                 📍 {customer.address || "Address not available"}
-              </Text>
+              </Text> */}
             </View>
           </View>
 
@@ -275,8 +279,8 @@ const SummaryDetailsScreen = ({ route }) => {
               />
             </TouchableOpacity>
             <Text style={styles.titleText}>
-              {translations[language]?.page33?.translations?.label22 ||
-                "Session Details"}
+              {translations[language]?.page33?.translations
+                ?.labelSessionDetails || "Session Details"}
             </Text>
             <View style={{ width: 40 }} />
           </View>
@@ -289,12 +293,13 @@ const SummaryDetailsScreen = ({ route }) => {
                 onPress={showStartDatepicker}
                 style={tailwind`w-[48%]`}
               >
-                <Text style={styles.labelText}>Date From</Text>
+                <Text style={styles.labelText}>
+                  {translations[language]?.page33?.translations
+                    ?.labelDateFrom || "Date From"}
+                </Text>
                 <View style={styles.inputContainer}>
                   <Feather name="calendar" size={18} color="#7AAFD9" />
-                  <Text style={styles.inputText}>
-                    {formatDate(startDate)}
-                  </Text>
+                  <Text style={styles.inputText}>{formatDate(startDate)}</Text>
                 </View>
               </TouchableOpacity>
 
@@ -303,7 +308,10 @@ const SummaryDetailsScreen = ({ route }) => {
                 onPress={showEndDatepicker}
                 style={tailwind`w-[48%]`}
               >
-                <Text style={styles.labelText}>Date To</Text>
+                <Text style={styles.labelText}>
+                  {translations[language]?.page33?.translations?.labelDateTo ||
+                    "Date To"}
+                </Text>
                 <View style={styles.inputContainer}>
                   <Feather name="calendar" size={18} color="#7AAFD9" />
                   <Text style={styles.inputText}>{formatDate(endDate)}</Text>
@@ -364,7 +372,8 @@ const SummaryDetailsScreen = ({ route }) => {
               />
             ) : (
               <Text style={tailwind`text-center text-gray-400 mt-10`}>
-                No sessions found for this date.
+                {translations[language]?.page33?.translations
+                  ?.labelNoSessionDate || "No sessions found for this date."}
               </Text>
             )
           }
@@ -452,6 +461,7 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 15,
     fontWeight: "600",
+    marginBottom: 6,
   },
   dateText: {
     color: "#A9C7E3",

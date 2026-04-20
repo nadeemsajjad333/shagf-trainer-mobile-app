@@ -93,7 +93,6 @@ const AddNotesModal = ({ showSuccessAlert }) => {
       const data = await response.json();
       if (data.status === "ok") {
         toggleModal(); // Close the modal
-        console.log("Notes Added successfully: ", data.data?.note);
         setNotes("");
         showSuccessAlert();
         dispatch(setmodalTextOnAppStartup(false));

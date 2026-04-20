@@ -167,12 +167,10 @@ const ProfileScreen = () => {
         headers: { Authorization: `Bearer ${storedToken}` },
       });
 
-      console.log("response from the trainer profile", response);
+      // // console.log("response from the trainer profile", response);
 
       if (response.ok) {
         const data = await response.json();
-
-        console.log("here is the data", data);
         const profilePicResponse = await fetch(
           role === "teacher"
             ? `${IMAGE_BASE_URL}${data.data.teacher?.photo}`
@@ -287,8 +285,10 @@ const ProfileScreen = () => {
                   {
                     title:
                       roleAr === "24"
-                        ? "Team/Profile Details"
-                        : "Profile Details",
+                        ? translations[language]?.page33?.translations
+                            ?.labelTeamProfile || "Team/Profile Details"
+                        : translations[language]?.page33?.translations
+                            ?.labelProfileDetails || "Profile Details",
                     icon: require("../assets/icons/certificate.png"),
                     screen: roleAr === "24" ? "TeamDetails" : "PackagesDetails",
                   },
@@ -369,7 +369,6 @@ const ProfileScreen = () => {
                   </TouchableOpacity>
                 ))}
               </View>
-
             </>
           )}
         </ScrollView>

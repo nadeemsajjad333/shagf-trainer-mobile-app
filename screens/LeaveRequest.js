@@ -132,111 +132,108 @@ const FormHeader = React.memo(
     translations,
     language,
   }) => (
-    console.log("FormHeader render", leaveTypes),
-    (
-      <>
-        {leaveTypes.length > 0 && (
-          <CustomDropdown
-            label={
-              translations[language]?.page33?.translations?.label6 ||
-              "Leave Type"
-            }
-            placeholder={
-              translations[language]?.page33?.translations?.placeholder1 ||
-              "Select Leave Type"
-            }
-            data={leaveTypes}
-            selectedValue={leaveTypes.find((item) => item.id === type)}
-            onSelect={(item) => setType(item.id)}
-          />
-        )}
-
-        <TouchableOpacity
-          style={styles.input}
-          onPress={() => setShowStartPicker((prev) => !prev)}
-        >
-          <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
-            {startDate ||
-              translations[language]?.page33?.translations?.text1 ||
-              "Select Start Date"}
-          </Text>
-        </TouchableOpacity>
-        {showStartPicker && (
-          <DateTimePicker
-            value={startDate ? new Date(startDate) : new Date()}
-            mode="date"
-            display="spinner"
-            themeVariant="dark"
-            maximumDate={endDate ? new Date(endDate) : undefined}
-            onChange={(e, date) => {
-              setShowStartPicker((prev) => !prev);
-              if (date) setStartDate(date.toISOString().split("T")[0]);
-            }}
-          />
-        )}
-
-        <TouchableOpacity
-          style={styles.input}
-          onPress={() => setShowEndPicker((prev) => !prev)}
-        >
-          <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
-            {endDate ||
-              translations[language]?.page33?.translations?.text2 ||
-              "Select End Date"}
-          </Text>
-        </TouchableOpacity>
-        {showEndPicker && (
-          <DateTimePicker
-            value={endDate ? new Date(endDate) : new Date()}
-            mode="date"
-            display="spinner"
-            themeVariant="dark"
-            minimumDate={startDate ? new Date(startDate) : undefined}
-            onChange={(e, date) => {
-              setShowEndPicker(false);
-              if (date) setEndDate(date.toISOString().split("T")[0]);
-            }}
-          />
-        )}
-
-        <TextInput
-          style={[styles.input, { height: 90, textAlignVertical: "top" }]}
-          placeholder={
-            translations[language]?.page33?.translations?.placeholder2 ||
-            "Reason for leave"
+    <>
+      {leaveTypes.length > 0 && (
+        <CustomDropdown
+          label={
+            translations[language]?.page33?.translations?.labelLeaveType ||
+            "Leave Type"
           }
-          placeholderTextColor="#aaa"
-          value={reason}
-          onChangeText={setReason}
-          multiline
+          placeholder={
+            translations[language]?.page33?.translations?.placeholder1 ||
+            "Select Leave Type"
+          }
+          data={leaveTypes}
+          selectedValue={leaveTypes.find((item) => item.id === type)}
+          onSelect={(item) => setType(item.id)}
         />
+      )}
 
-        <TouchableOpacity
-          onPress={submitLeave}
-          style={styles.submitButton}
-          disabled={loading}
-        >
-          <LinearGradient
-            colors={["#3CD278", "#007A52"]}
-            style={styles.submitGradient}
-          >
-            <Text style={styles.submitText}>
-              {submitting
-                ? translations[language]?.page33?.translations?.text4 ||
-                  "Submitting..."
-                : translations[language]?.page33?.translations?.text3 ||
-                  "Submit Leave"}
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
-
-        {/* Leave History */}
-        <Text style={styles.sectionTitle}>
-          {translations[language]?.page33?.translations?.title2 ||
-            "My Leave History"}
+      <TouchableOpacity
+        style={styles.input}
+        onPress={() => setShowStartPicker((prev) => !prev)}
+      >
+        <Text style={{ color: startDate ? "#fff" : "#aaa" }}>
+          {startDate ||
+            translations[language]?.page33?.translations?.text1 ||
+            "Select Start Date"}
         </Text>
-      </>
-    )
+      </TouchableOpacity>
+      {showStartPicker && (
+        <DateTimePicker
+          value={startDate ? new Date(startDate) : new Date()}
+          mode="date"
+          display="spinner"
+          themeVariant="dark"
+          maximumDate={endDate ? new Date(endDate) : undefined}
+          onChange={(e, date) => {
+            setShowStartPicker((prev) => !prev);
+            if (date) setStartDate(date.toISOString().split("T")[0]);
+          }}
+        />
+      )}
+
+      <TouchableOpacity
+        style={styles.input}
+        onPress={() => setShowEndPicker((prev) => !prev)}
+      >
+        <Text style={{ color: endDate ? "#fff" : "#aaa" }}>
+          {endDate ||
+            translations[language]?.page33?.translations?.text2 ||
+            "Select End Date"}
+        </Text>
+      </TouchableOpacity>
+      {showEndPicker && (
+        <DateTimePicker
+          value={endDate ? new Date(endDate) : new Date()}
+          mode="date"
+          display="spinner"
+          themeVariant="dark"
+          minimumDate={startDate ? new Date(startDate) : undefined}
+          onChange={(e, date) => {
+            setShowEndPicker(false);
+            if (date) setEndDate(date.toISOString().split("T")[0]);
+          }}
+        />
+      )}
+
+      <TextInput
+        style={[styles.input, { height: 90, textAlignVertical: "top" }]}
+        placeholder={
+          translations[language]?.page33?.translations?.placeholder2 ||
+          "Reason for leave"
+        }
+        placeholderTextColor="#aaa"
+        value={reason}
+        onChangeText={setReason}
+        multiline
+      />
+
+      <TouchableOpacity
+        onPress={submitLeave}
+        style={styles.submitButton}
+        disabled={loading}
+      >
+        <LinearGradient
+          colors={["#3CD278", "#007A52"]}
+          style={styles.submitGradient}
+        >
+          <Text style={styles.submitText}>
+            {submitting
+              ? translations[language]?.page33?.translations?.text4 ||
+                "Submitting..."
+              : translations[language]?.page33?.translations?.text3 ||
+                "Submit Leave"}
+          </Text>
+        </LinearGradient>
+      </TouchableOpacity>
+
+      {/* Leave History */}
+      <Text style={styles.sectionTitle}>
+        {translations[language]?.page33?.translations?.title2 ||
+          "My Leave History"}
+      </Text>
+    </>
   ),
 );
 
@@ -255,7 +252,6 @@ export const LeaveRequest = () => {
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [leaveTypesRaw, setLeaveTypesRaw] = useState([]);
   const { role } = useContext(RoleContext);
-  console.log("selected language : ", language);
 
   const formattedLeaveTypes = useMemo(() => {
     return leaveTypesRaw.map((item) => ({
@@ -281,7 +277,6 @@ export const LeaveRequest = () => {
       });
       const json = await response?.json();
       if (Array.isArray(json.data)) {
-        console.log("employee leaves : ", json.data);
         setLeaves(json.data);
       } else {
         setLeaves([json]);
@@ -313,7 +308,6 @@ export const LeaveRequest = () => {
       // console.log("logged123: ", json);
 
       if (Array.isArray(json.data)) {
-        console.log("leave types : ", json.data);
         setLeaveTypesRaw(json.data);
       } else {
         setLeaveTypesRaw([json]);
@@ -334,7 +328,17 @@ export const LeaveRequest = () => {
   const submitLeave = useCallback(async () => {
     if (!type || !startDate || !endDate || !reason) {
       console.log("Validation failed: ", { type, startDate, endDate, reason });
-      Alert.alert("Validation", "Please fill all fields");
+      Alert.alert(
+        translations[language]?.page33?.translations?.text5 || "Validation",
+        translations[language]?.page33?.translations?.text9 ||
+          "Please fill all fields",
+        [
+          {
+            text: translations[language]?.page33?.translations?.labelOk || "OK",
+            onPress: () => {},
+          },
+        ],
+      );
       return;
     }
     const storedToken = await AsyncStorage.getItem("token");
@@ -345,6 +349,14 @@ export const LeaveRequest = () => {
         role === "teacher"
           ? "teacher/employee-request-teacher"
           : "service-provider/employee-request";
+
+      console.log("Submitting leave with data: ", {
+        type: leaveTypesRaw.find((item) => item.id === type)?.name || "",
+        start_date: startDate,
+        end_date: endDate,
+        reason,
+      });
+      console.log("Using endpoint: ", endpoint);
       const res = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {

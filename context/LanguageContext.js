@@ -106,10 +106,10 @@ export const LanguageProvider = ({ children }) => {
         const data = await response.json();
 
         // console.log('language rootLeveL data: ',JSON.stringify(data, null, 2));
-        console.log(
-          "language data.data: ",
-          JSON.stringify(data.data.en.page31),
-        );
+        // console.log(
+        //   "language data.data: ",
+        //   JSON.stringify(data.data.en.page31),
+        // );
         setTranslations(data.data);
       } catch (error) {
         console.error("Error fetching language data:", error);
@@ -132,9 +132,7 @@ export const LanguageProvider = ({ children }) => {
   };
 
   const updateLanguage = async (selectedLanguage) => {
-    console.log("update language init ");
     const storedToken = await AsyncStorage.getItem("token");
-    console.log("update language token ".storedToken);
     try {
       if (storedToken) {
         const endpoint =

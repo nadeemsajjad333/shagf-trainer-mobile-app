@@ -68,6 +68,7 @@ const HomeScreen = () => {
   };
 
   const fetchData = async () => {
+    setLoading(true);
     try {
       const [
         [, storedToken],
@@ -146,8 +147,13 @@ const HomeScreen = () => {
       if (storedToken) {
         setToken(storedToken);
       }
+      const endpoint =
+        role === "teacher"
+          ? `teacher/customer/health-profile-teacher`
+          : `service-provider/customer/health-profile`;
+
       const response = await fetch(
-        `${API_BASE_URL}service-provider/get-health-profile?user_id=${sessionData?.user_id}`,
+        `${API_BASE_URL}${endpoint}?user_id=${sessionData?.user_id}`,
         {
           headers: {
             Authorization: `Bearer ${storedToken}`,
@@ -156,14 +162,12 @@ const HomeScreen = () => {
         },
       );
 
+      console.log("fetch pdf response status: ", response);
+
       if (response.ok) {
         const data = await response.json();
         console.log("mos0083 : ", data?.data);
         setPdfData(data.data);
-
-        if (data.status === "ok") {
-          console.log("Health Profile Data: ", JSON.stringify(data.data));
-        }
       } else {
         console.error("Failed to fetch health data:", response.status);
       }
@@ -176,6 +180,9 @@ const HomeScreen = () => {
   };
 
   const showAddNotesModal = async () => {
+    if (isModalVisible) {
+      return;
+    }
     dispatch(setmodalTextOnAppStartup(true));
     try {
       const keys = [
@@ -199,9 +206,11 @@ const HomeScreen = () => {
         date: result.date || null,
         time: result.time || null,
       });
-      console.log("Retrieved completeSessionData on App Startup:", result);
+      // console.log("Retrieved completeSessionData on App Startup:", result);
       if (result.completedSessionId !== null) {
-        dispatch(setIsModalVisible(true));
+        setTimeout(() => {
+          dispatch(setIsModalVisible(true));
+        }, 200);
       } else {
         console.log("No session Data found.");
       }
@@ -237,6 +246,7 @@ const HomeScreen = () => {
   };
 
   const getDemoSession = async () => {
+    console.log("Fetching demo session details...");
     const token2 = await AsyncStorage.getItem("token");
     if (token2) {
       try {
@@ -244,6 +254,7 @@ const HomeScreen = () => {
           role === "teacher"
             ? "teacher/demo-session-details-teacher"
             : "service-provider/demo-session-details";
+
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
           headers: { Authorization: `Bearer ${token2}` },
         });

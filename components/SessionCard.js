@@ -20,8 +20,6 @@ import { useNavigation } from "@react-navigation/native";
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const { language, translations, tr } = useContext(LanguageContext);
   const nav = useNavigation();
-  console.log("session data", JSON.stringify(sessionData));
-  console.log("language: ", language);
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);

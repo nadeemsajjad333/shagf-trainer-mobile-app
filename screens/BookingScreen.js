@@ -86,11 +86,6 @@ const BookingScreen = () => {
   };
 
   const fetchSessionData = async (loadMore = false) => {
-    console.log("Fetching sessions with params:", {
-      startDate: formatDate(startDate),
-      endDate: formatDate(endDate),
-      page: loadMore ? page + 1 : 1,
-    });
     // Block concurrent load‑more calls
     if (loadMore) {
       loadingMoreRef.current = true;
@@ -110,8 +105,6 @@ const BookingScreen = () => {
         role === "teacher"
           ? "teacher/sessions-teacher"
           : "service-provider/sessions";
-
-      console.log("endpoint for fetching sessions: ", endpoint);
 
       const limit = 10;
       const nextPage = loadMore ? page + 1 : 1;
@@ -139,8 +132,6 @@ const BookingScreen = () => {
         // Adjust based on your actual API structure
         const sessions = data.data.data || data.data;
         const pagination = data.pagination || {};
-
-        console.log("Fetched sessions pagination:", pagination);
         const more =
           pagination.current_page < pagination.last_page &&
           pagination.next_page_url !== null;
@@ -238,7 +229,11 @@ const BookingScreen = () => {
 
               {/* Filter Card */}
               <View style={styles.filterCard}>
-                <Text style={styles.sectionTitle}>Filter by Date</Text>
+                <Text style={styles.sectionTitle}>
+                  {" "}
+                  {translations[language]?.page33?.translations?.label6 ||
+                    "Filter by Date"}
+                </Text>
                 <View style={styles.dateRow}>
                   {/* Date From */}
                   <TouchableOpacity
@@ -327,7 +322,10 @@ const BookingScreen = () => {
               />
             ) : (
               <View style={styles.emptyBox}>
-                <Text style={styles.emptyText}>No sessions available</Text>
+                <Text style={styles.emptyText}>
+                  {translations[language]?.page33?.translations
+                    ?.labelNoSessions || "No sessions available"}
+                </Text>
               </View>
             )
           }

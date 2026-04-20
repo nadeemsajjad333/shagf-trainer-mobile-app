@@ -15,7 +15,8 @@ import { Picker } from "@react-native-picker/picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LanguageContext } from "../context/LanguageContext";
 import * as Location from "expo-location";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { selectIsModalVisible } from "../slices/navSlice";
 import {
   setApiCall,
   setIsModalVisible,
@@ -41,6 +42,8 @@ const UpdateStatusModal = ({
 
   const [location, setLocation] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+
+  const isModalVisible = useSelector(selectIsModalVisible);
 
   const { role } = useContext(RoleContext);
 
@@ -69,19 +72,6 @@ const UpdateStatusModal = ({
       setLocation(location);
     })();
   }, []);
-
-  const getCurrentLocation = async () => {
-    let { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") {
-      throw new Error("Location permission denied");
-    }
-
-    let loc = await Location.getCurrentPositionAsync({});
-    return {
-      latitude: loc.coords.latitude,
-      longitude: loc.coords.longitude,
-    };
-  };
 
   const toggleModal = () => {
     tModal();
@@ -112,12 +102,12 @@ const UpdateStatusModal = ({
         return;
       }
 
-      const currentLocation = await getCurrentLocation();
-
       const endpoint =
         role === "teacher"
           ? "teacher/update-session-status-teacher"
           : "service-provider/update-session-status";
+
+      console.log("endpoint:", endpoint);
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {
@@ -128,7 +118,7 @@ const UpdateStatusModal = ({
           session_id: sessionId,
           status: selectedValue,
           language: language,
-          latlong: currentLocation,
+          latlong: location,
         }),
       });
 
@@ -156,8 +146,9 @@ const UpdateStatusModal = ({
             time: sessionData?.time || null,
           });
           dispatch(setmodalTextOnAppStartup(false));
-          console.log("Session data setup on update status to complete.");
-          HandleAddNotesModalVisibility();
+          setTimeout(() => {
+            HandleAddNotesModalVisibility();
+          }, 350);
         }
       } else {
         setLoading(false);
@@ -181,6 +172,7 @@ const UpdateStatusModal = ({
 
   // The below function saves the sessionID in async storage and if session status = completed then shows the Add Notes Modal
   let HandleAddNotesModalVisibility = async () => {
+    if (isModalVisible) return;
     try {
       dispatch(setIsModalVisible(true)); //show Add Notes Modal
       await AsyncStorage.multiSet([
@@ -197,7 +189,6 @@ const UpdateStatusModal = ({
         ["date", `${sessionData?.date}`],
         ["time", `${sessionData?.time}`],
       ]);
-      console.log("Data saved successfully!");
     } catch (e) {
       console.error("Failed to save the selected value:", e);
     }

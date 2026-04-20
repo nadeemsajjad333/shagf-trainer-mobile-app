@@ -81,6 +81,7 @@ const SummaryScreen = () => {
           role === "teacher"
             ? "teacher/summaryteacher"
             : "service-provider/summary";
+
         const response = await fetch(
           `${API_BASE_URL}${endpoint}?date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`,
           {
@@ -280,21 +281,23 @@ const SummaryScreen = () => {
                       });
                     }}
                   >
-                   <LinearGradient
+                    <LinearGradient
                       colors={["#07345C", "#0E2A4D"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={styles.cardInner}
                     >
                       {/* Grouping Title and Value */}
-                      <View style={{ alignItems: 'center' }}>
+                      <View style={{ alignItems: "center" }}>
                         <Text style={styles.cardTitle}>{item.title}</Text>
                         <Text style={styles.cardValue}>{item.value}</Text>
                       </View>
 
                       {/* View Details as a "Footer" action */}
                       <Text style={styles.cardTxt}>
-                        {(translations[language]?.page34?.translations?.label6 || "View Details6")} →
+                        {translations[language]?.page34?.translations?.label6 ||
+                          "View Details6"}{" "}
+                        →
                       </Text>
                     </LinearGradient>
                   </Pressable>
@@ -356,10 +359,8 @@ const styles = StyleSheet.create({
     // shadowRadius: 6,
     // elevation: 5,
   },
- 
- 
 
-cardInner: {
+  cardInner: {
     flex: 1,
     borderRadius: 16,
     padding: 15,
