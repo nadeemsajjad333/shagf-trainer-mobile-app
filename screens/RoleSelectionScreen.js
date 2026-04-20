@@ -18,7 +18,7 @@ const RoleSelection = () => {
       const storedToken = await AsyncStorage.getItem("token");
       const storedLanguage = await AsyncStorage.getItem("language");
       if (storedToken && storedLanguage) {
-        navigation.navigate("HomeScreen");
+        navigation.replace("HomeScreen");
       } else if (storedToken == null && storedLanguage) {
         navigation.navigate("LoginScreen");
       }

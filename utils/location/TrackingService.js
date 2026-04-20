@@ -48,13 +48,24 @@ export const startTracking = async () => {
 };
 
 export const stopTracking = async () => {
-  const hasStarted = await Location.hasStartedLocationUpdatesAsync(TASK_NAME);
+  try {
+    const hasStarted = await Location.hasStartedLocationUpdatesAsync(TASK_NAME);
 
-  if (!hasStarted) {
-    console.log("[Tracking] Not running");
-    return;
+    if (!hasStarted) {
+      console.log("[Tracking] Not running");
+      return;
+    }
+
+    console.log("[Tracking] ⛔ Stopping location updates");
+
+    await Location.stopLocationUpdatesAsync(TASK_NAME);
+
+    console.log("[Tracking] ✅ Stopped successfully");
+  } catch (err) {
+    if (err.message?.includes("E_TASK_NOT_FOUND")) {
+      console.log("[Tracking] ⚠️ Task already stopped or not found");
+    } else {
+      console.error("[Tracking] ❌ Stop error:", err.message);
+    }
   }
-
-  console.log("[Tracking] ⛔ Stopping location updates");
-  await Location.stopLocationUpdatesAsync(TASK_NAME);
 };

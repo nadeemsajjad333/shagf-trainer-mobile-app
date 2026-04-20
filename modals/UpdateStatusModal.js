@@ -14,12 +14,13 @@ import { Feather } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LanguageContext } from "../context/LanguageContext";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   setApiCall,
   setIsModalVisible,
   setmodalTextOnAppStartup,
 } from "../slices/navSlice";
+import { selectIsModalVisible } from "../slices/navSlice";
 import { API_BASE_URL } from "../env.json";
 import Theme from "../utils/Theme";
 import { RoleContext } from "../context/RoleContext";
@@ -45,7 +46,7 @@ const UpdateStatusModal = ({
   const [loading, setLoading] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState(null);
-
+  const isModalVisible = useSelector(selectIsModalVisible);
   const { role } = useContext(RoleContext);
   const { location, canProceed, runLocationGate } = useLocationPermissions();
 
@@ -321,7 +322,9 @@ const UpdateStatusModal = ({
             time: sessionData?.time || null,
           });
           dispatch(setmodalTextOnAppStartup(false));
-          HandleAddNotesModalVisibility();
+          setTimeout(() => {
+            HandleAddNotesModalVisibility();
+          }, 350);
         }
       } else {
         Alert.alert(
@@ -345,6 +348,8 @@ const UpdateStatusModal = ({
 
   // The below function saves the sessionID in async storage and if session status = completed then shows the Add Notes Modal
   let HandleAddNotesModalVisibility = async () => {
+    if (isModalVisible) return;
+
     try {
       dispatch(setIsModalVisible(true)); //show Add Notes Modal
       await AsyncStorage.multiSet([
@@ -448,9 +453,9 @@ const UpdateStatusModal = ({
           >
             {selectedValue === "enroute"
               ? translations[language]?.page32?.translations?.note2 ||
-                "You are now Enroute. Keep foreground + background location ON so we can accurately track the session"
+                "You are now Enroute. Keep foreground and background location ON so we can accurately track the session"
               : translations[language]?.page32?.translations?.note1 ||
-                "Foreground + background location must be enabled to allow tracking. This is required until you switch to Enroute status."}
+                "Foreground and background location must be enabled to allow tracking. This is required until you switch to Enroute status."}
           </Text>
         </View>
 

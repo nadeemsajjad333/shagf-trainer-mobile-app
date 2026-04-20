@@ -79,6 +79,8 @@ const HomeScreen = () => {
   };
 
   const fetchData = async () => {
+    console.log("calling fetchdata");
+    setLoading(true);
     try {
       const [
         [, storedToken],
@@ -203,6 +205,9 @@ const HomeScreen = () => {
   };
 
   const showAddNotesModal = async () => {
+    if (isModalVisible) {
+      return;
+    }
     dispatch(setmodalTextOnAppStartup(true));
     try {
       const keys = [
@@ -228,7 +233,9 @@ const HomeScreen = () => {
       });
       console.log("Retrieved completeSessionData on App Startup:", result);
       if (result.completedSessionId !== null) {
-        dispatch(setIsModalVisible(true));
+        setTimeout(() => {
+          dispatch(setIsModalVisible(true));
+        }, 200); // 200ms delay
       } else {
         console.log("No completed session Data found.");
       }
@@ -240,6 +247,7 @@ const HomeScreen = () => {
   useEffect(() => {
     fetchData();
     if (apiCall === "") {
+      console.log("showing add notes modal from useEffect");
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
@@ -432,20 +440,21 @@ const HomeScreen = () => {
             )}
           </View>
 
-          {/* Add Notes Modal */}
-          <Modal
-            isVisible={isModalVisible}
-            onBackdropPress={toggleModal}
-            onRequestClose={toggleModal}
-            transparent={true}
-            style={tailwind`m-0 justify-end`}
-            animationIn="slideInUp"
-            animationOut="slideOutDown"
-          >
-            <AddNotesModal showSuccessAlert={showSuccessAlert} />
-          </Modal>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>
+
+        {/* Add Notes Modal */}
+        <Modal
+          isVisible={isModalVisible}
+          onBackdropPress={toggleModal}
+          onRequestClose={toggleModal}
+          transparent={true}
+          style={tailwind`m-0 justify-end`}
+          animationIn="slideInUp"
+          animationOut="slideOutDown"
+        >
+          <AddNotesModal showSuccessAlert={showSuccessAlert} />
+        </Modal>
       </LinearGradient>
       <Nav />
     </View>

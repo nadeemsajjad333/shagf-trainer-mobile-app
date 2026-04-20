@@ -53,8 +53,7 @@ const toastConfig = {
       {...props}
       style={{ borderLeftColor: "#69C779" }}
       text2Style={{
-        color: "red",
-        fontFamily: "oswald_medium",
+        color: "black",
       }}
     />
   ),
