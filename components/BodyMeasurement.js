@@ -1,4 +1,4 @@
-import { useState, useRef, useContext } from "react"
+import { useState, useRef, useContext } from "react";
 import {
   View,
   Text,
@@ -11,44 +11,74 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-} from "react-native"
-import { LinearGradient } from "expo-linear-gradient"
-import tailwind from "twrnc"
-import { LanguageContext } from "../context/LanguageContext"
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import tailwind from "twrnc";
+import { LanguageContext } from "../context/LanguageContext";
 
-const { width, height } = Dimensions.get("window")
+const { width, height } = Dimensions.get("window");
 
-
-const BodyMeasurementInput = ({ onSave, }) => {
+const BodyMeasurementInput = ({ onSave }) => {
   const [measurements, setMeasurements] = useState([
-    { id: "A", label: "Right Arm", labelAr: "محيط الذراع اليمين", x: 75, y: 25, value: "" },
-    { id: "B", label: "Left Arm", labelAr: "محيط الذراع اليسار", x: 25, y: 25, value: "" },
+    {
+      id: "A",
+      label: "Right Arm",
+      labelAr: "محيط الذراع اليمين",
+      x: 75,
+      y: 25,
+      value: "",
+    },
+    {
+      id: "B",
+      label: "Left Arm",
+      labelAr: "محيط الذراع اليسار",
+      x: 25,
+      y: 25,
+      value: "",
+    },
     { id: "C", label: "Chest", labelAr: "محيط الصدر", x: 15, y: 35, value: "" },
     { id: "D", label: "Waist", labelAr: "محيط الخصر", x: 15, y: 45, value: "" },
     { id: "E", label: "Belly", labelAr: "محيط البطن", x: 15, y: 55, value: "" },
-    { id: "F", label: "Hips", labelAr: "محيط الورك أو الحوض", x: 75, y: 65, value: "" },
-    { id: "G", label: "Left Thigh", labelAr: "محيط الفخذ اليمين", x: 25, y: 75, value: "" },
-    { id: "H", label: "Right Thigh", labelAr: "محيط الفخذ اليمين", x: 75, y: 75, value: "" },
-  ])
+    {
+      id: "F",
+      label: "Hips",
+      labelAr: "محيط الورك أو الحوض",
+      x: 75,
+      y: 65,
+      value: "",
+    },
+    {
+      id: "G",
+      label: "Left Thigh",
+      labelAr: "محيط الفخذ اليمين",
+      x: 25,
+      y: 75,
+      value: "",
+    },
+    {
+      id: "H",
+      label: "Right Thigh",
+      labelAr: "محيط الفخذ اليمين",
+      x: 75,
+      y: 75,
+      value: "",
+    },
+  ]);
 
-  const [selectedPoint, setSelectedPoint] = useState(null)
-  const [showInputModal, setShowInputModal] = useState(false)
-  const [tempValue, setTempValue] = useState("")
-    const { language, tr } = useContext(LanguageContext);
-  
+  const [selectedPoint, setSelectedPoint] = useState(null);
+  const [showInputModal, setShowInputModal] = useState(false);
+  const [tempValue, setTempValue] = useState("");
+  const { language, tr } = useContext(LanguageContext);
 
   const pulseAnimations = useRef(
-    measurements.reduce(
-      (acc, point) => {
-        acc[point.id] = new Animated.Value(1)
-        return acc
-      },
-      {} ,
-    ),
-  ).current
+    measurements.reduce((acc, point) => {
+      acc[point.id] = new Animated.Value(1);
+      return acc;
+    }, {}),
+  ).current;
 
   const startPulseAnimation = (pointId) => {
-    const animation = pulseAnimations[pointId]
+    const animation = pulseAnimations[pointId];
     Animated.loop(
       Animated.sequence([
         Animated.timing(animation, {
@@ -62,64 +92,74 @@ const BodyMeasurementInput = ({ onSave, }) => {
           useNativeDriver: true,
         }),
       ]),
-    ).start()
-  }
+    ).start();
+  };
 
   const stopPulseAnimation = (pointId) => {
-    pulseAnimations[pointId].stopAnimation()
-    pulseAnimations[pointId].setValue(1)
-  }
+    pulseAnimations[pointId].stopAnimation();
+    pulseAnimations[pointId].setValue(1);
+  };
 
   const handlePointPress = (point) => {
-    setSelectedPoint(point.id)
-    setTempValue(point.value)
-    setShowInputModal(true)
-    startPulseAnimation(point.id)
-  }
+    setSelectedPoint(point.id);
+    setTempValue(point.value);
+    setShowInputModal(true);
+    startPulseAnimation(point.id);
+  };
 
   const handleSaveMeasurement = () => {
     if (selectedPoint && tempValue.trim()) {
       setMeasurements((prev) =>
-        prev.map((point) => (point.id === selectedPoint ? { ...point, value: tempValue.trim() } : point)),
-      )
-      stopPulseAnimation(selectedPoint)
-      setShowInputModal(false)
-      setSelectedPoint(null)
-      setTempValue("")
+        prev.map((point) =>
+          point.id === selectedPoint
+            ? { ...point, value: tempValue.trim() }
+            : point,
+        ),
+      );
+      stopPulseAnimation(selectedPoint);
+      setShowInputModal(false);
+      setSelectedPoint(null);
+      setTempValue("");
     }
-  }
+  };
 
   const handleCancel = () => {
     if (selectedPoint) {
-      stopPulseAnimation(selectedPoint)
+      stopPulseAnimation(selectedPoint);
     }
-    setShowInputModal(false)
-    setSelectedPoint(null)
-    setTempValue("")
-  }
+    setShowInputModal(false);
+    setSelectedPoint(null);
+    setTempValue("");
+  };
 
   const getCompletedCount = () => {
-    return measurements.filter((m) => m.value.trim() !== "").length
-  }
+    return measurements.filter((m) => m.value.trim() !== "").length;
+  };
 
   const handleSaveAll = () => {
-    const completedMeasurements = measurements.filter((m) => m.value.trim() !== "")
+    const completedMeasurements = measurements.filter(
+      (m) => m.value.trim() !== "",
+    );
     if (completedMeasurements.length === 0) {
-      Alert.alert("Error", "Please add at least one measurement")
-      return
+      Alert.alert("Error", "Please add at least one measurement");
+      return;
     }
-    onSave(measurements)
-  }
+    onSave(measurements);
+  };
 
-  const selectedMeasurement = measurements.find((m) => m.id === selectedPoint)
+  const selectedMeasurement = measurements.find((m) => m.id === selectedPoint);
 
   return (
     <View style={tailwind`flex-1`}>
       {/* Progress Header */}
-      <View style={tailwind`bg-white/10 rounded-xl mx-4 mb-4 p-4 border border-white/20`}>
+      <View
+        style={tailwind`bg-white/10 rounded-xl mx-4 mb-4 p-4 border border-white/20`}
+      >
         <View style={tailwind`flex-row justify-between items-center mb-2`}>
-          <Text style={tailwind`text-white text-lg font-semibold`}> {tr[language]?.body_measurements ||
-                  "Body Measurements"} </Text>
+          <Text style={tailwind`text-white text-lg font-semibold`}>
+            {" "}
+            {tr[language]?.body_measurements || "Body Measurements"}{" "}
+          </Text>
           <Text style={tailwind`text-blue-200 text-sm`}>
             {getCompletedCount()}/{measurements.length}
           </Text>
@@ -128,7 +168,9 @@ const BodyMeasurementInput = ({ onSave, }) => {
           <View
             style={[
               tailwind`bg-blue-300 rounded-full h-2`,
-              { width: `${(getCompletedCount() / measurements.length) * 100}%` },
+              {
+                width: `${(getCompletedCount() / measurements.length) * 100}%`,
+              },
             ]}
           />
         </View>
@@ -136,7 +178,12 @@ const BodyMeasurementInput = ({ onSave, }) => {
 
       {/* Body Diagram Container */}
       <View style={tailwind`flex-1 items-center justify-center px-4`}>
-        <View style={[tailwind`relative`, { width: width * 0.8, height: height * 0.6 }]}>
+        <View
+          style={[
+            tailwind`relative`,
+            { width: width * 0.8, height: height * 0.6 },
+          ]}
+        >
           {/* Body Diagram Image */}
           <Image
             source={require("../assets/images/body-diagram.png")}
@@ -153,7 +200,11 @@ const BodyMeasurementInput = ({ onSave, }) => {
                 {
                   left: `${point.x}%`,
                   top: `${point.y}%`,
-                  transform: [{ translateX: -20 }, { translateY: -20 }, { scale: pulseAnimations[point.id] }],
+                  transform: [
+                    { translateX: -20 },
+                    { translateY: -20 },
+                    { scale: pulseAnimations[point.id] },
+                  ],
                 },
               ]}
             >
@@ -173,17 +224,28 @@ const BodyMeasurementInput = ({ onSave, }) => {
                 ]}
               >
                 {point.value ? (
-                  <Text style={tailwind`text-white font-bold text-xs`} numberOfLines={1}>
+                  <Text
+                    style={tailwind`text-white font-bold text-xs`}
+                    numberOfLines={1}
+                  >
                     {point.value}
                   </Text>
                 ) : (
-                  <Text style={tailwind`text-white font-bold text-sm`}>{point.id}</Text>
+                  <Text style={tailwind`text-white font-bold text-sm`}>
+                    {point.id}
+                  </Text>
                 )}
               </TouchableOpacity>
 
               {point.value && (
-                <View style={tailwind`absolute -bottom-6 left-1/2 transform -translate-x-1/2`}>
-                  <Text style={tailwind`text-blue-200 text-xs font-semibold text-center`}>{point.id}</Text>
+                <View
+                  style={tailwind`absolute -bottom-6 left-1/2 transform -translate-x-1/2`}
+                >
+                  <Text
+                    style={tailwind`text-blue-200 text-xs font-semibold text-center`}
+                  >
+                    {point.id}
+                  </Text>
                 </View>
               )}
             </Animated.View>
@@ -224,61 +286,92 @@ const BodyMeasurementInput = ({ onSave, }) => {
               : tailwind`bg-gray-600 border-gray-500`,
           ]}
         >
-          <Text style={tailwind`text-white text-lg font-semibold`}>{tr[language]?.save_measurements ||
-                  "Save Measurements"}  ({getCompletedCount()})</Text>
+          <Text style={tailwind`text-white text-lg font-semibold`}>
+            {tr[language]?.save_measurements || "Save Measurements"} (
+            {getCompletedCount()})
+          </Text>
         </TouchableOpacity>
       </View>
 
       {/* Input Modal */}
-      <Modal visible={showInputModal} transparent animationType="slide" onRequestClose={handleCancel}>
+      <Modal
+        visible={showInputModal}
+        transparent
+        animationType="slide"
+        onRequestClose={handleCancel}
+      >
         <View style={tailwind`flex-1 bg-black/50 justify-end`}>
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={tailwind`flex-shrink-0`}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={tailwind`flex-shrink-0`}
+          >
+            <LinearGradient
+              colors={["#114567", "#001A3D"]}
+              style={tailwind`rounded-t-3xl p-6 border-t border-white/20`}
+            >
+              <View style={tailwind`items-center mb-4`}>
+                <View
+                  style={tailwind`w-12 h-1 bg-white/30 rounded-full mb-4`}
+                />
+                {language === "en" && (
+                  <Text style={tailwind`text-white text-xl font-bold`}>
+                    {selectedMeasurement?.label}
+                  </Text>
+                )}
+                {language === "ar" && (
+                  <Text style={tailwind`text-blue-200 text-sm mt-1`}>
+                    {selectedMeasurement?.labelAr}
+                  </Text>
+                )}
+              </View>
 
-          <LinearGradient colors={["#114567", "#001A3D"]} style={tailwind`rounded-t-3xl p-6 border-t border-white/20`}>
-            <View style={tailwind`items-center mb-4`}>
-              <View style={tailwind`w-12 h-1 bg-white/30 rounded-full mb-4`} />
-              {language === "en" && 
-              <Text style={tailwind`text-white text-xl font-bold`}>{selectedMeasurement?.label}</Text>
-              }
-              {language === "ar" && (
-                <Text style={tailwind`text-blue-200 text-sm mt-1`}>{selectedMeasurement?.labelAr}</Text>
-              )}
-            </View>
-
-            <View style={tailwind`bg-white/10 rounded-xl p-4 mb-6 border border-white/20`}>
-              <Text style={tailwind`text-white text-sm mb-2`}>{tr[language]?.enter_measurement}: </Text>
-              <TextInput
-                value={tempValue}
-                onChangeText={setTempValue}
-                // placeholder="e.g., 85"
-                placeholder={tr[language]?.tt}
-                placeholderTextColor="#94A3B8"
-                keyboardType="numeric"
-                style={tailwind`bg-white rounded-lg px-4 py-3 text-lg font-semibold`}
-                autoFocus
-              />
-            </View>
-
-            <View style={tailwind`flex-row gap-3`}>
-              <TouchableOpacity
-                onPress={handleCancel}
-                style={tailwind`flex-1 bg-white/20 rounded-xl py-3 items-center border border-white/30`}
+              <View
+                style={tailwind`bg-white/10 rounded-xl p-4 mb-6 border border-white/20`}
               >
-                <Text style={tailwind`text-white text-lg font-semibold`}>{tr[language].cancel}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleSaveMeasurement}
-                style={tailwind`flex-1 bg-white rounded-xl py-3 items-center`}
-              >
-                <Text style={[tailwind`text-lg font-semibold`, { color: "#114567" }]}>{tr[language].save}</Text>
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        </KeyboardAvoidingView>
+                <Text style={tailwind`text-white text-sm mb-2`}>
+                  {tr[language]?.enter_measurement}:{" "}
+                </Text>
+                <TextInput
+                  value={tempValue}
+                  onChangeText={setTempValue}
+                  // placeholder="e.g., 85"
+                  placeholder={tr[language]?.tt}
+                  placeholderTextColor="#94A3B8"
+                  keyboardType="numeric"
+                  style={tailwind`bg-white rounded-lg px-4 py-3 text-lg font-semibold`}
+                  autoFocus
+                />
+              </View>
+
+              <View style={tailwind`flex-row gap-3`}>
+                <TouchableOpacity
+                  onPress={handleCancel}
+                  style={tailwind`flex-1 bg-white/20 rounded-xl py-3 items-center border border-white/30`}
+                >
+                  <Text style={tailwind`text-white text-lg font-semibold`}>
+                    {tr[language].cancel}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleSaveMeasurement}
+                  style={tailwind`flex-1 bg-white rounded-xl py-3 items-center`}
+                >
+                  <Text
+                    style={[
+                      tailwind`text-lg font-semibold`,
+                      { color: "#114567" },
+                    ]}
+                  >
+                    {tr[language].save}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </LinearGradient>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
     </View>
-  )
-}
+  );
+};
 
-export default BodyMeasurementInput
+export default BodyMeasurementInput;

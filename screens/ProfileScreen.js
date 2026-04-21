@@ -20,6 +20,7 @@ import Modal from "react-native-modal";
 import CustomerCareModal from "../modals/CustomerCareModal";
 import { API_BASE_URL, IMAGE_BASE_URL } from "../env.json";
 import Nav from "../components/Nav";
+import { RoleContext } from "../context/RoleContext";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -30,18 +31,20 @@ const ProfileScreen = () => {
   const [nameAr, setNameAr] = useState(null);
   const [roleAr, setRoleAr] = useState(null);
 
+  const { role } = useContext(RoleContext);
+
   const [profilePicStatus, setProfilePicStatus] = useState();
   const [profilePicUri, setProfilePicUri] = useState();
   const [isModalVisible, setModalVisible] = useState(false);
 
   const toggleModal = () => setModalVisible(!isModalVisible);
 
-  const handleCustomerCare = () => {
-    const url = `https://wa.me/message/IIONO2A52IABE1`;
-    Linking.openURL(url).catch((err) =>
-      console.error("Couldn't load page", err)
-    );
-  };
+  // const handleCustomerCare = () => {
+  //   const url = `https://wa.me/message/IIONO2A52IABE1`;
+  //   Linking.openURL(url).catch((err) =>
+  //     console.error("Couldn't load page", err),
+  //   );
+  // };
 
   const handleLogout = async () => {
     try {
@@ -55,7 +58,7 @@ const ProfileScreen = () => {
       ]);
       navigation.reset({
         index: 0,
-        routes: [{ name: "LoginScreen" }],
+        routes: [{ name: "RoleSelection" }],
       });
     } catch (error) {
       console.error("Failed to log out:", error);
@@ -67,7 +70,11 @@ const ProfileScreen = () => {
     const token2 = await AsyncStorage.getItem("token");
     if (token2) {
       try {
-        const response = await fetch(`${API_BASE_URL}service-provider/delete`, {
+        const endpoint =
+          role === "teacher"
+            ? "teacher/delete-teacher"
+            : "service-provider/delete";
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
           headers: { Authorization: `Bearer ${token2}` },
         });
 
@@ -83,11 +90,11 @@ const ProfileScreen = () => {
         ]);
         navigation.reset({
           index: 0,
-          routes: [{ name: "LoginScreen" }],
+          routes: [{ name: "RoleSelection" }],
         });
         navigation.reset({
           index: 0,
-          routes: [{ name: "LoginScreen" }],
+          routes: [{ name: "RoleSelection" }],
         });
         // }
       } catch (error) {
@@ -111,7 +118,7 @@ const ProfileScreen = () => {
           text: translations[language]?.page31?.translations?.alert1 || "Ok",
           onPress: handleLogout,
         },
-      ]
+      ],
     );
   };
 
@@ -131,7 +138,7 @@ const ProfileScreen = () => {
           text: translations[language]?.page31?.translations?.alert1 || "Ok",
           onPress: handleDelete,
         },
-      ]
+      ],
     );
   };
   // console.log("roleAr. :",roleAr);
@@ -144,16 +151,36 @@ const ProfileScreen = () => {
       if (storedNameAr) setNameAr(storedNameAr);
       if (roleType) setRoleAr(roleType);
 
-      const response = await fetch(`${API_BASE_URL}service-provider/profile`, {
+      console.log(
+        "here are the stored token storedNameAr and roleTypeAr",
+        storedToken,
+        storedNameAr,
+        roleType,
+      );
+
+      const endpoint =
+        role === "teacher"
+          ? "teacher/teacherprofile"
+          : "service-provider/profile";
+
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         headers: { Authorization: `Bearer ${storedToken}` },
       });
+
+      // // console.log("response from the trainer profile", response);
 
       if (response.ok) {
         const data = await response.json();
         const profilePicResponse = await fetch(
-          `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`
+          role === "teacher"
+            ? `${IMAGE_BASE_URL}${data.data.teacher?.photo}`
+            : `${IMAGE_BASE_URL}${data.data.service_provider_profile?.photo}`,
         );
-        setProfilePicUri(data.data.service_provider_profile?.photo);
+        setProfilePicUri(
+          role === "teacher"
+            ? data.data.teacher?.photo
+            : data.data.service_provider_profile?.photo,
+        );
         setProfilePicStatus(profilePicResponse.status);
 
         if (data.status === "ok") {
@@ -181,14 +208,17 @@ const ProfileScreen = () => {
         colors={["#114567", "#001A3D"]}
         style={tailwind`h-full w-full`}
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={{ marginBottom: 70 }}
-        >
-          <View style={tailwind`items-center mt-16`}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+          <View
+            style={tailwind`flex-row justify-between items-center mt-16 px-6`}
+          >
+            <View style={tailwind`w-6`} />
             <Text style={tailwind`text-white text-xl font-bold`}>
               {translations[language]?.page32?.translations?.nav3 || "Account"}
             </Text>
+            <TouchableOpacity onPress={confirmLogout}>
+              <Feather name="log-out" size={24} color="#FF6B6B" />
+            </TouchableOpacity>
           </View>
 
           {loading ? (
@@ -211,7 +241,9 @@ const ProfileScreen = () => {
                 <Text style={styles.nameText}>
                   {language === "ar"
                     ? nameAr
-                    : sessionData?.service_provider_profile?.name}
+                    : role === "teacher"
+                      ? sessionData?.teacher?.name
+                      : sessionData?.service_provider_profile?.name}
                 </Text>
 
                 <View style={styles.infoContainer}>
@@ -252,6 +284,16 @@ const ProfileScreen = () => {
 
                   {
                     title:
+                      roleAr === "24"
+                        ? translations[language]?.page33?.translations
+                            ?.labelTeamProfile || "Team/Profile Details"
+                        : translations[language]?.page33?.translations
+                            ?.labelProfileDetails || "Profile Details",
+                    icon: require("../assets/icons/certificate.png"),
+                    screen: roleAr === "24" ? "TeamDetails" : "PackagesDetails",
+                  },
+                  {
+                    title:
                       translations[language]?.page33?.translations?.label3 ||
                       "Slots",
                     icon: require("../assets/icons/slots.png"),
@@ -263,6 +305,13 @@ const ProfileScreen = () => {
                       "Language",
                     icon: require("../assets/icons/language.png"),
                     screen: "MyLanguageScreen",
+                  },
+                  {
+                    title:
+                      translations[language]?.page33?.translations?.label44 ||
+                      "Leave Request",
+                    icon: require("../assets/icons/leave1.png"),
+                    screen: "LeaveRequest",
                   },
 
                   //  {
@@ -291,7 +340,7 @@ const ProfileScreen = () => {
                               text: "Yes",
                               onPress: () => navigation.navigate(item.screen),
                             },
-                          ]
+                          ],
                         );
                       } else {
                         navigation.navigate(item.screen);
@@ -320,68 +369,52 @@ const ProfileScreen = () => {
                   </TouchableOpacity>
                 ))}
               </View>
-
-              <View style={styles.footerContainer}>
-                <TouchableOpacity
-                  activeOpacity={0.5}
-                  style={styles.outlineButton}
-                  onPress={toggleModal}
-                >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {translations[language]?.page33?.translations?.button1 ||
-                      "Customer Care"}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.5}
-                  style={[styles.outlineButton, { marginTop: 5 }]}
-                  onPress={confirmLogout}
-                >
-                  <Text
-                    style={[
-                      styles.outlineText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {translations[language]?.page33?.translations?.button2 ||
-                      "Logout"}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={styles.deleteButtonFixed}
-                  onPress={confirmDelete}
-                >
-                  <Text
-                    style={[
-                      styles.deleteText,
-                      { fontSize: language == "en" ? 16 : 13 },
-                    ]}
-                  >
-                    {language == "en" ? "Delete" : "يمسح"}
-                  </Text>
-                </TouchableOpacity>
-
-                <Modal
-                  isVisible={isModalVisible}
-                  onBackdropPress={toggleModal}
-                  style={tailwind`m-0 justify-end`}
-                  animationIn="slideInUp"
-                  animationOut="slideOutDown"
-                >
-                  <CustomerCareModal tModal={toggleModal} />
-                </Modal>
-              </View>
             </>
           )}
         </ScrollView>
+
+        <View style={styles.footerContainer}>
+          <TouchableOpacity
+            activeOpacity={0.5}
+            style={styles.outlineButton}
+            onPress={toggleModal}
+          >
+            <Text
+              style={[
+                styles.outlineText,
+                { fontSize: language == "en" ? 16 : 13 },
+              ]}
+            >
+              {translations[language]?.page33?.translations?.button1 ||
+                "Customer Care"}
+            </Text>
+          </TouchableOpacity>
+
+          <Modal
+            isVisible={isModalVisible}
+            onBackdropPress={toggleModal}
+            style={tailwind`m-0 justify-end`}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+          >
+            <CustomerCareModal tModal={toggleModal} />
+          </Modal>
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.deleteButton}
+            onPress={confirmDelete}
+          >
+            <Text
+              style={[
+                styles.deleteText,
+                { fontSize: language == "en" ? 16 : 13 },
+              ]}
+            >
+              {language == "en" ? "Delete" : "يمسح"}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
 
       <Nav />
@@ -438,10 +471,10 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
   card: {
-    width: "38%",
+    width: "40%",
     height: 90,
     borderRadius: 16,
-    marginVertical: 8,
+    marginVertical: 5,
     overflow: "hidden",
     elevation: 3,
   },
@@ -470,6 +503,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 14,
     marginBottom: 12,
+  },
+
+  deleteButton: {
+    borderColor: "#f22500",
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingVertical: 14,
+    marginBottom: 50,
   },
 
   deleteButtonFixed: {
