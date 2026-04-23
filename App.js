@@ -44,6 +44,12 @@ import { TeamDetails } from "./screens/TeamDetails";
 import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
+import "react-native-gesture-handler";
+import { BackHandler } from "react-native";
+
+if (!BackHandler.removeEventListener) {
+  BackHandler.removeEventListener = () => {};
+}
 
 const toastConfig = {
   success: (props) => (
@@ -200,14 +206,14 @@ export default function App() {
       });
 
     return () => {
-      if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(
-          notificationListener.current,
-        );
-      }
-      if (responseListener.current) {
-        Notifications.removeNotificationSubscription(responseListener.current);
-      }
+      return () => {
+        if (notificationListener.current) {
+          notificationListener.current.remove();
+        }
+        if (responseListener.current) {
+          responseListener.current.remove();
+        }
+      };
     };
   }, []);
 
