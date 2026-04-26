@@ -9,6 +9,7 @@ import {
   View,
   ActivityIndicator,
   Text,
+  BackHandler,
 } from "react-native";
 import "react-native-gesture-handler";
 import { NavigationContainer } from "@react-navigation/native";
@@ -44,12 +45,10 @@ import { TeamDetails } from "./screens/TeamDetails";
 import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
-import "react-native-gesture-handler";
-import { BackHandler } from "react-native";
-
 if (!BackHandler.removeEventListener) {
-  BackHandler.removeEventListener = () => {};
+  BackHandler.removeEventListener = () => { };
 }
+
 
 const toastConfig = {
   success: (props) => (
@@ -206,14 +205,12 @@ export default function App() {
       });
 
     return () => {
-      return () => {
-        if (notificationListener.current) {
-          notificationListener.current.remove();
-        }
-        if (responseListener.current) {
-          responseListener.current.remove();
-        }
-      };
+      if (notificationListener.current) {
+        notificationListener.current.remove();
+      }
+      if (responseListener.current) {
+        responseListener.current.remove();
+      }
     };
   }, []);
 
