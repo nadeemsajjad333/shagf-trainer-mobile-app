@@ -30,25 +30,27 @@ const StatCard = ({
   value,
   icon,
   gradient = ["#062748", "#0A2740"],
+  onPress,
 }) => {
   return (
-    <LinearGradient
-      colors={gradient}
-      start={[0, 0]}
-      end={[1, 1]}
-      style={styles.statCard}
-    >
-      <View style={styles.statTop}>
-        <Feather name={icon} size={20} color="#E6F5FF" />
-      </View>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </LinearGradient>
+    <TouchableOpacity onPress={onPress} activeOpacity={1}>
+      <LinearGradient
+        colors={gradient}
+        start={[0, 0]}
+        end={[1, 1]}
+        style={styles.statCard}
+      >
+        <View style={styles.statTop}>
+          <Feather name={icon} size={20} color="#E6F5FF" />
+        </View>
+        <Text style={styles.statValue}>{value}</Text>
+        <Text style={styles.statLabel}>{label}</Text>
+      </LinearGradient>
+    </TouchableOpacity>
   );
 };
 
 const OrderItem = ({ item, translations, language }) => {
-  console.log("Rendering OrderItem with data:", item);
   return (
     <View style={styles.orderCard}>
       <View style={tailwind`flex-row justify-between items-start`}>
@@ -315,6 +317,9 @@ export const PackagesDetails = () => {
                   }
                   value={safe("total_customers")}
                   icon="users"
+                   onPress={() => {
+                    navigation.navigate('ProfileDetailScreen',{type:'all_customers'});
+                  }}
                 />
                 <StatCard
                   label={
@@ -324,6 +329,22 @@ export const PackagesDetails = () => {
                   value={safe("active_customers")}
                   icon="user-check"
                   gradient={["#063D2A", "#0A5A3F"]}
+                  onPress={() => {
+                    navigation.navigate('ProfileDetailScreen',{type:'active_customers'});
+                  }}
+                />
+
+                <StatCard
+                  label={
+                    translations[language]?.page33?.translations
+                      ?.labelInactiveCustomers || "Inactive Customers"
+                  }
+                  value={safe("inactive_customers")}
+                  icon="user-x"
+                  gradient={["#4C1D1D", "#7F2A2A"]}
+                    onPress={() => {
+                    navigation.navigate('ProfileDetailScreen',{type:'inactive_customers'});
+                  }}
                 />
                 <StatCard
                   label={
@@ -332,6 +353,9 @@ export const PackagesDetails = () => {
                   }
                   value={safe("total_packages")}
                   icon="box"
+                   onPress={() => {
+                    navigation.navigate('ProfileDetailScreen',{type:'total_packages'});
+                  }}
                 />
                 <StatCard
                   label={
@@ -341,6 +365,9 @@ export const PackagesDetails = () => {
                   value={safe("remaining_sessions")}
                   icon="repeat"
                   gradient={["#3B2E6B", "#1F2A6B"]}
+                   onPress={() => {
+                    navigation.navigate('ProfileDetailScreen',{type:'remaining_sessions'});
+                  }}
                 />
               </View>
 
