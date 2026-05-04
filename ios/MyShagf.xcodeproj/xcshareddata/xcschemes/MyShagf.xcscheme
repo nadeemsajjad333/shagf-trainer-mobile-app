@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "ShagfTrainer.app"
-               BlueprintName = "ShagfTrainer"
-               ReferencedContainer = "container:ShagfTrainer.xcodeproj">
+               BuildableName = "MyShagf.app"
+               BlueprintName = "MyShagf"
+               ReferencedContainer = "container:MyShagf.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "ShagfTrainerTests.xctest"
-               BlueprintName = "ShagfTrainerTests"
-               ReferencedContainer = "container:ShagfTrainer.xcodeproj">
+               BuildableName = "MyShagfTests.xctest"
+               BlueprintName = "MyShagfTests"
+               ReferencedContainer = "container:MyShagf.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ShagfTrainer.app"
-            BlueprintName = "ShagfTrainer"
-            ReferencedContainer = "container:ShagfTrainer.xcodeproj">
+            BuildableName = "MyShagf.app"
+            BlueprintName = "MyShagf"
+            ReferencedContainer = "container:MyShagf.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ShagfTrainer.app"
-            BlueprintName = "ShagfTrainer"
-            ReferencedContainer = "container:ShagfTrainer.xcodeproj">
+            BuildableName = "MyShagf.app"
+            BlueprintName = "MyShagf"
+            ReferencedContainer = "container:MyShagf.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

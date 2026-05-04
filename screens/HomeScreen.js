@@ -33,7 +33,9 @@ import { API_BASE_URL } from "../env.json";
 import Toast from "react-native-toast-message";
 import { RoleContext } from "../context/RoleContext";
 import { LanguageContext } from "../context/LanguageContext";
-
+import { setCurrentSession } from "../slices/sessionsSlice";
+import { startTracking } from "../utils/location/TrackingService";
+import * as TaskManager from "expo-task-manager";
 const HomeScreen = () => {
   const navigation = useNavigation();
   const { language, translations, updateSessionState } =
@@ -62,6 +64,15 @@ const HomeScreen = () => {
   const isModalVisible = useSelector(selectIsModalVisible);
   const apiCall = useSelector((state) => state.login.apiCall);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const checkTasks = async () => {
+      const tasks = await TaskManager.getRegisteredTasksAsync();
+      console.log("Registered background tasks:", tasks);
+    };
+
+    checkTasks();
+  }, []);
 
   const toggleModal = () => {
     dispatch(toggleModalVisibility());
@@ -122,9 +133,25 @@ const HomeScreen = () => {
       if (response.ok) {
         const data = await response.json();
         if (data.status === "ok") {
+          // console.log("Next session details: ", JSON.stringify(data.data));
           // console.log("Next session Data: ", JSON.stringify(data.data));
           setSessionData(data.data);
           setSessionStatus(data.data.status);
+          // 🚀 Check if session is enroute and save to Redux
+          if (data.data.status === "enroute") {
+            // console.log("Session is enroute, saving to Redux");
+            dispatch(
+              setCurrentSession({
+                id: data.data.id,
+                status: data.data.status,
+                data: data.data,
+              }),
+            );
+
+            startTracking().catch((err) =>
+              console.log("Manual start error:", err),
+            );
+          }
         } else {
           setSessionData(null);
           //console.error(data.message);
@@ -162,14 +189,14 @@ const HomeScreen = () => {
         },
       );
 
-      console.log("fetch pdf response status: ", response);
+      // console.log("fetch pdf response status: ", response);
 
       if (response.ok) {
         const data = await response.json();
         console.log("mos0083 : ", data?.data);
         setPdfData(data.data);
       } else {
-        console.error("Failed to fetch health data:", response.status);
+        // console.error("Failed to fetch health data:", response.status);
       }
     } catch (error) {
       console.error("Error fetching health data:", error);
@@ -212,7 +239,7 @@ const HomeScreen = () => {
           dispatch(setIsModalVisible(true));
         }, 200);
       } else {
-        console.log("No session Data found.");
+        console.log("No completed session Data found.");
       }
     } catch (error) {
       console.error("Error retrieving session Data:", error);
@@ -222,6 +249,7 @@ const HomeScreen = () => {
   useEffect(() => {
     fetchData();
     if (apiCall === "") {
+      console.log("showing add notes modal from useEffect");
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
@@ -392,6 +420,7 @@ const HomeScreen = () => {
                   pdfData={pdfData}
                   sessionStatus={sessionStatus}
                   setSessionStatus={setSessionStatus}
+                  showEnrouteNote={sessionStatus === "enroute" ? true : false}
                 />
               </View>
             ) : (
@@ -415,20 +444,21 @@ const HomeScreen = () => {
             )}
           </View>
 
-          {/* Add Notes Modal */}
-          <Modal
-            isVisible={isModalVisible}
-            onBackdropPress={toggleModal}
-            onRequestClose={toggleModal}
-            transparent={true}
-            style={tailwind`m-0 justify-end`}
-            animationIn="slideInUp"
-            animationOut="slideOutDown"
-          >
-            <AddNotesModal showSuccessAlert={showSuccessAlert} />
-          </Modal>
           <View style={tailwind`mb-25`}></View>
         </ScrollView>
+
+        {/* Add Notes Modal */}
+        <Modal
+          isVisible={isModalVisible}
+          onBackdropPress={toggleModal}
+          onRequestClose={toggleModal}
+          transparent={true}
+          style={tailwind`m-0 justify-end`}
+          animationIn="slideInUp"
+          animationOut="slideOutDown"
+        >
+          <AddNotesModal showSuccessAlert={showSuccessAlert} />
+        </Modal>
       </LinearGradient>
       <Nav />
     </View>

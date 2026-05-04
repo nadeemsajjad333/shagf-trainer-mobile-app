@@ -281,7 +281,6 @@ const ProfileScreen = () => {
                   //   icon: require("../assets/icons/certificate.png"),
                   //   screen: "UploadCertificate",
                   // },
-
                   {
                     title:
                       roleAr === "24"
@@ -313,7 +312,6 @@ const ProfileScreen = () => {
                     icon: require("../assets/icons/leave1.png"),
                     screen: "LeaveRequest",
                   },
-
                   //  {
                   //   title:
                   //     translations[language]?.page33?.translations?.label44||

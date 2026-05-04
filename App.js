@@ -37,6 +37,8 @@ import SignupDocuments from "./screens/SignupDocuments";
 import SignupGoals from "./screens/SignupGoals";
 import DemoSession from "./screens/DemoSession";
 import RecordFitness from "./screens/RecordFitness";
+// import "./utils/location/BackgroundTask";
+import Tracker from "./utils/location/Tracker";
 import { LeaveRequest } from "./screens/LeaveRequest";
 import { UploadCertificate } from "./screens/UploadCertificate";
 import SummaryDetailsScreen from "./screens/SummaryDetailsScreen";
@@ -387,6 +389,8 @@ export default function App() {
                 topOffset={60}
                 config={toastConfig}
               />
+
+              <Tracker />
             </View>
           </NavigationContainer>
         </LanguageProvider>

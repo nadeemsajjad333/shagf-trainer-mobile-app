@@ -58,7 +58,7 @@ const LoginScreen = () => {
   }, []);
 
   if (!role) {
-    Alert.alert("Error", "Please select a role first");
+    // Alert.alert("Error", "Please select a role first");
     navigation.navigate("RoleSelection");
     return;
   }
