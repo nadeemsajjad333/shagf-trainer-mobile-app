@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   },
   daysLeftNumber: {
     color: "#60A5FA",
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: "700",
   },
   daysLeftLabel: {
