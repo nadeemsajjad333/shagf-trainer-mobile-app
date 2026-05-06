@@ -89,31 +89,46 @@ export const getPusherInstance = async () => {
         throw err;
     }
 };
-
-export const getOrSubscribeChannel = async (channelName) => {
+export const initializePusher = async () => {
+    try {
+        console.log("[Pusher] Initializing early for onboarding...");
+        const pusher = await getPusherInstance();
+        console.log("[Pusher] ✅ Early initialization successful");
+        return pusher;
+    } catch (err) {
+        console.error("[Pusher] Early initialization failed:", err);
+        throw err;
+    }
+};
+export const getOrSubscribeChannel = async (channelName, onEvent) => {
     const pusher = await getPusherInstance();
     const existing = pusher.getChannel(channelName);
 
     if (existing) {
         console.log(`[Pusher] Using existing channel: ${channelName}`);
-        return existing;
+        // Re-subscribe to refresh the event handler
+        await pusher.unsubscribe({ channelName });
     }
 
-    console.log(`[Pusher] Subscribing to new channel: ${channelName}`);
+    console.log(`[Pusher] Subscribing to channel: ${channelName}`);
 
     return new Promise((resolve, reject) => {
         pusher
             .subscribe({
                 channelName,
+                onEvent: (event) => {
+                    console.log(`[Pusher] Event received on ${channelName}:`, event);
+                    if (onEvent) onEvent(event);
+                },
                 onSubscriptionSucceeded: (name, data) => {
                     console.log(`✅ Subscription succeeded: ${name}`);
                     const channel = pusher.getChannel(channelName);
                     if (channel) resolve(channel);
-                    else reject(new Error("Channel not found after subscription"));
+                    else reject(new Error('Channel not found after subscription'));
                 },
                 onSubscriptionError: (name, message, err) => {
-                    console.error(`❌ Subscription error for ${name}: ${message}`, err);
-                    reject(new Error(message || "Subscription failed"));
+                    console.error(`❌ Subscription error for ${name}:`, err);
+                    reject(new Error(message || 'Subscription failed'));
                 },
             })
             .catch(reject);

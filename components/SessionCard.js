@@ -184,7 +184,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           <Text style={styles.footerBtnText}>Chat</Text>
         </TouchableOpacity>
          <TouchableOpacity style={styles.footerBtn} onPress={()=>{
-          nav.navigate("ChatScreen")
+          nav.navigate("ChatScreen",{sessionID:sessionData?.id})
          }}>
           <Feather name="message-circle" size={16} color="#fff" />
           <Text style={styles.footerBtnText}>In App Chat</Text>
