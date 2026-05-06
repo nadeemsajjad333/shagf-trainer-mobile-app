@@ -20,7 +20,6 @@ import { useNavigation } from "@react-navigation/native";
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const { language, translations, tr } = useContext(LanguageContext);
   const nav = useNavigation();
-
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
@@ -184,7 +183,7 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           <Text style={styles.footerBtnText}>Chat</Text>
         </TouchableOpacity>
          <TouchableOpacity style={styles.footerBtn} onPress={()=>{
-          nav.navigate("ChatScreen",{sessionID:sessionData?.id})
+          nav.navigate("ChatScreen",{sessionID:sessionData?.id,receiverId:sessionData?.user_id})
          }}>
           <Feather name="message-circle" size={16} color="#fff" />
           <Text style={styles.footerBtnText}>In App Chat</Text>

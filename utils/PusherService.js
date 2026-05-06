@@ -1,3 +1,5 @@
+//pusher service trainer app
+
 import { Pusher } from "@pusher/pusher-websocket-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL, PUSHER_APP_KEY, PUSHER_CLUSTER } from "../env.json";

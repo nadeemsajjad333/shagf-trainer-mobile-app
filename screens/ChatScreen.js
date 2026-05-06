@@ -1,3 +1,6 @@
+//chat screen  trainer app
+
+
 import React, { useContext, useEffect, useState, useRef } from "react";
 import {
   View,
@@ -30,13 +33,13 @@ const ChatScreen = () => {
   const { language } = useContext(LanguageContext);
   const route = useRoute();
   const sessionID = route?.params?.sessionID;
+  const receiverId = route?.params?.receiverId;
   console.log("sessionID", sessionID);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
 
   const [userId, setUserId] = useState(null);
   const [token, setToken] = useState(null);
-  const [receiverId] = useState(1372);
 
   const channelRef = useRef(null);
   const flatListRef = useRef(null);
