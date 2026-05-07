@@ -44,7 +44,7 @@ import { TeamDetails } from "./screens/TeamDetails";
 import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
-
+import ChatScreen from "./screens/ChatScreen";
 const toastConfig = {
   success: (props) => (
     <BaseToast
@@ -378,6 +378,11 @@ export default function App() {
                     name="MyLanguageScreen"
                     options={{ headerShown: false }}
                     component={MyLanguageScreen}
+                  />
+                  <Stack.Screen
+                    name="ChatScreen"
+                    component={ChatScreen}
+                    options={{ headerShown: false }}
                   />
                 </Stack.Navigator>
               </KeyboardAvoidingView>

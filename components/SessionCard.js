@@ -16,6 +16,7 @@ import ParqModal from "../modals/ParqModal";
 import GoalsModal from "../modals/GoalsModal";
 import { LanguageContext } from "../context/LanguageContext";
 import { useNavigation } from "@react-navigation/native";
+import { RoleContext } from "../context/RoleContext";
 
 const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const { language, translations, tr } = useContext(LanguageContext);
@@ -23,9 +24,9 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [isModalVisible3, setModalVisible3] = useState(false);
-
+  console.log("sessionData", JSON.stringify(sessionData));
   const sessionDateTime = `${sessionData?.date}T${sessionData?.time}`;
-
+  
   const toggleModal = () => setModalVisible(!isModalVisible);
   const toggleModal2 = () => setModalVisible2(!isModalVisible2);
   const toggleModal3 = () => setModalVisible3(!isModalVisible3);
@@ -198,6 +199,18 @@ const SessionCard = ({ sessionData, sessionStatus, setSessionStatus }) => {
           <Text style={styles.footerBtnText}>
             {translations[language]?.page32?.translations?.button3 || "Chat"}
           </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.footerBtn}
+          onPress={() => {
+            nav.navigate("ChatScreen", {
+              sessionID: sessionData?.id,
+              receiverId: sessionData?.user_id,
+            });
+          }}
+        >
+          <Feather name="message-circle" size={16} color="#fff" />
+          <Text style={styles.footerBtnText}>In App Chat</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.footerBtn} onPress={handleCall}>
           <Feather
