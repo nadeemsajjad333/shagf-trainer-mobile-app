@@ -81,7 +81,50 @@ const APPTYPE=role==='teacher'?'education':'fitness'
   };
   getUserData();
 }, []);
+// Add this function inside ChatScreen component
+const GetChatHistory = async () => {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}customer/chat-session-history/${APPTYPE}/${sessionID}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
 
+    if (!res.ok) throw new Error('Failed to fetch chat history');
+
+    const data = await res.json();
+    console.log('📥 Chat History:', JSON.stringify(data));
+
+    if (data?.status === true && Array.isArray(data?.messages)) {
+      const formattedMessages = data.messages.map((msg) => ({
+        id: msg.id.toString(),
+        text: msg.message,
+        timestamp: new Date(msg.created_at),
+        sender: String(msg.sender_id) === String(userId) ? 'user' : 'other'
+      }));
+
+      setMessages(formattedMessages);
+
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 400);
+    }
+  } catch (error) {
+    console.error('❌ GetChatHistory Error:', error);
+  }
+};
+
+// Load chat history once userId and token are ready
+useEffect(() => {
+  if (sessionID && token && userId) {
+    GetChatHistory();
+  }
+}, [sessionID, token, userId]);
   // Subscribe to private channel when sessionId is available
 // ✅ Single combined effect — init Pusher THEN subscribe
 useEffect(() => {

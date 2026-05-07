@@ -50,7 +50,7 @@ export const getPusherInstance = async () => {
                     console.log('currentToken',currentToken)
                     if (!currentToken) throw new Error("No token available");
 
-                    const res = await fetch(`${API_BASE_URL}broadcasting/auth`, {
+                    const res = await fetch(`${API_BASE_URL}customer/broadcasting/auth`, {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
