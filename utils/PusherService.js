@@ -137,3 +137,8 @@ export const getOrSubscribeChannel = async (channelName, onEvent) => {
             .catch(reject);
     });
 };
+
+export const resetPusher = () => {
+  isInitialized = false;
+  pusherInstance = null;
+};
