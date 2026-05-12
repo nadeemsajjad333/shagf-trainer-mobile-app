@@ -54,10 +54,10 @@ const ProfileDetailScreen = () => {
   };
 
   const fetchMembershipDetail = async () => {
-     const endpoint =
-          role === "teacher"
-            ? "teacher/membership-detail-teacher"
-            : "service-provider/membership-detail";
+    const endpoint =
+      role === "teacher"
+        ? "teacher/membership-detail-teacher"
+        : "service-provider/membership-detail";
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem("token");
@@ -147,19 +147,40 @@ const ProfileDetailScreen = () => {
   const getScreenTitle = () => {
     switch (type) {
       case "total_packages":
-        return "All Packages";
+        return (
+          translations[language]?.page33?.translations?.header4 ||
+          "All Packages"
+        );
       case "paid_packages":
-        return "Paid Packages";
+        return (
+          translations[language]?.page33?.translations?.header5 ||
+          "Paid Packages"
+        );
       case "free_packages":
-        return "Free Packages";
+        return (
+          translations[language]?.page33?.translations?.header6 ||
+          "Free Packages"
+        );
       case "remaining_sessions":
-        return "Scheduled Sessions";
+        return (
+          translations[language]?.page33?.translations?.header7 ||
+          "Scheduled Sessions"
+        );
       case "active_customers":
-        return "Active Customers";
+        return (
+          translations[language]?.page33?.translations?.header8 ||
+          "Active Customers"
+        );
       case "inactive_customers":
-        return "Inactive Customers";
+        return (
+          translations[language]?.page33?.translations?.header9 ||
+          "Inactive Customers"
+        );
       default:
-        return "Customers Details";
+        return (
+          translations[language]?.page33?.translations?.header10 ||
+          "Customers Details"
+        );
     }
   };
 
@@ -207,7 +228,10 @@ const ProfileDetailScreen = () => {
 
           {/* Date Filter */}
           <View style={styles.filterCard}>
-            <Text style={styles.sectionTitle}>Filter by Date</Text>
+            <Text style={styles.sectionTitle}>
+              {translations[language]?.page33?.translations?.label6 ||
+                "Filter by Date"}
+            </Text>
             <View style={styles.dateRow}>
               <TouchableOpacity
                 onPress={() => setShowStartDatePicker(true)}
@@ -254,10 +278,13 @@ const ProfileDetailScreen = () => {
           <View style={tailwind`px-5 mt-6`}>
             <Text style={styles.sectionTitle}>
               {isPackageView
-                ? "Packages"
+                ? translations[language]?.page33?.translations?.label7 ||
+                  "Packages"
                 : type === "remaining_sessions"
-                  ? "Upcoming Sessions"
-                  : "Customers"}
+                  ? translations[language]?.page33?.translations?.header2 ||
+                    "Upcoming Sessions"
+                  : translations[language]?.page33?.translations?.header3 ||
+                    "Customers"}
             </Text>
 
             {loading ? (
@@ -288,14 +315,12 @@ const ProfileDetailScreen = () => {
                         {/* Active Customer Details */}
                         {isCustomerView && (
                           <>
-                            <Text style={styles.customerInfo}>
-                              {item.mobileno || item.mobile}
-                            </Text>
+                           
                             <Text style={styles.customerInfo}>
                               {item.email || item.userprofile?.email}
                             </Text>
                             <Text style={styles.customerInfo}>
-                              Gender:{" "}
+                              { translations[language]?.page33?.translations?.gender ||'Gender'}:{" "}
                               {item.userprofile?.gender
                                 ? item.userprofile.gender
                                     .charAt(0)
@@ -338,7 +363,10 @@ const ProfileDetailScreen = () => {
                 )}
               />
             ) : (
-              <Text style={styles.emptyText}>No records found</Text>
+              <Text style={styles.emptyText}>
+                {translations[language]?.page33?.translations?.labelErr ||
+                  "No Data Found"}
+              </Text>
             )}
           </View>
         </ScrollView>
