@@ -10,7 +10,7 @@ export const RoleProvider = ({ children }) => {
     const loadRole = async () => {
       try {
         const storedRole = await AsyncStorage.getItem("role");
-        console.log("here is the stored role", storedRole);
+        // console.log("here is the stored role", storedRole);
         if (storedRole) {
           setRole(storedRole);
         }

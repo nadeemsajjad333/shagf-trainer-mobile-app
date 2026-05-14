@@ -4,7 +4,6 @@ import { useSelector } from "react-redux";
 import * as Location from "expo-location";
 import { startTracking, stopTracking } from "./TrackingService";
 import { LanguageContext } from "../../context/LanguageContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 // import { getOrSubscribeChannel } from "../pusher";
 
 const Tracker = () => {
@@ -162,11 +161,11 @@ const Tracker = () => {
   const isStartingRef = useRef(false);
 
   useEffect(() => {
-    console.log(
-      "[Tracker] ▶ Effect triggered, session:",
-      session?.id,
-      session?.status,
-    );
+    // console.log(
+    //   "[Tracker] ▶ Effect triggered, session:",
+    //   session?.id,
+    //   session?.status,
+    // );
 
     if (!session || session.status !== "enroute") {
       console.log("[Tracker] Not enroute → stopping tracking");

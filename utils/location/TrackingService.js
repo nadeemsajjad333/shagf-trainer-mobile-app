@@ -13,9 +13,9 @@ export const startTracking = async () => {
     console.log("[Tracking] ▶ Starting location updates");
 
     await Location.startLocationUpdatesAsync(TASK_NAME, {
-      accuracy: Location.Accuracy.High, // Use highest accuracy (GPS)
+      accuracy: Location.Accuracy.BestForNavigation, // Use highest accuracy (GPS)
       timeInterval: 500, // Request updates as fast as possible
-      distanceInterval: 100, // Request updates on any movement
+      distanceInterval: 50, // Request updates on any movement
       deferredUpdatesInterval: 0, // Do not defer updates at the library level
       deferredUpdatesDistance: 0, // Do not defer updates based on distance
       showsBackgroundLocationIndicator: true,
@@ -62,10 +62,15 @@ export const stopTracking = async () => {
 
     console.log("[Tracking] ✅ Stopped successfully");
   } catch (err) {
-    if (err.message?.includes("E_TASK_NOT_FOUND")) {
+    console.log("err", err);
+    if (
+      err?.message?.includes("TaskNotFoundException") ||
+      err?.message?.includes("not found")
+    ) {
       console.log("[Tracking] ⚠️ Task already stopped or not found");
+      return;
     } else {
-      console.error("[Tracking] ❌ Stop error:", err.message);
+      // console.error("[Tracking] ❌ Stop error:", err.message);
     }
   }
 };

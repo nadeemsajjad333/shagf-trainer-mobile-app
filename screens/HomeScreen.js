@@ -68,7 +68,7 @@ const HomeScreen = () => {
   useEffect(() => {
     const checkTasks = async () => {
       const tasks = await TaskManager.getRegisteredTasksAsync();
-      console.log("Registered background tasks:", tasks);
+      // console.log("Registered background tasks:", tasks);
     };
 
     checkTasks();
@@ -239,7 +239,7 @@ const HomeScreen = () => {
           dispatch(setIsModalVisible(true));
         }, 200);
       } else {
-        console.log("No completed session Data found.");
+        // console.log("No completed session Data found.");
       }
     } catch (error) {
       console.error("Error retrieving session Data:", error);
@@ -249,7 +249,6 @@ const HomeScreen = () => {
   useEffect(() => {
     fetchData();
     if (apiCall === "") {
-      console.log("showing add notes modal from useEffect");
       showAddNotesModal();
     }
   }, [sessionStatus, apiCall]);
@@ -274,7 +273,6 @@ const HomeScreen = () => {
   };
 
   const getDemoSession = async () => {
-    console.log("Fetching demo session details...");
     const token2 = await AsyncStorage.getItem("token");
     if (token2) {
       try {
