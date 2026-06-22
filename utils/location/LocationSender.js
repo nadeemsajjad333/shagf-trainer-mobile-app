@@ -68,8 +68,6 @@ async function ensureChannel(rideId) {
 }
 
 export async function sendLocation(lat, lng, isForced = false) {
-  const now = Date.now();
-
   if (pendingSend) return false;
 
   const session = store.getState().sessions.currentSession;

@@ -30,6 +30,7 @@ import {
   clearCurrentSession,
   setCurrentSession,
 } from "../slices/sessionsSlice";
+import { startTracking, stopTracking } from "../utils/location/TrackingService";
 
 const UpdateStatusModal = ({
   sessionId,
@@ -82,142 +83,6 @@ const UpdateStatusModal = ({
     tModal();
   };
 
-  // const updateSessionStatus = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const token = await AsyncStorage.getItem("token");
-  //     if (!token) {
-  //       throw new Error("Token not found");
-  //     }
-  //     if (selectedValue === "" || null) {
-  //       // throw new Error('Please select session Status!');
-  //       setLoading(false);
-  //       Alert.alert(
-  //         translations[language]?.page31?.translations?.alert3 || "Error",
-  //         translations[language]?.page31?.translations?.button12 ||
-  //           "Please select the session status!",
-  //         [
-  //           {
-  //             text:
-  //               translations[language]?.page31?.translations?.alert1 || "Ok",
-  //             onPress: () => {},
-  //           },
-  //         ],
-  //       );
-  //       return;
-  //     }
-
-  //     const endpoint =
-  //       role === "teacher"
-  //         ? "teacher/update-session-status-teacher"
-  //         : "service-provider/update-session-status";
-
-  //     console.log(
-  //       "calling endpoint: ",
-  //       endpoint,
-  //       " with sessionId: ",
-  //       sessionId,
-  //       " status: ",
-  //       selectedValue,
-  //       " language: ",
-  //       language,
-  //     );
-  //     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //       body: JSON.stringify({
-  //         session_id: sessionId,
-  //         status: selectedValue,
-  //         language: language,
-  //         latlong: location,
-  //       }),
-  //     });
-
-  //     console.log(
-  //       "response from update status api: ",
-  //       endpoint,
-  //       JSON.stringify(response, null, 2),
-  //     );
-
-  //     if (!response.ok) {
-  //       throw new Error("Server response not ok");
-  //     }
-
-  //     const data = await response.json();
-  //     console.log(
-  //       "data from update status api: ",
-  //       JSON.stringify(data, null, 2),
-  //     );
-  //     if (data.status === "ok") {
-  //       dispatch(setApiCall(selectedValue));
-  //       setSessionStatus(selectedValue);
-
-  //       // ✅ START / STOP live tracking logic
-  //       if (sessionStatus === "enroute" && selectedValue !== "enroute") {
-  //         // user is leaving enroute → STOP tracking
-  //         dispatch(clearCurrentSession());
-  //         const { stopTracking } = require("../utils/location/TrackingService");
-  //         stopTracking().catch((err) => console.log("Manual stop error:", err));
-  //       }
-
-  //       if (selectedValue === "enroute") {
-  //         // user is entering enroute → START tracking
-  //         dispatch(
-  //           setCurrentSession({
-  //             id: sessionId,
-  //             status: "enroute",
-  //             data: sessionData,
-  //           }),
-  //         );
-
-  //         const {
-  //           startTracking,
-  //         } = require("../utils/location/TrackingService");
-  //         startTracking().catch((err) =>
-  //           console.log("Manual start error:", err),
-  //         );
-  //       }
-
-  //       setLoading(false);
-  //       toggleModal();
-
-  //       if (selectedValue === "completed") {
-  //         updateSessionState({
-  //           completedSessionId: sessionData?.id || null,
-  //           productNameAr:
-  //             sessionData?.order?.orderitems[0]?.product.title_ar || null,
-  //           productNameEn:
-  //             sessionData?.order?.orderitems[0]?.product.title || null,
-  //           customerName: sessionData?.order?.name || null,
-  //           date: sessionData?.date || null,
-  //           time: sessionData?.time || null,
-  //         });
-  //         dispatch(setmodalTextOnAppStartup(false));
-  //         HandleAddNotesModalVisibility();
-  //       }
-  //     } else {
-  //       setLoading(false);
-  //       Alert.alert(
-  //         translations[language]?.page31?.translations?.alert3 || "Error",
-  //         data.message,
-  //         [
-  //           {
-  //             text:
-  //               translations[language]?.page31?.translations?.alert1 || "Ok",
-  //           },
-  //         ],
-  //       );
-  //     }
-  //   } catch (error) {
-  //     console.error("Error in updateSessionStatus:", error);
-  //     setLoading(false);
-  //     Alert.alert("Error", error.message || "Something went wrong");
-  //   }
-  // };
-
   const updateSessionStatus = async () => {
     if (!selectedValue) {
       Alert.alert(
@@ -245,8 +110,7 @@ const UpdateStatusModal = ({
         const result = await runLocationGate(true); // strict = true
 
         if (!result.success) {
-          setLoading(false);
-          return; // alerts already shown
+          return;
         }
 
         finalLocation = result.location;
@@ -301,13 +165,9 @@ const UpdateStatusModal = ({
               data: sessionData,
             }),
           );
-          const {
-            startTracking,
-          } = require("../utils/location/TrackingService");
           startTracking().catch(console.log);
         } else if (sessionStatus === "enroute") {
           dispatch(clearCurrentSession());
-          const { stopTracking } = require("../utils/location/TrackingService");
           stopTracking().catch(console.log);
         }
 

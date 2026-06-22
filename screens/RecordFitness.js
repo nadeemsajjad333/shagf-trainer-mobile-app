@@ -60,6 +60,8 @@ const RecordFitness = ({ route }) => {
         role === "teacher"
           ? "teacher/customer/health-profile-teacher"
           : "service-provider/customer/health-profile";
+
+      console.log("here is the payload", payload, endpoint);
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
         headers: {

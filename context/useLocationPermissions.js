@@ -434,7 +434,8 @@ export const useLocationPermissions = () => {
           }
           if (fg.status !== "granted") {
             Alert.alert(
-              translations[language]?.page32?.translations?.alert2 ||
+              translations[language]?.page32
+                ?.thasServicesEnabledAsyncranslations?.alert2 ||
                 "Location Permission Required",
               translations[language]?.page32?.translations?.alert21 ||
                 "Please allow location access to continue.",
@@ -485,8 +486,47 @@ export const useLocationPermissions = () => {
           }
 
           const gpsEnabled = await Location.hasServicesEnabledAsync();
+          console.log("[useLocationPermissions] GPS enabled:", gpsEnabled);
           if (!gpsEnabled) {
-            // your existing GPS alert code (keep it)
+            if (Platform.OS === "android") {
+              Alert.alert(
+                translations[language]?.page32?.translations?.alert5 ||
+                  "Location Services Off",
+                translations[language]?.page32?.translations?.alert51 ||
+                  "Please enable location services (GPS).",
+                [
+                  {
+                    text:
+                      translations[language]?.page32?.translations?.alert22 ||
+                      "Open Settings",
+                    onPress: () =>
+                      Linking.sendIntent?.(
+                        "android.settings.LOCATION_SOURCE_SETTINGS",
+                      ),
+                  },
+                  {
+                    text:
+                      translations[language]?.page32?.translations?.alert23 ||
+                      "Cancel",
+                    style: "cancel",
+                  },
+                ],
+              );
+            } else {
+              Alert.alert(
+                translations[language]?.page32?.translations?.alert5 ||
+                  "Location Services Off",
+                `${translations[language]?.page32?.translations?.alert52 || ""}:\n${translations[language]?.page32?.translations?.alert53 || "Enable Location Services from:\nSettings → Privacy & Security → Location Services"}`,
+                [
+                  {
+                    text:
+                      translations[language]?.page32?.translations?.alert24 ||
+                      "OK",
+                  },
+                ],
+              );
+            }
+
             setCanProceed(false);
             return { success: false, location: null };
           }
@@ -506,6 +546,14 @@ export const useLocationPermissions = () => {
         return { success: true, location: loc };
       } catch (err) {
         console.error("[useLocationPermissions] Error:", err);
+        Alert.alert(
+          translations[language]?.page32?.translations
+            ?.alertLocationServicesRequired || "Location Services Required",
+          translations[language]?.page32?.translations
+            ?.alertLocationServicesRequiredMessage ||
+            "Please enable location services in your device settings.",
+          [{ text: "Cancel", style: "cancel" }],
+        );
         if (isMounted.current) setCanProceed(false);
         return { success: false, location: null };
       } finally {
