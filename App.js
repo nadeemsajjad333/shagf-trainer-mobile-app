@@ -47,6 +47,10 @@ import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
 import ProfileDetailScreen from "./screens/ProfileDetailsScreen";
+import SpInAppUpdates, {
+  IAUInstallStatus,
+  IAUUpdateKind,
+} from "sp-react-native-in-app-updates";
 
 const toastConfig = {
   success: (props) => (
@@ -173,6 +177,12 @@ export default function App() {
   const [storedLanguage, setStoredLanguage] = useState(null);
   const [isLoading, setIsLoading] = useState(true); // Loading state to wait until data is fetched
 
+  const inAppUpdates = useRef(new SpInAppUpdates(false)).current;
+
+  useEffect(() => {
+    checkAppUpdate();
+  }, []);
+
   useEffect(() => {
     // Below function gets Token and Language from async storage
     getTokenAndLanguage();
@@ -213,6 +223,35 @@ export default function App() {
       }
     };
   }, []);
+
+  const checkAppUpdate = async () => {
+    try {
+      const result = await inAppUpdates.checkNeedsUpdate();
+
+      if (result.shouldUpdate) {
+        const updateOptions = Platform.select({
+          ios: {
+            forceUpgrade: true,
+          },
+          android: {
+            updateType: IAUUpdateKind.IMMEDIATE,
+          },
+        });
+
+        if (!updateOptions) return;
+
+        inAppUpdates.addStatusUpdateListener((downloadStatus) => {
+          if (downloadStatus.status === IAUInstallStatus.DOWNLOADED) {
+            inAppUpdates.installUpdate();
+          }
+        });
+
+        await inAppUpdates.startUpdate(updateOptions);
+      }
+    } catch (e) {
+      console.log("Update check failed:", e);
+    }
+  };
 
   const getTokenAndLanguage = async () => {
     try {

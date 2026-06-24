@@ -20,7 +20,8 @@
         "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Shagf Trainer to track your location even when the app is in the background so your rides can be updated continuously.",
         "UIBackgroundModes": ["location"],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": ["itms-apps"]
       },
       "buildNumber": "36"
     },
