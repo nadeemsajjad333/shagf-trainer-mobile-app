@@ -102,12 +102,19 @@ const SessionCard = ({
         {/* {(sessionData?.order?.package_id === 384 ||
           sessionData?.order?.orderitems[0]?.product_id === 384) && ( */}
         <TouchableOpacity
-          style={styles.fitnessBtn}
+          style={[styles.fitnessBtn]}
           onPress={() =>
             nav.navigate("RecordFitness", { id: sessionData?.order?.user_id })
           }
         >
-          <Text style={styles.fitnessBtnText}>{tr[language].btn}</Text>
+          <Text
+            style={[
+              styles.fitnessBtnText,
+              { fontSize: language === "ar" ? 14 : 16 },
+            ]}
+          >
+            {tr[language].btn}
+          </Text>
         </TouchableOpacity>
         {/* )} */}
       </View>
@@ -325,6 +332,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   sessionTitle: {
+    textAlign: "left",
     color: "#fff",
     fontSize: 18,
     fontWeight: "600",
@@ -336,6 +344,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 6,
+    marginLeft: 2,
   },
   fitnessBtnText: {
     color: "#fff",

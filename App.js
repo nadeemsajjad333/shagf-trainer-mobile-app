@@ -9,6 +9,7 @@ import {
   View,
   ActivityIndicator,
   Text,
+  BackHandler,
 } from "react-native";
 import "react-native-gesture-handler";
 import { NavigationContainer } from "@react-navigation/native";
@@ -51,6 +52,9 @@ import SpInAppUpdates, {
   IAUInstallStatus,
   IAUUpdateKind,
 } from "sp-react-native-in-app-updates";
+if (!BackHandler.removeEventListener) {
+  BackHandler.removeEventListener = () => {};
+}
 
 const toastConfig = {
   success: (props) => (
@@ -214,12 +218,10 @@ export default function App() {
 
     return () => {
       if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(
-          notificationListener.current,
-        );
+        notificationListener.current.remove();
       }
       if (responseListener.current) {
-        Notifications.removeNotificationSubscription(responseListener.current);
+        responseListener.current.remove();
       }
     };
   }, []);

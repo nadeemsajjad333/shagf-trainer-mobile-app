@@ -95,7 +95,7 @@ export async function sendLocation(lat, lng, isForced = false) {
     );
     return true;
   } catch (err) {
-    console.error("[LocationSender] ❌ Send failed:", err.message);
+    // console.error("[LocationSender] ❌ Send failed:", err.message);
     if (activeChannel) {
       await supabase.removeChannel(activeChannel).catch(() => {});
       activeChannel = null;

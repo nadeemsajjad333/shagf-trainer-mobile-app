@@ -25,10 +25,6 @@ const SummaryDetailsScreen = ({ route }) => {
   const { id, statusParam } = route.params;
   const navigation = useNavigation();
   const { language, translations } = useContext(LanguageContext);
-  console.log(
-    "here is the selected language in summary details screen: ",
-    language,
-  );
   const { role } = useContext(RoleContext);
 
   const [startDate, setStartDate] = useState(
