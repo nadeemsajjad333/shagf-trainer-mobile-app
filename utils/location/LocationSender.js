@@ -79,16 +79,20 @@ export async function sendLocation(lat, lng, isForced = false) {
     const rideId = session.data?.id || session.id;
     await ensureChannel(rideId);
 
-    await activeChannel.send({
-      type: "broadcast",
-      event: "location.updated",
-      payload: {
-        lat,
-        lng,
-        timestamp: new Date().toISOString(),
-        isForced,
-      },
-    });
+    try {
+      await activeChannel.send({
+        type: "broadcast",
+        event: "location.updated",
+        payload: {
+          lat,
+          lng,
+          timestamp: new Date().toISOString(),
+          isForced,
+        },
+      });
+    } catch (e) {
+      console.log("err while sending", e);
+    }
 
     console.log(
       `[LocationSender] 📍 ${isForced ? "FORCED" : "Movement"} sent → ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
