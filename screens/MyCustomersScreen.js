@@ -31,6 +31,9 @@ const MyCustomersScreen = () => {
     (orders || []).forEach((row) => {
       const od = row?.order_data;
       if (!od || !od.user) return;
+      // A free-trial session doesn't make someone an active customer (they're just a lead).
+      const item = od.orderitems && od.orderitems[0];
+      if (item && Number(item.product_id) === 384) return;
       const expiry = od.expiry_date ? moment(od.expiry_date) : null;
       const isActive = expiry ? expiry.isSameOrAfter(today) : false;
       if (!isActive) return;
