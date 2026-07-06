@@ -7,7 +7,7 @@ import * as Clipboard from 'expo-clipboard';
 import Toast from 'react-native-toast-message';
 import Nav from '../components/Nav';
 import AddMeasurementModal from '../modals/AddMeasurementModal';
-import SessionPlanModal from '../modals/SessionPlanModal';
+import OrderPlanModal from '../modals/OrderPlanModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LanguageContext } from '../context/LanguageContext';
@@ -32,14 +32,14 @@ const CustomerDetailScreen = () => {
   const t = (ar, en) => (language === 'ar' ? ar : en);
 
   const customer = route.params?.customer || {};
-  const orders = (customer.orders && customer.orders.length ? customer.orders : []);
 
+  const [packages, setPackages] = useState([]);
   const [measurements, setMeasurements] = useState([]);
-  const [extra, setExtra] = useState(null); // { dob, age, custom_goal, goals, parq, sessions }
+  const [extra, setExtra] = useState(null); // { dob, age, custom_goal, goals, parq }
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [measureModal, setMeasureModal] = useState(false);
-  const [planSession, setPlanSession] = useState(null);
+  const [planOrder, setPlanOrder] = useState(null);
 
   // ---- phone helpers ----
   const rawMobile = customer.mobile || '';
@@ -62,14 +62,17 @@ const CustomerDetailScreen = () => {
       if (!token || !customer.userId) return;
       const headers = { Authorization: `Bearer ${token}` };
 
-      // extra: age, goal, parq, sessions(+plan)
+      // paid packages with counts
+      try {
+        const pkRes = await fetch(`${API_BASE_URL}service-provider/customer-packages?user_id=${customer.userId}`, { headers });
+        if (pkRes.ok) { const d = await pkRes.json(); const p = d?.data ?? d?.result ?? []; setPackages(Array.isArray(p) ? p : []); }
+      } catch (e) { /* optional */ }
+
+      // extra: age, goal, parq
       try {
         const exRes = await fetch(`${API_BASE_URL}service-provider/customer-detail-extra?user_id=${customer.userId}`, { headers });
-        if (exRes.ok) {
-          const d = await exRes.json();
-          setExtra(d.data ?? d.result ?? d ?? null);
-        }
-      } catch (e) { /* extra optional */ }
+        if (exRes.ok) { const d = await exRes.json(); setExtra(d.data ?? d.result ?? d ?? null); }
+      } catch (e) { /* optional */ }
 
       // measurements history (fallback to latest)
       let list = [];
@@ -100,14 +103,12 @@ const CustomerDetailScreen = () => {
     ...((extra?.goals || []).map((g) => (language === 'ar' ? (g.title_ar || g.title) : g.title))),
     ...(extra?.custom_goal ? [extra.custom_goal] : []),
   ].filter(Boolean).join('، ');
-
   const parq = extra?.parq;
-  const sessions = extra?.sessions || [];
 
   const StatCard = ({ value, label, color }) => (
-    <View style={[tailwind`flex-1 mx-1 py-3 rounded-xl items-center`, { backgroundColor: '#041F37', borderColor: color, borderWidth: 1 }]}>
-      <Text style={[tailwind`text-xl`, { color }]}>{value}</Text>
-      <Text style={[tailwind`text-xs mt-1 text-center`, { color: '#B3B3B3' }]}>{label}</Text>
+    <View style={[tailwind`flex-1 mx-0.5 py-2 rounded-lg items-center`, { backgroundColor: '#001A3D', borderColor: color, borderWidth: 1 }]}>
+      <Text style={[tailwind`text-lg`, { color }]}>{value}</Text>
+      <Text style={[tailwind`text-xs mt-0.5 text-center`, { color: '#B3B3B3' }]}>{label}</Text>
     </View>
   );
 
@@ -137,12 +138,10 @@ const CustomerDetailScreen = () => {
               <Feather name="user" size={30} color="#83beea" />
             </View>
             <Text style={tailwind`text-white text-xl mt-3`}>{customer.name}</Text>
-            {/* mobile + ID */}
             <View style={tailwind`flex-row items-center mt-1`}>
               <Text style={[tailwind`text-sm`, { color: '#6B7D8E' }]}>{rawMobile}</Text>
               <Text style={[tailwind`text-xs ${language === 'ar' ? 'mr-2' : 'ml-2'} px-2 py-0.5 rounded-full`, { color: '#83beea', backgroundColor: '#041F37' }]}>ID {customer.userId}</Text>
             </View>
-            {/* age + goal */}
             <View style={tailwind`flex-row flex-wrap justify-center mt-2 px-5`}>
               {age != null && (
                 <View style={[tailwind`px-3 py-1 rounded-full m-1 flex-row items-center`, { backgroundColor: '#041F37' }]}>
@@ -157,7 +156,6 @@ const CustomerDetailScreen = () => {
                 </View>
               )}
             </View>
-            {/* phone actions */}
             <View style={tailwind`flex-row mt-3 px-5 w-full`}>
               {iconBtn('phone', t('اتصال', 'Call'), callNow, '#33B978')}
               {iconBtn('message-circle', t('واتساب', 'WhatsApp'), whatsapp, '#25D366')}
@@ -165,31 +163,41 @@ const CustomerDetailScreen = () => {
             </View>
           </View>
 
-          {/* Packages (all active) */}
-          <Text style={tailwind`text-white text-lg mt-6 mx-5`}>{t('الباقات', 'Packages')} ({orders.length})</Text>
-          {orders.map((o, i) => {
-            const given = o.completed_sessions ?? o.taken_sessions ?? 0;
-            const scheduled = o.scheduled_sessions ?? 0;
-            const remaining = o.remaining_sessions ?? 0;
-            const total = o.total_sessions ?? given + scheduled + remaining;
-            return (
-              <View key={o.id || i} style={[tailwind`mt-3 mx-5 p-4 rounded-xl`, { backgroundColor: '#041F37', borderColor: '#0E6AAD', borderWidth: 1 }]}>
-                <View style={tailwind`flex-row justify-between items-center mb-2`}>
-                  <Text style={tailwind`text-white`}>{t('باقة', 'Package')} {i + 1}</Text>
-                  <Text style={[tailwind`text-xs`, { color: '#83beea' }]}>{t('إجمالي', 'Total')}: {total}</Text>
+          {/* Packages (paid, tap to build plan) */}
+          <View style={tailwind`flex-row items-center justify-between mt-6 mx-5`}>
+            <Text style={tailwind`text-white text-lg`}>{t('الباقات', 'Packages')}</Text>
+            <View style={[tailwind`px-3 py-1 rounded-full`, { backgroundColor: '#0E6AAD' }]}>
+              <Text style={tailwind`text-white text-xs`}>{packages.length}</Text>
+            </View>
+          </View>
+          {loading ? (
+            <ActivityIndicator size="large" color="white" style={tailwind`m-6`} />
+          ) : packages.length > 0 ? (
+            packages.map((o, i) => (
+              <TouchableOpacity key={o.order_id || i} onPress={() => setPlanOrder(o)} style={[tailwind`mt-3 mx-5 p-4 rounded-xl`, { backgroundColor: '#041F37', borderColor: '#0E6AAD', borderWidth: 1 }]}>
+                <View style={tailwind`flex-row justify-between items-start mb-2`}>
+                  <Text style={[tailwind`text-white flex-1`, { fontSize: 15 }]}>{(language === 'ar' && o.package_ar) ? o.package_ar : (o.package || (t('باقة', 'Package') + ' ' + (i + 1)))}</Text>
+                  <Text style={[tailwind`text-xs ${language === 'ar' ? 'mr-2' : 'ml-2'}`, { color: '#83beea' }]}>{t('إجمالي', 'Total')}: {o.total}</Text>
                 </View>
                 <View style={tailwind`flex-row justify-between mb-2`}>
-                  <Text style={[tailwind`text-xs`, { color: '#6B7D8E' }]}>{t('من', 'From')} {o.date_of_purchase ? moment(o.date_of_purchase).format('YYYY-MM-DD') : '—'}</Text>
-                  <Text style={[tailwind`text-xs`, { color: '#6B7D8E' }]}>{t('إلى', 'To')} {o.expiry_date ? moment(o.expiry_date).format('YYYY-MM-DD') : '—'}</Text>
+                  <Text style={[tailwind`text-xs`, { color: '#6B7D8E' }]}>{o.date_of_purchase ? moment(o.date_of_purchase).format('YYYY-MM-DD') : '—'}</Text>
+                  <Text style={[tailwind`text-xs`, { color: '#6B7D8E' }]}>← {o.expiry_date ? moment(o.expiry_date).format('YYYY-MM-DD') : '—'}</Text>
                 </View>
                 <View style={tailwind`flex-row`}>
-                  <StatCard value={given} label={t('المعطاة', 'Given')} color="#33B978" />
-                  <StatCard value={scheduled} label={t('المجدولة', 'Scheduled')} color="#359EFF" />
-                  <StatCard value={remaining} label={t('المتبقية', 'Remaining')} color="#F2B01E" />
+                  <StatCard value={o.booked || 0} label={t('محجوزة', 'Booked')} color="#359EFF" />
+                  <StatCard value={o.completed || 0} label={t('مكتملة', 'Completed')} color="#33B978" />
+                  <StatCard value={o.confirmed || 0} label={t('مؤكدة', 'Confirmed')} color="#83beea" />
+                  <StatCard value={o.pending || 0} label={t('معلّقة', 'Pending')} color="#F2B01E" />
                 </View>
-              </View>
-            );
-          })}
+                <View style={tailwind`flex-row items-center justify-center mt-3`}>
+                  <Feather name="clipboard" size={14} color="#0E6AAD" />
+                  <Text style={[tailwind`text-xs ${language === 'ar' ? 'mr-1' : 'ml-1'}`, { color: '#83beea' }]}>{t('اضغط لبناء / تعديل الخطة', 'Tap to build / edit the plan')}</Text>
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text style={[tailwind`mx-5 mt-2`, { color: '#6B7D8E' }]}>{t('لا توجد باقات مدفوعة', 'No paid packages')}</Text>
+          )}
 
           {/* PARQ / special conditions */}
           {parq && (
@@ -217,27 +225,6 @@ const CustomerDetailScreen = () => {
             </View>
           )}
 
-          {/* Plan per session */}
-          <Text style={tailwind`text-white text-lg mt-6 mx-5`}>{t('الخطة (لكل حصة)', 'Plan (per session)')}</Text>
-          {sessions.length > 0 ? (
-            sessions.slice(0, 40).map((s) => (
-              <TouchableOpacity key={s.id} onPress={() => setPlanSession(s)} style={[tailwind`mt-2 mx-5 p-3 rounded-xl`, { backgroundColor: '#041F37', borderColor: '#0E6AAD', borderWidth: 1 }]}>
-                <View style={tailwind`flex-row justify-between items-center`}>
-                  <Text style={[tailwind`text-sm`, { color: '#83beea' }]}>{moment(s.date).format('YYYY-MM-DD')} · {s.time ? moment(s.time, 'HH:mm:ss').format('hh:mm A') : ''}</Text>
-                  <View style={tailwind`flex-row items-center`}>
-                    <Text style={[tailwind`text-xs ${language === 'ar' ? 'ml-2' : 'mr-2'}`, { color: '#6B7D8E' }]}>{s.status}</Text>
-                    <Feather name={s.plan ? 'edit-3' : 'plus-circle'} size={16} color={s.plan ? '#33B978' : '#557890'} />
-                  </View>
-                </View>
-                <Text style={[tailwind`text-sm mt-1`, { color: s.plan ? '#fff' : '#557890' }]} numberOfLines={2}>
-                  {s.plan || t('اضغط لإضافة خطة لهذه الحصة', 'Tap to add a plan for this session')}
-                </Text>
-              </TouchableOpacity>
-            ))
-          ) : (
-            <Text style={[tailwind`mx-5 mt-2`, { color: '#6B7D8E' }]}>{t('لا توجد حصص', 'No sessions')}</Text>
-          )}
-
           {/* Measurements */}
           <View style={tailwind`flex-row items-center justify-between mt-8 mx-5`}>
             <Text style={tailwind`text-white text-lg`}>{t('القياسات', 'Measurements')}</Text>
@@ -246,9 +233,7 @@ const CustomerDetailScreen = () => {
               <Text style={tailwind`text-white text-sm ${language === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('إضافة قياس', 'Add')}</Text>
             </TouchableOpacity>
           </View>
-          {loading ? (
-            <ActivityIndicator size="large" color="white" style={tailwind`m-8`} />
-          ) : measurements.length > 0 ? (
+          {measurements.length > 0 ? (
             measurements.map((m, idx) => (
               <View key={m.id || idx} style={[tailwind`mt-3 mx-5 p-4 rounded-xl`, { backgroundColor: '#041F37', borderColor: '#0E6AAD', borderWidth: 1 }]}>
                 <View style={tailwind`flex-row items-center justify-between mb-3`}>
@@ -282,14 +267,10 @@ const CustomerDetailScreen = () => {
         userId={customer.userId}
         onSaved={() => { setMeasureModal(false); fetchAll(); }}
       />
-      <SessionPlanModal
-        visible={!!planSession}
-        session={planSession}
-        onClose={() => setPlanSession(null)}
-        onSaved={(sessionId, plan) => {
-          setExtra((prev) => prev ? { ...prev, sessions: (prev.sessions || []).map((x) => x.id === sessionId ? { ...x, plan } : x) } : prev);
-          setPlanSession(null);
-        }}
+      <OrderPlanModal
+        visible={!!planOrder}
+        order={planOrder}
+        onClose={() => setPlanOrder(null)}
       />
       <Nav />
     </View>
