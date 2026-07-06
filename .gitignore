@@ -3,9 +3,6 @@
 # dependencies
 node_modules/
 
-# Ignore android folder
-/android/
-
 # Ignore build folders
 /build/
 
