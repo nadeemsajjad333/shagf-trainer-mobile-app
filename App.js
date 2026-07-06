@@ -48,6 +48,8 @@ import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
 import ProfileDetailScreen from "./screens/ProfileDetailsScreen";
+import MyCustomersScreen from "./screens/MyCustomersScreen";
+import CustomerDetailScreen from "./screens/CustomerDetailScreen";
 import SpInAppUpdates, {
   IAUInstallStatus,
   IAUUpdateKind,
@@ -427,6 +429,16 @@ export default function App() {
                     name="ProfileDetailScreen"
                     options={{ headerShown: false }}
                     component={ProfileDetailScreen}
+                  />
+                  <Stack.Screen
+                    name="MyCustomersScreen"
+                    options={{ headerShown: false }}
+                    component={MyCustomersScreen}
+                  />
+                  <Stack.Screen
+                    name="CustomerDetailScreen"
+                    options={{ headerShown: false }}
+                    component={CustomerDetailScreen}
                   />
                 </Stack.Navigator>
               </KeyboardAvoidingView>

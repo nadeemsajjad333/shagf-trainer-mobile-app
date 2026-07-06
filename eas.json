@@ -24,8 +24,10 @@
       },
       "ios": {
         "distribution": "store",
-        "image": "macos-sequoia-15.3-xcode-16.2"
-      }
+        "image": "macos-sequoia-15.3-xcode-16.2",
+        "credentialsSource": "local"
+      },
+      "autoIncrement": false
     },
     "development-simulator": {
       "developmentClient": true,
@@ -36,6 +38,13 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6503336182",
+        "ascApiKeyPath": "/Users/basel/Downloads/AuthKey_7SG8VPRX9W.p8",
+        "ascApiKeyId": "7SG8VPRX9W",
+        "ascApiKeyIssuerId": "fd6c8c5a-6031-4f76-9e08-f1ccd07d9145"
+      }
+    }
   }
 }

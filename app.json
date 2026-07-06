@@ -2,7 +2,7 @@
   "expo": {
     "name": "My Shagf | شغفي",
     "slug": "trainer-app",
-    "version": "1.0.23",
+    "version": "1.0.25",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,9 @@
       "resizeMode": "cover",
       "backgroundColor": "#001A3D"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.shagfapp.trainer",
@@ -20,14 +22,20 @@
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Shagf Trainer to track your location even when the app is in the background so your rides can be updated continuously.",
-        "UIBackgroundModes": ["location"],
+        "UIBackgroundModes": [
+          "location"
+        ],
         "ITSAppUsesNonExemptEncryption": false,
-        "LSApplicationQueriesSchemes": ["itms-apps"]
+        "LSApplicationQueriesSchemes": [
+          "itms-apps"
+        ]
       },
-      "buildNumber": "36"
+      "buildNumber": "40"
     },
     "android": {
-      "foregroundServiceType": ["location"],
+      "foregroundServiceType": [
+        "location"
+      ],
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -42,7 +50,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 22,
+      "versionCode": 40,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {
@@ -50,10 +58,10 @@
     },
     "extra": {
       "eas": {
-        "projectId": "b7a6f4c1-d7f3-456f-b55c-6f415cdc01ac"
+        "projectId": "2301cacc-1ecf-429a-a1f9-db973a0c5ac1"
       }
     },
-    "owner": "raqibislam-2",
+    "owner": "basel-sh33",
     "plugins": [
       [
         "expo-calendar",
