@@ -8,7 +8,6 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import Modal from "react-native-modal";
 import tailwind from "twrnc";
 import { Feather } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
@@ -185,6 +184,8 @@ const UpdateStatusModal = ({
             time: sessionData?.time || null,
           });
           dispatch(setmodalTextOnAppStartup(false));
+
+          // Small delay then show modal
           setTimeout(() => {
             HandleAddNotesModalVisibility();
           }, 350);

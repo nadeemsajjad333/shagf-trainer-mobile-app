@@ -1,9 +1,8 @@
 import { StatusBar } from "expo-status-bar";
-import { Provider } from "react-redux";
+import { Provider, useDispatch, useSelector } from "react-redux";
 import { store } from "./store";
 import LoginScreen from "./screens/LoginScreen";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   View,
@@ -21,7 +20,7 @@ import SlotsScreen from "./screens/SlotsScreen";
 import SummaryScreen from "./screens/SummaryScreen";
 import LanguageSelection from "./screens/LanguageScreen";
 import { LanguageProvider } from "./context/LanguageContext";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useContext } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import ForgotPasswordScreen from "./screens/ForgotPasswordScreen";
 // import tw from 'twrnc'; // Import twrnc
@@ -52,9 +51,17 @@ import SpInAppUpdates, {
   IAUInstallStatus,
   IAUUpdateKind,
 } from "sp-react-native-in-app-updates";
+import { RoleContext } from "./context/RoleContext";
+import { LanguageContext } from "./context/LanguageContext";
+import { selectIsModalVisible, setIsModalVisible } from "./slices/navSlice";
+import AddNotesModal from "./modals/AddNotesModal";
+import Modal from "react-native-modal";
+
 if (!BackHandler.removeEventListener) {
   BackHandler.removeEventListener = () => {};
 }
+
+const Stack = createStackNavigator();
 
 const toastConfig = {
   success: (props) => (
@@ -169,16 +176,198 @@ async function updateTokenOnServer(newToken) {
   }
 }
 
+function AppNavigator({ initialRoute }) {
+  const { role } = useContext(RoleContext);
+  return (
+    <LanguageProvider role={role}>
+      <LanguageConsumer initialRoute={initialRoute} />
+    </LanguageProvider>
+  );
+}
+
+function LanguageConsumer({ initialRoute }) {
+  const navigationRef = useRef();
+  const dispatch = useDispatch();
+  const isModalVisible = useSelector(selectIsModalVisible);
+
+  const toggleModal = () => dispatch(setIsModalVisible(false));
+
+  const { language, translations } = useContext(LanguageContext);
+  const showSuccessAlert = () => {
+    Toast.show({
+      type: "success",
+      text1: translations[language]?.page31?.translations?.alert4 || "Success",
+      text2:
+        translations[language]?.page31?.translations?.button11 ||
+        "Thank you! Your notes have been added.",
+      visibilityTime: 5000,
+    });
+  };
+
+  return (
+    <>
+      <NavigationContainer ref={navigationRef}>
+        <View style={{ flex: 1, backgroundColor: "#041F37" }}>
+          <StatusBar style="light" backgroundColor="#041F37" />
+          <KeyboardAvoidingView
+            style={tw`flex-1`}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={Platform.OS === "ios" ? -100 : 0}
+          >
+            <Stack.Navigator initialRouteName={initialRoute}>
+              <Stack.Screen
+                name="RoleSelection"
+                options={{ headerShown: false }}
+                component={RoleSelection}
+              />
+              <Stack.Screen
+                name="LanguageSelection"
+                options={{ headerShown: false }}
+                component={LanguageSelection}
+              />
+              <Stack.Screen
+                name="LoginScreen"
+                component={LoginScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SignupScreen"
+                component={SignupScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SignupVerify"
+                component={SignupVerify}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SignupDocuments"
+                component={SignupDocuments}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SignupGoals"
+                component={SignupGoals}
+                options={{ headerShown: false }}
+              />
+
+              <Stack.Screen
+                name="ForgotPasswordScreen"
+                component={ForgotPasswordScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="HomeScreen"
+                component={HomeScreen}
+                options={{
+                  headerShown: false,
+                  gestureEnabled: false,
+                  gestureDirection: "horizontal",
+                }}
+              />
+              <Stack.Screen
+                name="BookingScreen"
+                component={BookingScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="LeaveRequest"
+                component={LeaveRequest}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="UploadCertificate"
+                component={UploadCertificate}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="TeamDetails"
+                component={TeamDetails}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="PackagesDetails"
+                component={PackagesDetails}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="DemoSession"
+                component={DemoSession}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="RecordFitness"
+                component={RecordFitness}
+                options={{ headerShown: false }}
+              />
+
+              <Stack.Screen
+                name="ProfileScreen"
+                component={ProfileScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SummaryScreen"
+                component={SummaryScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="SummaryDetailsScreen"
+                component={SummaryDetailsScreen}
+                options={{ headerShown: false }}
+              />
+
+              <Stack.Screen
+                name="SlotsScreen"
+                component={SlotsScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="MyLanguageScreen"
+                options={{ headerShown: false }}
+                component={MyLanguageScreen}
+              />
+              <Stack.Screen
+                name="ProfileDetailScreen"
+                options={{ headerShown: false }}
+                component={ProfileDetailScreen}
+              />
+            </Stack.Navigator>
+          </KeyboardAvoidingView>
+          {/* Toast Component */}
+          <Toast
+            containerStyle={{ zIndex: 9999 }}
+            topOffset={60}
+            config={toastConfig}
+          />
+
+          <Tracker />
+        </View>
+      </NavigationContainer>
+
+      <Modal
+        isVisible={isModalVisible}
+        onBackdropPress={toggleModal}
+        onRequestClose={toggleModal}
+        transparent
+        style={tw`m-0 justify-end`}
+        animationIn="slideInUp"
+        animationOut="slideOutDown"
+        avoidKeyboard={true}
+      >
+        <AddNotesModal showSuccessAlert={showSuccessAlert} />
+      </Modal>
+    </>
+  );
+}
+
 export default function App() {
-  const Stack = createStackNavigator();
   const [initialRoute, setInitialRoute] = useState(""); // Default initial route
 
   const [expoPushToken, setExpoPushToken] = useState("");
   const [notification, setNotification] = useState(undefined);
   const notificationListener = useRef();
   const responseListener = useRef();
-  const [storedToken, setStoredToken] = useState(null);
-  const [storedLanguage, setStoredLanguage] = useState(null);
   const [isLoading, setIsLoading] = useState(true); // Loading state to wait until data is fetched
 
   const inAppUpdates = useRef(new SpInAppUpdates(false)).current;
@@ -261,8 +450,6 @@ export default function App() {
       const register_step = await AsyncStorage.getItem("register_step");
 
       const storedLanguage = await AsyncStorage.getItem("language");
-      setStoredToken(storedToken);
-      setStoredLanguage(storedLanguage);
       if (register_step == 2) {
         setInitialRoute("SignupDocuments");
       } else if (register_step == 3) {
@@ -277,12 +464,11 @@ export default function App() {
     } catch (error) {
       console.error("Error reading data from AsyncStorage:", error);
     } finally {
-      setIsLoading(false); // Set loading to false after data is fetched
+      setIsLoading(false);
     }
   };
 
   if (isLoading) {
-    // Show an ActivityIndicator while loading AsyncStorage data
     return (
       <View
         style={tw`flex-1 justify-center items-center bg-white`}
@@ -301,146 +487,7 @@ export default function App() {
   return (
     <Provider store={store}>
       <RoleProvider>
-        <LanguageProvider>
-          <NavigationContainer>
-            <View style={[tw``, { flex: 1, backgroundColor: "#041F37" }]}>
-              <StatusBar style="light" backgroundColor="#041F37" />
-              <KeyboardAvoidingView
-                style={tw`flex-1`}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-                keyboardVerticalOffset={Platform.OS === "ios" ? -100 : 0}
-              >
-                <Stack.Navigator initialRouteName={initialRoute}>
-                  <Stack.Screen
-                    name="RoleSelection"
-                    options={{ headerShown: false }}
-                    component={RoleSelection}
-                  />
-                  <Stack.Screen
-                    name="LanguageSelection"
-                    options={{ headerShown: false }}
-                    component={LanguageSelection}
-                  />
-                  <Stack.Screen
-                    name="LoginScreen"
-                    component={LoginScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SignupScreen"
-                    component={SignupScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SignupVerify"
-                    component={SignupVerify}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SignupDocuments"
-                    component={SignupDocuments}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SignupGoals"
-                    component={SignupGoals}
-                    options={{ headerShown: false }}
-                  />
-
-                  <Stack.Screen
-                    name="ForgotPasswordScreen"
-                    component={ForgotPasswordScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="HomeScreen"
-                    component={HomeScreen}
-                    options={{
-                      headerShown: false,
-                      gestureEnabled: false,
-                      gestureDirection: "horizontal",
-                    }}
-                  />
-                  <Stack.Screen
-                    name="BookingScreen"
-                    component={BookingScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="LeaveRequest"
-                    component={LeaveRequest}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="UploadCertificate"
-                    component={UploadCertificate}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="TeamDetails"
-                    component={TeamDetails}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="PackagesDetails"
-                    component={PackagesDetails}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="DemoSession"
-                    component={DemoSession}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="RecordFitness"
-                    component={RecordFitness}
-                    options={{ headerShown: false }}
-                  />
-
-                  <Stack.Screen
-                    name="ProfileScreen"
-                    component={ProfileScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SummaryScreen"
-                    component={SummaryScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="SummaryDetailsScreen"
-                    component={SummaryDetailsScreen}
-                    options={{ headerShown: false }}
-                  />
-
-                  <Stack.Screen
-                    name="SlotsScreen"
-                    component={SlotsScreen}
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen
-                    name="MyLanguageScreen"
-                    options={{ headerShown: false }}
-                    component={MyLanguageScreen}
-                  />
-                  <Stack.Screen
-                    name="ProfileDetailScreen"
-                    options={{ headerShown: false }}
-                    component={ProfileDetailScreen}
-                  />
-                </Stack.Navigator>
-              </KeyboardAvoidingView>
-              {/* Toast Component */}
-              <Toast
-                containerStyle={{ zIndex: 9999 }}
-                topOffset={60}
-                config={toastConfig}
-              />
-
-              <Tracker />
-            </View>
-          </NavigationContainer>
-        </LanguageProvider>
+        <AppNavigator initialRoute={initialRoute} />
       </RoleProvider>
     </Provider>
   );

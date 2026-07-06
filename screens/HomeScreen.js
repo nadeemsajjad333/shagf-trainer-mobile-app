@@ -4,14 +4,19 @@ import {
   Image,
   Pressable,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import tailwind from "twrnc";
 import SessionCard from "../components/SessionCard";
@@ -20,9 +25,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import CodeCard from "../components/CodeCard";
 import HeaderHome from "../components/HeaderHome";
-import AddNotesModal from "../modals/AddNotesModal";
 import { useDispatch, useSelector } from "react-redux";
-import Modal from "react-native-modal";
 import {
   selectIsModalVisible,
   toggleModalVisibility,
@@ -36,6 +39,8 @@ import { LanguageContext } from "../context/LanguageContext";
 import { setCurrentSession } from "../slices/sessionsSlice";
 import { startTracking } from "../utils/location/TrackingService";
 import * as TaskManager from "expo-task-manager";
+import { InteractionManager } from "react-native";
+
 const HomeScreen = () => {
   const navigation = useNavigation();
   const { language, translations, updateSessionState } =
@@ -64,6 +69,8 @@ const HomeScreen = () => {
   const isModalVisible = useSelector(selectIsModalVisible);
   const apiCall = useSelector((state) => state.login.apiCall);
   const dispatch = useDispatch();
+  const hasCheckedModal = useRef(false);
+  const isShowingModal = useRef(false);
 
   useEffect(() => {
     const checkTasks = async () => {
@@ -137,6 +144,9 @@ const HomeScreen = () => {
           // console.log("Next session Data: ", JSON.stringify(data.data));
           setSessionData(data.data);
           setSessionStatus(data.data.status);
+          if (!hasCheckedModal.current) {
+            showAddNotesModal();
+          }
           // 🚀 Check if session is enroute and save to Redux
           if (data.data.status === "enroute") {
             // console.log("Session is enroute, saving to Redux");
@@ -207,24 +217,28 @@ const HomeScreen = () => {
   };
 
   const showAddNotesModal = async () => {
-    if (isModalVisible) {
+    // Prevent multiple triggers
+    if (hasCheckedModal.current) {
+      console.log("showAddNotesModal blocked by hasCheckedModal");
       return;
     }
-    dispatch(setmodalTextOnAppStartup(true));
+    hasCheckedModal.current = true; // lock immediately
+
+    const keys = [
+      "completedSessionId",
+      "productNameAr",
+      "productNameEn",
+      "customerName",
+      "date",
+      "time",
+    ];
+
     try {
-      const keys = [
-        "completedSessionId",
-        "productNameAr",
-        "productNameEn",
-        "customerName",
-        "date",
-        "time",
-      ];
-
       const data = await AsyncStorage.multiGet(keys);
-
       const result = Object.fromEntries(data);
-      // Setting Up Completed Session Data
+
+      dispatch(setmodalTextOnAppStartup(true));
+
       updateSessionState({
         completedSessionId: result.completedSessionId || null,
         productNameAr: result.productNameAr || null,
@@ -233,25 +247,39 @@ const HomeScreen = () => {
         date: result.date || null,
         time: result.time || null,
       });
-      // console.log("Retrieved completeSessionData on App Startup:", result);
-      if (result.completedSessionId !== null) {
-        setTimeout(() => {
+
+      if (result.completedSessionId) {
+        InteractionManager.runAfterInteractions(() => {
           dispatch(setIsModalVisible(true));
-        }, 200);
-      } else {
-        // console.log("No completed session Data found.");
+        });
       }
     } catch (error) {
-      console.error("Error retrieving session Data:", error);
+      console.error("❌ Error retrieving completed session:", error);
+      hasCheckedModal.current = false; // allow retry on error
     }
   };
 
+  // useEffect(() => {
+  //   fetchData();
+  //   if (apiCall === "") {
+  //     showAddNotesModal();
+  //   }
+  // }, [sessionStatus, apiCall]);
+
   useEffect(() => {
     fetchData();
-    if (apiCall === "") {
-      showAddNotesModal();
-    }
-  }, [sessionStatus, apiCall]);
+  }, [apiCall]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getDemoSession();
+
+      // Only check modal once per app session
+      if (!hasCheckedModal.current) {
+        showAddNotesModal();
+      }
+    }, []),
+  );
 
   useEffect(() => {
     if (sessionData?.user_id) {
@@ -259,17 +287,14 @@ const HomeScreen = () => {
     }
   }, [sessionData?.user_id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      getDemoSession();
-    }, []),
-  );
-
   const onRefresh = async () => {
     getDemoSession();
-    setRefreshing(true); // Set refreshing to true when fetching data
-    await fetchData(); // Call fetchData function when refreshing
-    await showAddNotesModal();
+    setRefreshing(true);
+    hasCheckedModal.current = false;
+    await fetchData();
+    if (!hasCheckedModal.current) {
+      await showAddNotesModal();
+    }
   };
 
   const getDemoSession = async () => {
@@ -446,7 +471,7 @@ const HomeScreen = () => {
         </ScrollView>
 
         {/* Add Notes Modal */}
-        <Modal
+        {/* <Modal
           isVisible={isModalVisible}
           onBackdropPress={toggleModal}
           onRequestClose={toggleModal}
@@ -456,7 +481,7 @@ const HomeScreen = () => {
           animationOut="slideOutDown"
         >
           <AddNotesModal showSuccessAlert={showSuccessAlert} />
-        </Modal>
+        </Modal> */}
       </LinearGradient>
       <Nav />
     </View>

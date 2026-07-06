@@ -414,9 +414,9 @@ export const useLocationPermissions = () => {
 
   const runLocationGate = useCallback(
     async (isStrict = false) => {
-      console.log(
-        `[useLocationPermissions] Running gate (strict: ${isStrict})`,
-      );
+      // console.log(
+      //   `[useLocationPermissions] Running gate (strict: ${isStrict})`,
+      // );
 
       if (isRunning.current) {
         console.log("[useLocationPermissions] Already running → skipping");
