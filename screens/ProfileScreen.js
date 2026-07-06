@@ -151,13 +151,6 @@ const ProfileScreen = () => {
       if (storedNameAr) setNameAr(storedNameAr);
       if (roleType) setRoleAr(roleType);
 
-      console.log(
-        "here are the stored token storedNameAr and roleTypeAr",
-        storedToken,
-        storedNameAr,
-        roleType,
-      );
-
       const endpoint =
         role === "teacher"
           ? "teacher/teacherprofile"
