@@ -67,5 +67,8 @@
   "devDependencies": {
     "@babel/core": "^7.20.0"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }

@@ -28,7 +28,7 @@
         "credentialsSource": "local"
       },
       "autoIncrement": false,
-      "node": "20.19.4"
+      "node": "22.14.0"
     },
     "development-simulator": {
       "developmentClient": true,
