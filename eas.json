@@ -27,7 +27,8 @@
         "image": "macos-sequoia-15.3-xcode-16.2",
         "credentialsSource": "local"
       },
-      "autoIncrement": false
+      "autoIncrement": false,
+      "node": "20.19.4"
     },
     "development-simulator": {
       "developmentClient": true,
