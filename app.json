@@ -30,7 +30,7 @@
           "itms-apps"
         ]
       },
-      "buildNumber": "48"
+      "buildNumber": "49"
     },
     "android": {
       "foregroundServiceType": [
@@ -50,7 +50,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 48,
+      "versionCode": 49,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {

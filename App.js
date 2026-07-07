@@ -79,8 +79,9 @@ Notifications.setNotificationHandler({
 });
 
 function handleRegistrationError(errorMessage) {
-  alert(errorMessage);
-  throw new Error(errorMessage);
+  // Push registration issues (e.g. permission denied) are non-critical — log
+  // quietly instead of blocking the UI with an alert on every launch.
+  console.warn("[push]", errorMessage);
 }
 
 async function registerForPushNotificationsAsync() {
