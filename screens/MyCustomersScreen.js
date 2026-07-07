@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import tailwind from 'twrnc';
 import { Feather } from '@expo/vector-icons';
@@ -109,51 +109,58 @@ const MyCustomersScreen = () => {
   return (
     <View>
       <LinearGradient colors={['#114567', '#001A3D']} style={[tailwind`h-full pt-15`, styles.gradient]}>
-        <ScrollView
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#00BFFF']} tintColor={'#00BFFF'} progressBackgroundColor="#001F3F" />
-          }
-        >
-          {/* Header */}
-          <View style={tailwind`ml-5 mr-5 flex-row justify-between items-center`}>
-            <TouchableOpacity onPress={() => navigation.navigate('HomeScreen')}>
-              <Feather name={language === 'ar' ? 'arrow-right' : 'arrow-left'} size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
-            </TouchableOpacity>
-            <Text style={tailwind`text-white text-lg`}>{t('عملائي', 'My Customers')}</Text>
-            <View style={{ width: 40 }} />
-          </View>
+        {/* Header (fixed above the virtualized list) */}
+        <View style={tailwind`ml-5 mr-5 flex-row justify-between items-center`}>
+          <TouchableOpacity onPress={() => navigation.navigate('HomeScreen')}>
+            <Feather name={language === 'ar' ? 'arrow-right' : 'arrow-left'} size={24} color="white" style={[tailwind`p-2 rounded-md`, { borderColor: '#557890', backgroundColor: '#557890' }]} />
+          </TouchableOpacity>
+          <Text style={tailwind`text-white text-lg`}>{t('عملائي', 'My Customers')}</Text>
+          <View style={{ width: 40 }} />
+        </View>
 
-          {/* Search */}
-          <View style={tailwind`mt-8 ml-5 mr-5`}>
-            <View>
-              <TextInput
-                style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { textAlign: language === 'ar' ? 'right' : 'left' }]}
-                placeholder={t('ابحث بالاسم أو الجوال', 'Search by name or phone')}
-                placeholderTextColor="#6B7D8E"
-                value={search}
-                onChangeText={setSearch}
-              />
-              <Feather name="search" size={22} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
+        {/* Search */}
+        <View style={tailwind`mt-8 ml-5 mr-5`}>
+          <View>
+            <TextInput
+              style={[tailwind`px-4 py-3 text-white rounded-md border-2`, styles.input, { textAlign: language === 'ar' ? 'right' : 'left' }]}
+              placeholder={t('ابحث بالاسم أو الجوال', 'Search by name or phone')}
+              placeholderTextColor="#6B7D8E"
+              value={search}
+              onChangeText={setSearch}
+            />
+            <Feather name="search" size={22} color="#6B7D8E" style={tailwind`absolute right-4 top-3.5`} />
+          </View>
+        </View>
+
+        {/* Count */}
+        {!loading && (
+          <View style={tailwind`mt-6 ml-5 mr-5 flex-row items-center justify-between`}>
+            <Text style={tailwind`text-white text-xl`}>{t('العملاء النشطون', 'Active Customers')}</Text>
+            <View style={[tailwind`px-3 py-1 rounded-full`, { backgroundColor: '#0E6AAD' }]}>
+              <Text style={tailwind`text-white text-sm`}>{filtered.length}</Text>
             </View>
           </View>
+        )}
 
-          {/* Count */}
-          {!loading && (
-            <View style={tailwind`mt-6 ml-5 mr-5 flex-row items-center justify-between`}>
-              <Text style={tailwind`text-white text-xl`}>{t('العملاء النشطون', 'Active Customers')}</Text>
-              <View style={[tailwind`px-3 py-1 rounded-full`, { backgroundColor: '#0E6AAD' }]}>
-                <Text style={tailwind`text-white text-sm`}>{filtered.length}</Text>
-              </View>
-            </View>
-          )}
-
-          {/* List */}
-          {loading ? (
-            <ActivityIndicator size="large" color="white" style={tailwind`m-10`} />
-          ) : filtered.length > 0 ? (
-            filtered.map((c) => (
+        {/* List (virtualized — only renders visible rows) */}
+        {loading ? (
+          <ActivityIndicator size="large" color="white" style={tailwind`m-10`} />
+        ) : (
+          <FlatList
+            data={filtered}
+            keyExtractor={(c) => String(c.userId)}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: 110 }}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            windowSize={7}
+            removeClippedSubviews
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#00BFFF']} tintColor={'#00BFFF'} progressBackgroundColor="#001F3F" />
+            }
+            renderItem={({ item: c }) => (
               <TouchableOpacity
-                key={c.userId}
                 onPress={() => navigation.navigate('CustomerDetailScreen', { customer: c })}
                 style={[tailwind`mt-4 ml-5 mr-5 p-4 rounded-xl flex-row items-center justify-between`, { backgroundColor: '#041F37', borderColor: '#0E6AAD', borderWidth: 1 }]}
               >
@@ -171,16 +178,15 @@ const MyCustomersScreen = () => {
                   <Text style={tailwind`text-white text-xs mt-0.5`}>{c.nearestExpiry ? moment(c.nearestExpiry).format('YYYY-MM-DD') : '—'}</Text>
                 </View>
               </TouchableOpacity>
-            ))
-          ) : (
-            <View style={[tailwind`m-5 p-5 rounded-md items-center justify-center`, { height: 300 }]}>
-              <Feather name="users" size={72} color="#557890" />
-              <Text style={tailwind`text-white text-center mt-4`}>{t('لا يوجد عملاء نشطون', 'No active customers')}</Text>
-            </View>
-          )}
-
-          <View style={tailwind`mb-25`} />
-        </ScrollView>
+            )}
+            ListEmptyComponent={
+              <View style={[tailwind`m-5 p-5 rounded-md items-center justify-center`, { height: 300 }]}>
+                <Feather name="users" size={72} color="#557890" />
+                <Text style={tailwind`text-white text-center mt-4`}>{t('لا يوجد عملاء نشطون', 'No active customers')}</Text>
+              </View>
+            }
+          />
+        )}
       </LinearGradient>
       <Nav />
     </View>

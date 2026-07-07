@@ -61,29 +61,30 @@ const CustomerDetailScreen = () => {
       const token = await AsyncStorage.getItem('token');
       if (!token || !customer.userId) return;
       const headers = { Authorization: `Bearer ${token}` };
+      const url = (p) => `${API_BASE_URL}service-provider/${p}?user_id=${customer.userId}`;
 
-      // paid packages with counts
-      try {
-        const pkRes = await fetch(`${API_BASE_URL}service-provider/customer-packages?user_id=${customer.userId}`, { headers });
-        if (pkRes.ok) { const d = await pkRes.json(); const p = d?.data ?? d?.result ?? []; setPackages(Array.isArray(p) ? p : []); }
-      } catch (e) { /* optional */ }
+      // Fire the three independent requests together instead of one-after-another
+      // (load time = the slowest single request, not the sum of all three).
+      const [pkRes, exRes, histRes] = await Promise.all([
+        fetch(url('customer-packages'), { headers }).catch(() => null),
+        fetch(url('customer-detail-extra'), { headers }).catch(() => null),
+        fetch(url('health-profile-history'), { headers }).catch(() => null),
+      ]);
 
-      // extra: age, goal, parq
-      try {
-        const exRes = await fetch(`${API_BASE_URL}service-provider/customer-detail-extra?user_id=${customer.userId}`, { headers });
-        if (exRes.ok) { const d = await exRes.json(); setExtra(d.data ?? d.result ?? d ?? null); }
-      } catch (e) { /* optional */ }
+      if (pkRes && pkRes.ok) { const d = await pkRes.json(); const p = d?.data ?? d?.result ?? []; setPackages(Array.isArray(p) ? p : []); }
+      if (exRes && exRes.ok) { const d = await exRes.json(); setExtra(d.data ?? d.result ?? d ?? null); }
 
-      // measurements history (fallback to latest)
+      // measurements history (fallback to latest only if history failed)
       let list = [];
-      const histRes = await fetch(`${API_BASE_URL}service-provider/health-profile-history?user_id=${customer.userId}`, { headers });
-      if (histRes.ok) {
+      if (histRes && histRes.ok) {
         const d = await histRes.json();
         const payload = d?.data ?? d?.result ?? [];
         list = Array.isArray(payload) ? payload : [];
       } else {
-        const latestRes = await fetch(`${API_BASE_URL}service-provider/get-health-profile?user_id=${customer.userId}`, { headers });
-        if (latestRes.ok) { const d = await latestRes.json(); const s = d?.data ?? d?.result ?? null; list = s ? [s] : []; }
+        try {
+          const latestRes = await fetch(url('get-health-profile'), { headers });
+          if (latestRes.ok) { const d = await latestRes.json(); const s = d?.data ?? d?.result ?? null; list = s ? [s] : []; }
+        } catch (e) { /* optional */ }
       }
       list.sort((a, b) => moment(b.created_at || 0).valueOf() - moment(a.created_at || 0).valueOf());
       setMeasurements(list);
