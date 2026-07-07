@@ -2,7 +2,7 @@
   "expo": {
     "name": "My Shagf | شغفي",
     "slug": "trainer-app",
-    "version": "1.0.25",
+    "version": "1.0.26",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -30,7 +30,7 @@
           "itms-apps"
         ]
       },
-      "buildNumber": "44"
+      "buildNumber": "45"
     },
     "android": {
       "foregroundServiceType": [
@@ -50,7 +50,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 44,
+      "versionCode": 45,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {

@@ -150,6 +150,9 @@ const SessionCard = ({
           </Text>
           <Text style={styles.value}>
             {sessionData?.order?.user?.userprofile?.gender}
+            {sessionData?.order?.user?.userprofile?.dob
+              ? ` - ${moment().diff(moment(sessionData.order.user.userprofile.dob), "years")}`
+              : ""}
           </Text>
         </View>
       </View>

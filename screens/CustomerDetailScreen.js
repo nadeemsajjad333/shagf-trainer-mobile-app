@@ -186,7 +186,8 @@ const CustomerDetailScreen = () => {
                 <View style={tailwind`flex-row`}>
                   <StatCard value={o.booked || 0} label={t('محجوزة', 'Booked')} color="#359EFF" />
                   <StatCard value={(o.completed || 0) + (o.confirmed || 0)} label={t('مكتملة', 'Completed')} color="#33B978" />
-                  <StatCard value={o.pending || 0} label={t('معلّقة', 'Pending')} color="#F2B01E" />
+                  <StatCard value={o.pending || 0} label={t('مجدولة', 'Scheduled')} color="#F2B01E" />
+                  <StatCard value={Math.max((o.total || 0) - (o.booked || 0), 0)} label={t('متبقية', 'Remaining')} color="#83beea" />
                 </View>
                 <View style={tailwind`flex-row items-center justify-center mt-3`}>
                   <Feather name="clipboard" size={14} color="#0E6AAD" />
