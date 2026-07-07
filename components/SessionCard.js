@@ -150,10 +150,20 @@ const SessionCard = ({
           </Text>
           <Text style={styles.value}>
             {sessionData?.order?.user?.userprofile?.gender}
-            {sessionData?.order?.user?.userprofile?.dob
-              ? ` - ${moment().diff(moment(sessionData.order.user.userprofile.dob), "years")}`
-              : ""}
           </Text>
+          {sessionData?.order?.user?.userprofile?.dob ? (
+            <>
+              <Text style={[styles.label, { marginTop: 6 }]}>
+                {language === "ar" ? "العمر" : "Age"}
+              </Text>
+              <Text style={styles.value}>
+                {moment().diff(
+                  moment(sessionData.order.user.userprofile.dob),
+                  "years"
+                )}
+              </Text>
+            </>
+          ) : null}
         </View>
       </View>
 
