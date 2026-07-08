@@ -2,7 +2,7 @@
   "expo": {
     "name": "My Shagf | شغفي",
     "slug": "trainer-app",
-    "version": "1.0.26",
+    "version": "1.0.27",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,9 +12,7 @@
       "resizeMode": "cover",
       "backgroundColor": "#001A3D"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.shagfapp.trainer",
@@ -22,20 +20,14 @@
         "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "NSLocationWhenInUseUsageDescription": "This app uses trainer location to show calculate estimated time to arrive on customer location.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Shagf Trainer to track your location even when the app is in the background so your rides can be updated continuously.",
-        "UIBackgroundModes": [
-          "location"
-        ],
+        "UIBackgroundModes": ["location"],
         "ITSAppUsesNonExemptEncryption": false,
-        "LSApplicationQueriesSchemes": [
-          "itms-apps"
-        ]
+        "LSApplicationQueriesSchemes": ["itms-apps"]
       },
-      "buildNumber": "49"
+      "buildNumber": "50"
     },
     "android": {
-      "foregroundServiceType": [
-        "location"
-      ],
+      "foregroundServiceType": ["location"],
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -50,7 +42,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 49,
+      "versionCode": 23,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {

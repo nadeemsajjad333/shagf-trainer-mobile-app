@@ -3,9 +3,6 @@
 # dependencies
 node_modules/
 
-# Ignore android folder
-/android/
-
 # Ignore build folders
 /build/
 
@@ -22,7 +19,6 @@ web-build/
 
 # Native
 *.orig.*
-*.jks
 *.p8
 *.p12
 *.key

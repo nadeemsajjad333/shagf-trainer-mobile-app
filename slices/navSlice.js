@@ -4,8 +4,8 @@ const initialState = {
   countryCodeId: null,
   mobileno: null,
   password: null,
-  isModalVisible: false,  
-  apiCall: '',  
+  isModalVisible: false,
+  apiCall: "",
   modalTextOnAppStartup: false,
 };
 
@@ -29,10 +29,14 @@ export const navSlice = createSlice({
       state.modalTextOnAppStartup = action.payload; // Action to update text of Add notes modal on AppStartUp
     },
     setApiCall: (state, action) => {
-      state.apiCall = action.payload; // Action to call api for getting updated details 
+      state.apiCall = action.payload; // Action to call api for getting updated details
     },
+    setIsModalVisible: (state, action) => {
+      state.isModalVisible = action.payload;
+    },
+
     toggleModalVisibility: (state) => {
-      state.isModalVisible = !state.isModalVisible; // Action to toggle the modal visibility
+      state.isModalVisible = !state.isModalVisible;
     },
   },
 });

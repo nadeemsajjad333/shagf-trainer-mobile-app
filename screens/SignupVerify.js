@@ -201,8 +201,6 @@ const SignupVerify = ({ route }) => {
 
         const { token, data: userData } = data;
 
-        console.log("here is the userdata", userData, token);
-
         if (data.status == "notok") {
           return Alert.alert("Alert", data.message);
         }

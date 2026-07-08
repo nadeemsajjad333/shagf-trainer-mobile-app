@@ -10,5 +10,3 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     persistSession: true,
   },
 });
-
-console.log("🔌 [CUSTOMER] Connected to Supabase URL:", SUPABASE_URL);

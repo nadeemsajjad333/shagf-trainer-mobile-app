@@ -66,7 +66,7 @@ const tr = {
   },
 };
 
-export const LanguageProvider = ({ children }) => {
+export const LanguageProvider = ({ children, role }) => {
   const [isRTL, setIsRTL] = useState(I18nManager.isRTL);
   const [language, setLanguage] = useState("EN");
   const [translations, setTranslations] = useState({});
@@ -79,8 +79,6 @@ export const LanguageProvider = ({ children }) => {
     date: null,
     time: null,
   });
-
-  const { role } = useContext(RoleContext);
 
   useEffect(() => {
     const loadLanguagePreference = async () => {

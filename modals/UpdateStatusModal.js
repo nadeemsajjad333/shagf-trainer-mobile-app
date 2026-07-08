@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,6 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import Modal from "react-native-modal";
 import tailwind from "twrnc";
 import { Feather } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
@@ -45,13 +44,14 @@ const UpdateStatusModal = ({
   const [selectedValue, setSelectedValue] = useState("");
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
-
-  const [errorMsg, setErrorMsg] = useState(null);
-
   const isModalVisible = useSelector(selectIsModalVisible);
 
   const { role } = useContext(RoleContext);
-  const { location, canProceed, runLocationGate } = useLocationPermissions();
+  const { location, runLocationGate } = useLocationPermissions();
+  const [isLocationLoading, setIsLocationLoading] = useState(false);
+
+  const locationPromiseRef = useRef(null);
+  const locationResultRef = useRef(null);
 
   useEffect(() => {
     // Define the list of valid picker values
@@ -65,6 +65,37 @@ const UpdateStatusModal = ({
       setSelectedValue("");
     }
   }, []);
+
+  useEffect(() => {
+    // If selectedValue is not "enroute", clear any stored location
+    if (selectedValue !== "enroute") {
+      locationPromiseRef.current = null;
+      locationResultRef.current = null;
+      setIsLocationLoading(false);
+      return;
+    }
+
+    // If there's already a promise running, do nothing (reuse it)
+    if (locationPromiseRef.current) return;
+
+    // Start the strict location check and store the promise
+    setIsLocationLoading(true);
+    const promise = runLocationGate(true);
+    locationPromiseRef.current = promise;
+
+    // When it finishes, store the result and clear the promise ref
+    promise
+      .then((result) => {
+        locationResultRef.current = result;
+        locationPromiseRef.current = null;
+        setIsLocationLoading(false);
+      })
+      .catch(() => {
+        locationResultRef.current = { success: false, location: null };
+        locationPromiseRef.current = null;
+        setIsLocationLoading(false);
+      });
+  }, [selectedValue, runLocationGate]);
 
   // useEffect(() => {
   //   (async () => {
@@ -105,16 +136,37 @@ const UpdateStatusModal = ({
       let finalLocation = location;
 
       if (selectedValue === "enroute") {
-        console.log("Enroute selected → Running STRICT location check");
+        let result;
 
-        const result = await runLocationGate(true); // strict = true
+        // 1. If there's already a running check – wait for it
+        if (locationPromiseRef.current) {
+          result = await locationPromiseRef.current;
+        }
+        // 2. Else if we have a valid cached location – use it
+        else if (
+          locationResultRef.current &&
+          locationResultRef.current.success
+        ) {
+          result = locationResultRef.current;
+        }
+        // 3. Otherwise (no cache, or previous attempt failed) – run a fresh check
+        else {
+          // Clear any stale failure
+          locationResultRef.current = null;
+          locationPromiseRef.current = null;
+          result = await runLocationGate(true);
+          if (result.success) {
+            locationResultRef.current = result; // cache for next time
+          }
+        }
 
-        if (!result.success) {
+        // If the check failed (permission denied, GPS off, etc.), the hook already showed an alert.
+        if (!result || !result.success) {
+          setLoading(false); // ensure loader is hidden
           return;
         }
 
         finalLocation = result.location;
-        console.log("Strict location check passed");
       } else {
         // Light check for arrived/completed
         try {
@@ -185,6 +237,8 @@ const UpdateStatusModal = ({
             time: sessionData?.time || null,
           });
           dispatch(setmodalTextOnAppStartup(false));
+
+          // Small delay then show modal
           setTimeout(() => {
             HandleAddNotesModalVisibility();
           }, 350);
@@ -247,6 +301,7 @@ const UpdateStatusModal = ({
         </View>
 
         <Picker
+          key={sessionId}
           selectedValue={selectedValue}
           onValueChange={(itemValue, itemIndex) => setSelectedValue(itemValue)}
           style={[
@@ -321,14 +376,14 @@ const UpdateStatusModal = ({
         </View>
 
         <TouchableOpacity
-          disabled={loading}
+          disabled={loading || isLocationLoading}
           onPress={updateSessionStatus}
           style={[
             tailwind`px-4 py-4 rounded-md border-2 border-white m-5`,
             styles.button,
           ]}
         >
-          {loading ? (
+          {loading || isLocationLoading ? (
             <ActivityIndicator size="small" color={Theme.COLORS.WHITE} />
           ) : (
             <Text style={tailwind`text-white text-center`}>
