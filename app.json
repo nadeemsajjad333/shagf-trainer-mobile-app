@@ -42,7 +42,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 23,
+      "versionCode": 24,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {
