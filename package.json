@@ -32,6 +32,7 @@
     "expo-background-fetch": "~14.0.9",
     "expo-build-properties": "~1.0.10",
     "expo-calendar": "~15.0.8",
+    "expo-clipboard": "~8.0.8",
     "expo-constants": "~18.0.13",
     "expo-dev-client": "~6.0.21",
     "expo-device": "~8.0.10",
@@ -59,6 +60,7 @@
     "react-native-screens": "~4.16.0",
     "react-native-toast-message": "^2.2.1",
     "react-native-url-polyfill": "^3.0.0",
+    "react-native-worklets": "0.5.1",
     "react-redux": "^9.1.1",
     "sp-react-native-in-app-updates": "^1.5.0",
     "twrnc": "^4.2.0",
@@ -67,5 +69,8 @@
   "devDependencies": {
     "@babel/core": "^7.20.0"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }

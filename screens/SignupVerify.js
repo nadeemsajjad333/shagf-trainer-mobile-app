@@ -56,16 +56,28 @@ const SignupVerify = ({ route }) => {
   }, []);
 
   const handleChange = (text, index) => {
-    if (text.length > 1) {
-      text = text.slice(-1); // only keep last character
+    const digits = (text || "").replace(/\D/g, "");
+
+    // SMS autofill / paste delivers the whole code into one box → spread it across all boxes.
+    if (digits.length > 1) {
+      const spread = ["", "", "", ""];
+      digits
+        .slice(0, 4)
+        .split("")
+        .forEach((d, i) => {
+          spread[i] = d;
+        });
+      setOtp(spread);
+      Keyboard.dismiss();
+      return;
     }
 
     const newOtp = [...otp];
-    newOtp[index] = text;
+    newOtp[index] = digits;
     setOtp(newOtp);
 
     // Auto move to next input
-    if (text && index < 3) {
+    if (digits && index < 3) {
       inputs.current[index + 1]?.focus();
     }
   };
@@ -310,7 +322,10 @@ const SignupVerify = ({ route }) => {
                   { borderColor: focusedInput == index ? "#0E6AAD" : "#999" },
                 ]}
                 keyboardType="number-pad"
-                maxLength={1}
+                textContentType="oneTimeCode"
+                autoComplete="sms-otp"
+                importantForAutofill="yes"
+                maxLength={index === 0 ? 6 : 1}
                 value={value}
                 onFocus={() => setfocusedInput(index)}
                 onChangeText={(text) => handleChange(text, index)}

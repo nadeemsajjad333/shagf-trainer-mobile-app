@@ -47,6 +47,8 @@ import { PackagesDetails } from "./screens/PackagesDetails";
 import { RoleProvider } from "./context/RoleContext";
 import RoleSelection from "./screens/RoleSelectionScreen";
 import ProfileDetailScreen from "./screens/ProfileDetailsScreen";
+import MyCustomersScreen from "./screens/MyCustomersScreen";
+import CustomerDetailScreen from "./screens/CustomerDetailScreen";
 import SpInAppUpdates, {
   IAUInstallStatus,
   IAUUpdateKind,
@@ -84,13 +86,15 @@ Notifications.setNotificationHandler({
 });
 
 function handleRegistrationError(errorMessage) {
-  alert(errorMessage);
-  throw new Error(errorMessage);
+  // Push registration issues (e.g. permission denied) are non-critical — log
+  // quietly instead of blocking the UI with an alert on every launch.
+  console.warn("[push]", errorMessage);
 }
 
 async function registerForPushNotificationsAsync() {
   if (Platform.OS === "android") {
-    Notifications.setNotificationChannelAsync("default", {
+    // ✅ Provide the full configuration object (not placeholder)
+    await Notifications.setNotificationChannelAsync("default", {
       name: "default",
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
@@ -98,39 +102,38 @@ async function registerForPushNotificationsAsync() {
     });
   }
 
-  if (Device.isDevice) {
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== "granted") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== "granted") {
-      handleRegistrationError(
-        "Permission not granted to get push token for push notification!",
-      );
-      return;
-    }
-    const projectId =
-      Constants?.expoConfig?.extra?.eas?.projectId ??
-      Constants?.easConfig?.projectId;
-    if (!projectId) {
-      handleRegistrationError("Project ID not found");
-    }
-    try {
-      const pushTokenString = (
-        await Notifications.getExpoPushTokenAsync({
-          projectId,
-        })
-      ).data;
-      console.log(projectId, "Push Token String: ", pushTokenString);
-      return pushTokenString;
-    } catch (e) {
-      handleRegistrationError(`${e}`);
-    }
-  } else {
-    handleRegistrationError("Must use physical device for push notifications");
+  if (!Device.isDevice) {
+    handleRegistrationError("Must use physical device");
+    return null;
+  }
+
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+  if (existingStatus !== "granted") {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+  if (finalStatus !== "granted") {
+    handleRegistrationError("Permission not granted");
+    return null;
+  }
+
+  const projectId =
+    Constants?.expoConfig?.extra?.eas?.projectId ??
+    Constants?.easConfig?.projectId;
+  if (!projectId) {
+    handleRegistrationError("Project ID not found");
+    return null;
+  }
+
+  try {
+    const pushTokenString = (
+      await Notifications.getExpoPushTokenAsync({ projectId })
+    ).data;
+    return pushTokenString;
+  } catch (e) {
+    handleRegistrationError(`${e}`);
+    return null;
   }
 }
 
@@ -332,6 +335,16 @@ function LanguageConsumer({ initialRoute }) {
                 options={{ headerShown: false }}
                 component={ProfileDetailScreen}
               />
+              <Stack.Screen
+                name="MyCustomersScreen"
+                options={{ headerShown: false }}
+                component={MyCustomersScreen}
+              />
+              <Stack.Screen
+                name="CustomerDetailScreen"
+                options={{ headerShown: false }}
+                component={CustomerDetailScreen}
+              />
             </Stack.Navigator>
           </KeyboardAvoidingView>
           {/* Toast Component */}
@@ -384,14 +397,30 @@ export default function App() {
       const storedToken = await getTokenFromAsyncStorage();
       const currentToken = await registerForPushNotificationsAsync();
 
-      if (storedToken === currentToken) {
-        setExpoPushToken(storedToken);
-      } else {
+      // If no token could be obtained, keep the stored one (if any) and skip saving
+      if (!currentToken) {
+        if (storedToken) {
+          setExpoPushToken(storedToken);
+        }
+        return;
+      }
+
+      // Tokens differ → update storage and server
+      if (storedToken !== currentToken) {
         setExpoPushToken(currentToken);
         await saveTokenToAsyncStorage(currentToken);
         await updateTokenOnServer(currentToken);
+      } else {
+        setExpoPushToken(storedToken);
       }
     };
+
+    // Call it (but also catch errors)
+    managePushToken().catch((error) => {
+      console.warn("Push token management failed:", error);
+      // Optionally set a fallback value
+      setExpoPushToken("unavailable");
+    });
 
     managePushToken().catch((error) => setExpoPushToken(`${error}`));
 

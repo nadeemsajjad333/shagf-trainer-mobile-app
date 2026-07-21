@@ -2,7 +2,7 @@
   "expo": {
     "name": "My Shagf | شغفي",
     "slug": "trainer-app",
-    "version": "1.0.24",
+    "version": "1.0.28",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -24,9 +24,10 @@
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": ["itms-apps"]
       },
-      "buildNumber": "37"
+      "buildNumber": "54"
     },
     "android": {
+      "allowBackup": false,
       "foregroundServiceType": ["location"],
       "permissions": [
         "ACCESS_FINE_LOCATION",
@@ -42,7 +43,7 @@
         "backgroundColor": "#001A3D"
       },
       "package": "com.shagfapp.trainer",
-      "versionCode": 23,
+      "versionCode": 26,
       "googleServicesFile": "./config/google-services.json"
     },
     "web": {
@@ -50,10 +51,10 @@
     },
     "extra": {
       "eas": {
-        "projectId": "b7a6f4c1-d7f3-456f-b55c-6f415cdc01ac"
+        "projectId": "2301cacc-1ecf-429a-a1f9-db973a0c5ac1"
       }
     },
-    "owner": "raqibislam-2",
+    "owner": "basel-sh33",
     "plugins": [
       [
         "expo-calendar",

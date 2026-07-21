@@ -34,7 +34,7 @@ const AddNotesModal = ({ showSuccessAlert }) => {
   const [errorMsg, setErrorMsg] = useState(null);
   const [location, setLocation] = useState(null);
   const [isDisabled, setIsDisabled] = useState(false);
-  const [ratings, setRatings] = useState(0)
+  const [ratings, setRatings] = useState(0);
   const modalTextOnAppStartup = useSelector(
     (state) => state.login.modalTextOnAppStartup,
   );
@@ -82,7 +82,7 @@ const AddNotesModal = ({ showSuccessAlert }) => {
         body: JSON.stringify({
           session_id: storedSessionId,
           note: notes,
-          rating:ratings,
+          rating: ratings,
           language: language,
           latlong: location,
         }),
@@ -221,23 +221,20 @@ const AddNotesModal = ({ showSuccessAlert }) => {
             </Text>
           </View>
         </View>
- {/* Rating Section */}
+        {/* Rating Section */}
         <View style={styles.ratingContainer}>
           <Text style={styles.ratingLabel}>
-            {translations[language]?.page32?.translations?.ratingLabel || 
+            {translations[language]?.page32?.translations?.ratingLabel ||
               "Rate this session"}
           </Text>
-          
-          <Rating
-            currentRating={ratings}
-            setRating={setRatings}
-          />
+
+          <Rating currentRating={ratings} setRating={setRatings} />
         </View>
         {/* Notes */}
         <Text style={styles.label}>
           {translations[language]?.page32?.translations?.button7 || "Add Notes"}
         </Text>
-       
+
         {/* Add Notes */}
         <CustomInput
           placeholder={
@@ -288,6 +285,6 @@ const styles = StyleSheet.create({
   date: tw`font-oswald_regular font-normal text-12px text-gray_scale_2`,
   label: tw`font-oswald_regular font-normal text-14px text-white text-left mb-5px`,
   input: tw`min-h-100px max-h-150px h-auto`,
-  ratingContainer: tw`items-center my-25px`,
+  ratingContainer: tw`items-center my-5px mb-10px`,
   ratingLabel: tw`font-oswald_semibold text-white text-16px mb-12px text-center`,
 });

@@ -205,13 +205,16 @@ const ProfileScreen = () => {
           <View
             style={tailwind`flex-row justify-between items-center mt-16 px-6`}
           >
-            <View style={tailwind`w-6`} />
+            <TouchableOpacity
+              onPress={confirmDelete}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Feather name="trash-2" size={20} color="#557890" />
+            </TouchableOpacity>
             <Text style={tailwind`text-white text-xl font-bold`}>
               {translations[language]?.page32?.translations?.nav3 || "Account"}
             </Text>
-            <TouchableOpacity onPress={confirmLogout}>
-              <Feather name="log-out" size={24} color="#FF6B6B" />
-            </TouchableOpacity>
+            <View style={tailwind`w-6`} />
           </View>
 
           {loading ? (
@@ -394,7 +397,7 @@ const ProfileScreen = () => {
           <TouchableOpacity
             activeOpacity={0.7}
             style={styles.deleteButton}
-            onPress={confirmDelete}
+            onPress={confirmLogout}
           >
             <Text
               style={[
@@ -402,7 +405,7 @@ const ProfileScreen = () => {
                 { fontSize: language == "en" ? 16 : 13 },
               ]}
             >
-              {language == "en" ? "Delete" : "يمسح"}
+              {language == "en" ? "Logout" : "تسجيل الخروج"}
             </Text>
           </TouchableOpacity>
         </View>

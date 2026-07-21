@@ -39,6 +39,16 @@ const Nav = () => {
       </TouchableOpacity>
       <TouchableOpacity
         style={tw`items-center`}
+        onPress={() => navigation.navigate("MyCustomersScreen")}
+      >
+        <Feather name="users" size={24} color="white" />
+        <Text style={tw`text-sm mt-1 text-white`}>
+          {translations[language]?.page32?.translations?.nav4 ||
+            (language === "ar" ? "عملائي" : "Customers")}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={tw`items-center`}
         onPress={() => navigation.navigate("ProfileScreen")}
       >
         <Feather name="user" size={24} color="white" />
