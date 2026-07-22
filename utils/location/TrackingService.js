@@ -60,7 +60,7 @@ export const startTracking = async () => {
     isTrackingActive = true;
     // console.log("[Tracking] ✅ Tracking + Stationary Heartbeat started");
   } catch (err) {
-    console.error("[Tracking] Start failed:", err);
+    // console.error("[Tracking] Start failed:", err);
   }
 };
 

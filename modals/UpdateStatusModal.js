@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -48,10 +48,6 @@ const UpdateStatusModal = ({
 
   const { role } = useContext(RoleContext);
   const { location, runLocationGate } = useLocationPermissions();
-  const [isLocationLoading, setIsLocationLoading] = useState(false);
-
-  const locationPromiseRef = useRef(null);
-  const locationResultRef = useRef(null);
 
   useEffect(() => {
     // Define the list of valid picker values
@@ -65,50 +61,6 @@ const UpdateStatusModal = ({
       setSelectedValue("");
     }
   }, []);
-
-  useEffect(() => {
-    // If selectedValue is not "enroute", clear any stored location
-    if (selectedValue !== "enroute") {
-      locationPromiseRef.current = null;
-      locationResultRef.current = null;
-      setIsLocationLoading(false);
-      return;
-    }
-
-    // If there's already a promise running, do nothing (reuse it)
-    if (locationPromiseRef.current) return;
-
-    // Start the strict location check and store the promise
-    setIsLocationLoading(true);
-    const promise = runLocationGate(true);
-    locationPromiseRef.current = promise;
-
-    // When it finishes, store the result and clear the promise ref
-    promise
-      .then((result) => {
-        locationResultRef.current = result;
-        locationPromiseRef.current = null;
-        setIsLocationLoading(false);
-      })
-      .catch(() => {
-        locationResultRef.current = { success: false, location: null };
-        locationPromiseRef.current = null;
-        setIsLocationLoading(false);
-      });
-  }, [selectedValue, runLocationGate]);
-
-  // useEffect(() => {
-  //   (async () => {
-  //     let { status } = await Location.requestForegroundPermissionsAsync();
-  //     if (status !== "granted") {
-  //       setErrorMsg("Permission to access location was denied");
-  //       return;
-  //     }
-
-  //     let location = await Location.getCurrentPositionAsync({});
-  //     setLocation(location);
-  //   })();
-  // }, []);
 
   const toggleModal = () => {
     tModal();
@@ -136,33 +88,15 @@ const UpdateStatusModal = ({
       let finalLocation = location;
 
       if (selectedValue === "enroute") {
-        let result;
+        // Location (and, if needed, the permission disclosure) is only
+        // requested now — when the user actually commits by pressing the
+        // button — not proactively while they're just browsing the Picker.
+        const result = await runLocationGate(true);
 
-        // 1. If there's already a running check – wait for it
-        if (locationPromiseRef.current) {
-          result = await locationPromiseRef.current;
-        }
-        // 2. Else if we have a valid cached location – use it
-        else if (
-          locationResultRef.current &&
-          locationResultRef.current.success
-        ) {
-          result = locationResultRef.current;
-        }
-        // 3. Otherwise (no cache, or previous attempt failed) – run a fresh check
-        else {
-          // Clear any stale failure
-          locationResultRef.current = null;
-          locationPromiseRef.current = null;
-          result = await runLocationGate(true);
-          if (result.success) {
-            locationResultRef.current = result; // cache for next time
-          }
-        }
-
-        // If the check failed (permission denied, GPS off, etc.), the hook already showed an alert.
+        // If the check failed (permission denied, GPS off, etc.), the hook
+        // already showed the relevant alert/disclosure.
         if (!result || !result.success) {
-          setLoading(false); // ensure loader is hidden
+          setLoading(false);
           return;
         }
 
@@ -202,6 +136,17 @@ const UpdateStatusModal = ({
           latlong: finalLocation,
         }),
       });
+
+      console.log(
+        "body",
+        {
+          session_id: sessionId,
+          status: selectedValue,
+          language,
+          latlong: finalLocation,
+        },
+        endpoint,
+      );
 
       const data = await response.json();
 
@@ -376,14 +321,14 @@ const UpdateStatusModal = ({
         </View>
 
         <TouchableOpacity
-          disabled={loading || isLocationLoading}
+          disabled={loading}
           onPress={updateSessionStatus}
           style={[
             tailwind`px-4 py-4 rounded-md border-2 border-white m-5`,
             styles.button,
           ]}
         >
-          {loading || isLocationLoading ? (
+          {loading ? (
             <ActivityIndicator size="small" color={Theme.COLORS.WHITE} />
           ) : (
             <Text style={tailwind`text-white text-center`}>

@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
 import { Platform, Alert, Linking } from "react-native";
 import * as Location from "expo-location";
 import { LanguageContext } from "./LanguageContext";
@@ -9,18 +9,32 @@ let currentStrict = false;
 
 /**
  * Shows a prominent, in-app disclosure BEFORE the OS permission popup.
- * Resolves true if the user taps "Continue", false if they cancel.
- * This satisfies Google Play's "Prominent Disclosure" requirement:
+ * Uses the native Alert — reliable, no mounting order or touch-capture
+ * issues. Resolves true if the user taps the confirm button, false if
+ * they cancel. This satisfies Google Play's "Prominent Disclosure"
+ * requirement:
  * https://support.google.com/googleplay/android-developer/answer/10144311#prominent-disclosure
  */
-const showDisclosureDialog = (title, message, confirmText = "Continue") =>
+const showDisclosureDialog = (
+  title,
+  message,
+  confirmText = "Continue",
+  cancelText = "Not now",
+) =>
   new Promise((resolve) => {
     Alert.alert(
       title,
       message,
       [
-        { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
-        { text: confirmText, onPress: () => resolve(true) },
+        {
+          text: cancelText,
+          style: "cancel",
+          onPress: () => resolve(false),
+        },
+        {
+          text: confirmText,
+          onPress: () => resolve(true),
+        },
       ],
       { cancelable: false },
     );
@@ -59,11 +73,13 @@ export const useLocationPermissions = () => {
               // 🔔 PROMINENT DISCLOSURE — shown BEFORE the OS popup
               const userAgreed = await showDisclosureDialog(
                 translations[language]?.page32?.translations
-                  ?.disclosureTitleFg || "Allow Location Access",
+                  ?.disclosureTitleFg || "We use your location",
                 translations[language]?.page32?.translations?.disclosureMsgFg ||
-                  "We use your location to update your session status (Enroute, Arrived) and let the customer track when you're on your way. Your location is only collected while you're actively providing a session. Tap Continue to allow, or Cancel to skip.",
+                  "To keep your customers updated, we'll use your location while you're Enroute or Arrived at a session — so they know exactly when to expect you. It's only collected while a session is active.",
                 translations[language]?.page32?.translations?.continueBtn ||
-                  "Continue",
+                  "Allow Location",
+                translations[language]?.page32?.translations?.cancelBtnFg ||
+                  "Not Now",
               );
 
               if (!userAgreed) {
@@ -107,11 +123,14 @@ export const useLocationPermissions = () => {
               // continues even when the app is backgrounded/closed.
               const userAgreedBg = await showDisclosureDialog(
                 translations[language]?.page32?.translations
-                  ?.disclosureTitleBg || "Allow Background Location",
+                  ?.disclosureTitleBg ||
+                  "Keep tracking while you're on the way",
                 translations[language]?.page32?.translations?.disclosureMsgBg ||
-                  "To keep tracking your session while the app is in the background or closed, we need to collect your location in the background during active sessions (Enroute/Arrived) only. This lets the customer see accurate live tracking. Tap Continue to allow, or Cancel to skip.",
-                translations[language]?.page32?.translations?.continueBtn ||
-                  "Continue",
+                  "So your customer can see live, accurate tracking even if you switch apps or lock your phone, we need location access in the background — only during an active session (Enroute/Arrived).",
+                translations[language]?.page32?.translations?.continueBtnBg ||
+                  "Allow Background Location",
+                translations[language]?.page32?.translations?.cancelBtnBg ||
+                  "Not Now",
               );
 
               if (!userAgreedBg) {
@@ -218,15 +237,9 @@ export const useLocationPermissions = () => {
     [language, translations],
   );
 
-  // Light check on mount
-  useEffect(() => {
-    isMounted.current = true;
-    runLocationGate(false);
-
-    return () => {
-      isMounted.current = false;
-    };
-  }, [runLocationGate]);
+  // NOTE: No mount-time auto-check anymore. runLocationGate now only runs
+  // when explicitly called — e.g. from a button press — never on its own
+  // just because a component (like UpdateStatusModal) happens to mount.
 
   return { location, canProceed, errorMsg, runLocationGate };
 };

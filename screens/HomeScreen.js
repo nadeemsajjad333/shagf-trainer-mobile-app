@@ -40,7 +40,7 @@ import { setCurrentSession } from "../slices/sessionsSlice";
 import { startTracking } from "../utils/location/TrackingService";
 import * as TaskManager from "expo-task-manager";
 import { InteractionManager } from "react-native";
-
+import { ensureLocationPermissions } from "../utils/location/ensureLocationPermissions";
 const HomeScreen = () => {
   const navigation = useNavigation();
   const { language, translations, updateSessionState } =
@@ -294,6 +294,9 @@ const HomeScreen = () => {
     await fetchData();
     if (!hasCheckedModal.current) {
       await showAddNotesModal();
+    }
+    if (sessionData?.status === "enroute" || sessionStatus === "enroute") {
+      await ensureLocationPermissions(language, translations);
     }
   };
 
