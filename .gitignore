@@ -41,3 +41,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Google Cloud service account credentials (secrets)
+config/nawat-trainer-firebase-adminsdk-i01qq-6981d0243c.json
+nawat-trainer-d1b09f3b4113.json
